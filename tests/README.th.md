@@ -1,10 +1,6 @@
-# tests/ — ยูนิตเทสต์ (ไม่มี Windows, ไม่มีเน็ตเวิร์ก, ไม่มีเบราว์เซอร์)
+# tests/: ยูนิตเทสต์ (ไม่มี Windows, ไม่มีเน็ตเวิร์ก, ไม่มีเบราว์เซอร์)
 
-รัน: `python -m unittest discover -s tests` (CI: `compileall` แล้วรันคำสั่งนี้)
-ไม่มี `__init__.py` แต่ละไฟล์ปิดในตัวเองด้วย dict/fixture ล้วน
-คลุม helper ล้วนใน `domain/` + `runtime/` (+ ส่วนล้วนของ
-`services/`/`desktop/`) — การเรียก Roblox จริงกับหน้าต่าง WebView2
-ตั้งใจไม่เทส
+รัน: `python -m unittest discover -s tests` (CI: `compileall` แล้วรันคำสั่งนี้) ไม่มี `__init__.py` แต่ละไฟล์ปิดในตัวเองด้วย dict/fixture ล้วน คลุม helper ล้วนใน `domain/` + `runtime/` (+ ส่วนล้วนของ `services/`/`desktop/`) การเรียก Roblox จริงกับหน้าต่าง WebView2 ตั้งใจไม่เทส
 
 | ไฟล์ | คลุม | เชื่อมกับ |
 | ---- | ------ | ----------- |
@@ -12,7 +8,7 @@
 | `test_start_readiness.py` | ตารางตัดสินความพร้อม START | `runtime/start_readiness.py` |
 | `test_settings_state.py` | อะแดปเตอร์ settings แบบ dict | `api_routes/settings_state.py` |
 | `test_recovery_policy.py` | helper recovery แบบ single-owner | `runtime/recovery_policy.py` |
-| `test_process_binding.py` | predicate ผูก PID↔บัญชี (dict ล้วน) | `services/roblox_processes.py` |
+| `test_process_binding.py` | predicate ผูก PID เป็นบัญชี (dict ล้วน) | `services/roblox_processes.py` |
 | `test_process_proof_policy.py` | ตัวให้คะแนนทรัพยากรแบบ single-owner | `services/process_proof_policy.py` |
 | `test_roblox_windows.py` | กฎแจกแจงหน้าต่าง (ไม่มี Win32) | `services/roblox_windows.py` |
 | `test_manual_login.py` | เซสชัน Manual Login (ไม่มีเบราว์เซอร์/เน็ตเวิร์ก) | `services/manual_login_service.py` |
@@ -25,7 +21,7 @@
 | `test_recovery_seam.py` | ความแคบของ recovery seam (router ผ่าน 7 แอ็กชันเท่านั้น) | `runtime/recovery_seam.py`, `runtime/recovery_signal_router.py` |
 | `test_vip_links.py` | helper ลิงก์ VIP (กรองราย place, shared-direct) | `domain/roblox_private_servers.py` |
 | `test_game_switch.py` | สลับเกมขณะรัน: เทียบ target + rejoin/stop เมื่อ assign/config/แก้เกม | `services/game_switch.py`, `api_routes/games_routes.py`, `api_routes/config_routes.py` |
-| `test_farm_runtime_reset.py` | ลำดับ reset runtime ของ farm ตอน stop/Finished (kill → reset → bump revision) | `runtime/farm.py` |
+| `test_farm_runtime_reset.py` | ลำดับ reset runtime ของ farm ตอน stop/Finished (kill เป็น reset เป็น bump revision) | `runtime/farm.py` |
 | `test_console_activity.py` | กุญแจ identity ของคอนโซล, ตัวนับ, แจ้ง start ล้มเหลว, redact ก่อนออกจอ | `infra/console_activity.py`, `infra/core_logging.py` |
 | `test_cookie_decrypt_recovery.py` | blob `dpapi:v1` จากเครื่องอื่น/เสียหาย: อ่านไฟล์ทั้งไฟล์ได้ต่อ, blob ยังอยู่, `cookie_state` รายงาน `unreadable` | `services/account_hybrid.py` |
 

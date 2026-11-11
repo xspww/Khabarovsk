@@ -1,13 +1,11 @@
-# ui/ — หน้าแดชบอร์ด (ไม่ต้องบิลด์, ESM + CSS ล้วน)
+# ui/: หน้าแดชบอร์ด (ไม่ต้องบิลด์, ESM + CSS ล้วน)
 
-ถูกเสิร์ฟโดย `desktop/ui_dashboard.py` ที่ `/` กับ `/ui/` พร้อม header
-`no-store` (middleware ใน `main.py`) เรียก `api_routes/*` ผ่าน
-`runtime/api.js` ไม่มี `__init__.py` (asset เว็บ ไม่ใช่แพ็กเกจ Python)
+`desktop/ui_dashboard.py` เสิร์ฟโฟลเดอร์นี้ที่ `/` กับ `/ui/` พร้อม header `no-store` (middleware ใน `main.py`) เรียก `api_routes/*` ผ่าน `runtime/api.js` ไม่มี `__init__.py` (asset เว็บ ไม่ใช่แพ็กเกจ Python)
 
 | เส้นทาง | ทำอะไร | เชื่อมกับ |
 | ---- | --------- | ----------- |
 | `index.html` | เชลล์หน้าเดียว (ปุ่ม START, nav, ช่อง token/เวอร์ชัน) | `app.js`, `desktop/webview_window.py` เป็นโฮสต์ |
-| `app.js` | ทางเข้า ESM → `components/customSelect.js`, `app/dashboard.js` |  |
+| `app.js` | ทางเข้า ESM เป็น `components/customSelect.js`, `app/dashboard.js` |  |
 | `dashboard.css` | bundle เก่า (สไตล์จริงอยู่ใน `styles/`) |  |
 | `app/dashboard.js` | logic หลัก (ค้นหา, ฟิลเตอร์, START) | `runtime/api.js`, `components/accountsTable.js` |
 | `components/accountsTable.js` | ตาราง `#/STATUS/USERNAME/GAME/DESCRIPTION` + ข้อความตอนว่าง | `api_routes/accounts_routes.py` |

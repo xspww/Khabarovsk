@@ -6,7 +6,7 @@
 
 <h1 align="center">Cronus Launcher</h1>
 
-<p align="center">ลอนเชอร์ Roblox หลายบัญชีแบบโอเพนซอร์สสำหรับ Windows — จัดคิวเปิดหลายบัญชีพร้อมกัน รีจอยอัตโนมัติเมื่อหลุด ปล่อย AFK farm และคุม FPS / RAM / CPU จากแดชบอร์ดเดียว</p>
+<p align="center">ลอนเชอร์ Roblox หลายบัญชีแบบโอเพนซอร์สสำหรับ Windows จัดคิวเปิดหลายบัญชีพร้อมกัน รีจอยอัตโนมัติเมื่อหลุด ปล่อย AFK farm และคุม FPS / RAM / CPU จากแดชบอร์ดเดียว</p>
 
 <p align="center">
   <a href="https://github.com/xspww/Khabarovsk/releases"><img alt="release" src="https://img.shields.io/github/v/release/xspww/Khabarovsk?style=flat-square&label=release" /></a>
@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <a href="https://xspww.github.io/Khabarovsk/"><b>เว็บไซต์</b></a> ·
-  <a href="https://github.com/xspww/Khabarovsk/releases/latest"><b>ดาวน์โหลด</b></a> ·
+  <a href="https://xspww.github.io/Khabarovsk/">เว็บไซต์</a> ·
+  <a href="https://github.com/xspww/Khabarovsk/releases/latest">ดาวน์โหลด</a> ·
   <a href="https://discord.gg/zUpFZxy4Jc">Discord</a>
 </p>
 
@@ -36,7 +36,7 @@
 ### การติดตั้ง
 
 ```powershell
-# แบบแนะนำ — ไฟล์ .exe พร้อมใช้ ไม่ต้องลง Python
+# แบบแนะนำ: ไฟล์ .exe พร้อมใช้ ไม่ต้องลง Python
 # 1. เปิด https://github.com/xspww/Khabarovsk/releases
 # 2. โหลด CronusLauncher-<version>.exe แล้วเปิดได้เลย
 
@@ -88,46 +88,46 @@ python main.py
 
 ![แดชบอร์ด Cronus Launcher: การ์ด CPU RAM VIRTUAL ตารางบัญชีที่กำลังออนไลน์ และบอร์ดสถานะ](docs/assets/dashboard.png)
 
-- **CPU / RAM / VIRTUAL** — กราฟสดพร้อมจำนวนเธรด ค่า `ใช้ไป / ทั้งหมด GB` และการใช้ page file
-- **Search accounts... + Set game** — พิมพ์ชื่อเพื่อกรอง แล้วปัก Place ID ให้บัญชีที่เลือก
-- **All / Online / Queued + Reset columns** — ปุ่มกรองด่วนกับปุ่มล้างค่าคอลัมน์ในคลิกเดียว
-- **ตารางบัญชี** — `# / STATUS / USERNAME / GAME / DESCRIPTION` ถ้าไม่ตรงเงื่อนไขจะขึ้น `No accounts match the current filter`
-- **ป้ายสถานะ (มุมซ้ายล่าง)** — `Online / Queued / Finished / Captcha / Banned / Suspended / Locked / Recovery / Invalid` พร้อมตัวจับเวลา `Running: 0s`
-- **ปุ่มด้านบน** — `START`, `Close Roblox`, `Add Accounts`, `Reload Cookies`
+- CPU / RAM / VIRTUAL: กราฟสดพร้อมจำนวนเธรด ค่า `ใช้ไป / ทั้งหมด GB` และการใช้ page file
+- Search accounts... + Set game: พิมพ์ชื่อเพื่อกรอง แล้วปัก Place ID ให้บัญชีที่เลือก
+- All / Online / Queued + Reset columns: ปุ่มกรองด่วนกับปุ่มล้างค่าคอลัมน์ในคลิกเดียว
+- ตารางบัญชี: `# / STATUS / USERNAME / GAME / DESCRIPTION` ถ้าไม่ตรงเงื่อนไขจะขึ้น `No accounts match the current filter`
+- ป้ายสถานะ (มุมซ้ายล่าง): `Online / Queued / Finished / Captcha / Banned / Suspended / Locked / Recovery / Invalid` พร้อมตัวจับเวลา `Running: 0s`
+- ปุ่มด้านบน: `START`, `Close Roblox`, `Add Accounts`, `Reload Cookies`
 
 ### เปิดเกมหลายบัญชี
 
 คุมคิวกับเปิดหลายบัญชีจากที่เดียว พอเน็ตหลุดหรือโดนเตะก็พากลับเข้าเซิร์ฟเวอร์เดิมให้เอง
 
-- **Add Accounts** — ล็อกอินผ่านป๊อปอัพเบราว์เซอร์ มีแบบ `Single` กับ `Multi` (วาง `user:pass` บรรทัดละคู่ สูงสุด 50 บัญชี) ส่วน 2FA กับ captcha กับ passkey กดเองในป๊อปอัพได้เลย แล้วโปรแกรมดึง cookie ให้อัตโนมัติ ใช้ Chrome หรือ Edge ที่ลงไว้อยู่แล้ว ถ้าไม่มีและรันจากซอร์สจะโหลด Chromium ให้ครั้งเดียว (ตัว `.exe` ต้องมี Chrome/Edge)
-- **Queue / Game** — จัดคิวบัญชี ปักเกมกับเซิร์ฟเวอร์ปลายทาง แล้วกด `START` พร้อมกัน
-- **รีจอยอัตโนมัติ** — พอหลุดหรือโดนเตะก็กลับเข้าเกมที่ตั้งไว้ให้ ไม่ต้องกดเอง
-- **Close Roblox / Reload Cookies** — ปิดทุกจอในคลิกเดียว หรือรีเฟรชเซสชันที่เก็บไว้
+- Add Accounts: ล็อกอินผ่านป๊อปอัพเบราว์เซอร์ มีแบบ `Single` กับ `Multi` (วาง `user:pass` บรรทัดละคู่ สูงสุด 50 บัญชี) ส่วน 2FA กับ captcha กับ passkey กดเองในป๊อปอัพได้เลย แล้วโปรแกรมดึง cookie ให้อัตโนมัติ ใช้ Chrome หรือ Edge ที่ลงไว้อยู่แล้ว ถ้าไม่มีและรันจากซอร์สจะโหลด Chromium ให้ครั้งเดียว (ตัว `.exe` ต้องมี Chrome/Edge)
+- Queue / Game: จัดคิวบัญชี ปักเกมกับเซิร์ฟเวอร์ปลายทาง แล้วกด `START` พร้อมกัน
+- รีจอยอัตโนมัติ: พอหลุดหรือโดนเตะก็กลับเข้าเกมที่ตั้งไว้ให้ ไม่ต้องกดเอง
+- Close Roblox / Reload Cookies: ปิดทุกจอในคลิกเดียว หรือรีเฟรชเซสชันที่เก็บไว้
 
 ### ประสิทธิภาพ
 
 เปิดหลายจอในเครื่องเดียวแล้วต้องคุมโหลดให้อยู่ ทั้ง CPU เมม กราฟิก และการจัดหน้าต่าง
 
-- **Graphic** — ล็อก FPS กับโหมดกราฟิกต่ำ
-- **RAM** — คุมเมมสำหรับเซสชันหลายจอ
-- **Windows** — จัดเลย์เอาต์หน้าต่างให้อัตโนมัติ
-- **CPU** — ตัวจำกัด CPU กับการตั้ง priority ให้ไคลเอนต์ Roblox
+- Graphic: ล็อก FPS กับโหมดกราฟิกต่ำ
+- RAM: คุมเมมสำหรับเซสชันหลายจอ
+- Windows: จัดเลย์เอาต์หน้าต่างให้อัตโนมัติ
+- CPU: ตัวจำกัด CPU กับการตั้ง priority ให้ไคลเอนต์ Roblox
 
 ### เครื่องมือ
 
 ของช่วยเรื่องสคริปต์ executor กับเวอร์ชันไคลเอนต์
 
-- **Lua Manager** — สคริปต์ loader ในเกมช่วยให้ส่ง telemetry กับรีจอยได้ไวขึ้น เอาไฟล์นี้ไปรันใน executor
+- Lua Manager: สคริปต์ loader ในเกมช่วยให้ส่ง telemetry กับรีจอยได้ไวขึ้น เอาไฟล์นี้ไปรันใน executor
   ```text
   lua/run_in_executor.lua
   ```
   ไฟล์ zip แบบพกพาแถมไฟล์เดียวกันมาในชื่อ `Api.lua` วางไว้ข้าง `.exe`
-- **Exploits Manager** — ตามดูว่า executor ที่เลือกใช้ได้กับ Roblox เวอร์ชันทางการไหม ถ้าเปิด auto-relaunch ไว้ พอกลับมาใช้ได้ก็ปิด Roblox กับ executor แล้วเปิดใหม่ ตรวจ loader แล้วพากลับเข้าเกมให้
-- **Cronus Manager** — เช็กเวอร์ชันไคลเอนต์ทางการ ติดตั้งหรืออัปเดตตัวเกมให้ เปิด auto-update ไว้ก็อัปเดตเอง แล้วลบเวอร์ชันเก่าทิ้งให้ด้วย
+- Exploits Manager: ตามดูว่า executor ที่เลือกใช้ได้กับ Roblox เวอร์ชันทางการไหม ถ้าเปิด auto-relaunch ไว้ พอกลับมาใช้ได้ก็ปิด Roblox กับ executor แล้วเปิดใหม่ ตรวจ loader แล้วพากลับเข้าเกมให้
+- Cronus Manager: ตรวจเวอร์ชันไคลเอนต์ทางการ ติดตั้งหรืออัปเดตตัวเกมให้ เปิด auto-update ไว้ก็อัปเดตเอง แล้วลบเวอร์ชันเก่าทิ้งให้ด้วย
 
 ### โฟลเดอร์ข้อมูล
 
-config กับสถานะบัญชีเก็บไว้ในเครื่องเท่านั้น
+การตั้งค่ากับสถานะบัญชีเก็บไว้ในเครื่องเท่านั้น
 
 ```text
 %LOCALAPPDATA%\Cronus Launcher\data
@@ -168,7 +168,7 @@ Root เหลือแค่ `main.py` (ทางเข้า), `core.py` (faca
 | ชั้น | โฟลเดอร์ | README |
 | ----- | ------ | ------ |
 | Foundation | `infra/` (path, log, console, TLS) | [infra/README.th.md](infra/README.th.md) |
-| Config | `config/` (validate + JSON store) | [config/README.th.md](config/README.th.md) |
+| Configuration | `config/` (ตรวจความถูกต้อง + ที่เก็บ JSON) | [config/README.th.md](config/README.th.md) |
 | Models | `domain/` (โมเดลล้วน) | [domain/README.th.md](domain/README.th.md) |
 | Integrations | `services/` (Roblox, executor, OS, updater) | [services/README.th.md](services/README.th.md) |
 | Orchestration | `runtime/` (farm, launch, recovery) | [runtime/README.th.md](runtime/README.th.md) |
@@ -186,7 +186,15 @@ Root เหลือแค่ `main.py` (ทางเข้า), `core.py` (faca
 
 ### สัญญาอนุญาต
 
-GPLv3 — ดู [LICENSE](LICENSE) และ [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)
+Cronus Launcher (Copyright (C) 2026 xspww)
+
+โปรแกรมนี้เป็นซอฟต์แวร์เสรี คุณสามารถแจกจ่ายได้ แก้ไขได้ หรือทำทั้งสองอย่างภายใต้เงื่อนไขของ GNU General Public License ตามที่ Free Software Foundation เผยแพร่ ไม่ว่าจะเป็นฉบับที่ 3 หรือ (ตามที่คุณเลือก) ฉบับใดก็ตามที่ใหม่กว่า
+
+โปรแกรมนี้แจกจ่ายโดยหวังว่าจะมีประโยชน์ แต่ไม่มีการรับประกันใดๆ ทั้งโดยชัดแจ้งหรือโดยนัย รวมถึงการรับประกันโดยนัยว่าสามารถขายต่อได้หรือเหมาะกับวัตถุประสงค์เฉพาะ ดูรายละเอียดได้ใน GNU General Public License
+
+คุณได้รับสำเนาของ GNU General Public License มาพร้อมกับโปรแกรมนี้ ถ้าไม่ได้รับ ดูที่ <https://www.gnu.org/licenses/>
+
+สัญญาอนุญาต: `GPL-3.0-or-later` ข้อความเต็มอยู่ใน [LICENSE](LICENSE) ส่วนคอมโพเนนต์ของบุคคลที่สามและ notice อยู่ใน [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) คำแปลในหัวข้อนี้มีไว้เพื่อความเข้าใจเท่านั้น ข้อความที่มีผลทางกฎหมายคือต้นฉบับภาษาอังกฤษ
 
 ซอร์สของไฟล์ release คือแท็กบนหน้า [Releases](https://github.com/xspww/Khabarovsk/releases) ที่ตรงกับ `APP_VERSION` ใน `version.py`
 
@@ -196,4 +204,4 @@ Cronus Launcher คือลอนเชอร์ Roblox หลายบัญ�
 
 ---
 
-**ชวนคุย** [เว็บไซต์](https://xspww.github.io/Khabarovsk/) | [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.gg/zUpFZxy4Jc)
+ชวนคุย [เว็บไซต์](https://xspww.github.io/Khabarovsk/) | [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.gg/zUpFZxy4Jc)

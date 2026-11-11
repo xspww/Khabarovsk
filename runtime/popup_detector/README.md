@@ -1,7 +1,6 @@
-# runtime/popup_detector/ — Popup classification sub-package
+# runtime/popup_detector/: Popup classification sub-package
 
-Isolates screenshot → popup-verdict rules so `runtime/account_worker.py`
-stays thin. Pure functions over sampled frames; no farm imports.
+This package isolates screenshot to popup-verdict rules. This keeps `runtime/account_worker.py` thin. All functions are pure over sampled frames and import no farm code.
 
 | File | Does what | Connects to |
 | ---- | --------- | ----------- |
@@ -13,4 +12,4 @@ stays thin. Pure functions over sampled frames; no farm imports.
 
 ### Summary
 
-Pure screenshot → popup-verdict rules kept separate so the account worker stays thin; no farm imports.
+This package holds pure rules that map screenshots to popup verdicts. The rules are pure functions over sampled frames. The rules import no farm code and keep the account worker thin.

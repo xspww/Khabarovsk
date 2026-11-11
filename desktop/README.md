@@ -1,8 +1,6 @@
-# desktop/ — Windows shell (WebView2 + single-instance + console)
+# desktop/: Windows shell (WebView2 + single-instance + console)
 
-Owns everything the user sees as a *native window*: boot, tray/console,
-WebView2 hosting, backend serve loop. Serves `ui/` and `assets/` over
-localhost FastAPI (`main.py` → `run_desktop(app, farm)`).
+This package owns everything that the user sees as a native window. The window includes boot, tray, console, WebView2 hosting, and the backend serve loop. This package serves `ui/` and `assets/` over localhost FastAPI through `run_desktop(app, farm)` in `main.py`.
 
 | File | Does what | Connects to |
 | ---- | --------- | ----------- |
@@ -17,4 +15,4 @@ localhost FastAPI (`main.py` → `run_desktop(app, farm)`).
 
 ### Summary
 
-The native Windows shell: single-instance guard, backend serve loop, WebView2 window (with browser fallback), and console/tray presence.
+This package is the native Windows shell. It guards single instances and runs the backend serve loop. It hosts the WebView2 window with a browser fallback. It also provides console and tray presence.

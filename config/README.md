@@ -1,7 +1,6 @@
-# config/ — Local-first configuration
+# config/: Local-first configuration
 
-Depends only on `infra/` + `domain/states`. Owns everything under
-`%LOCALAPPDATA%/Cronus Launcher/data`.
+Depends only on `infra/` + `domain/states`. Owns everything under `%LOCALAPPDATA%/Cronus Launcher/data`.
 
 | File | Does what | Connects to |
 | ---- | --------- | ----------- |
@@ -10,4 +9,4 @@ Depends only on `infra/` + `domain/states`. Owns everything under
 
 ### Summary
 
-Local-first configuration and account state under `%LOCALAPPDATA%/Cronus Launcher/data`, with schema validation kept separate from the JSON/text store.
+This package holds local-first configuration and account state. The data lives under `%LOCALAPPDATA%/Cronus Launcher/data`. The validation code makes sure that data fits the schema.

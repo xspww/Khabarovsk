@@ -1,7 +1,6 @@
-# domain/ — โมเดลล้วน (ไม่มี I/O, ไม่มี singleton)
+# domain/: โมเดลล้วน (ไม่มี I/O, ไม่มี singleton)
 
-dataclass, enum, และ predicate ล้วน import จากที่ไหนก็ปลอดภัย
-รวม `tests/` โดยไม่ต้องมี Windows API หรือเน็ตเวิร์ก
+dataclass, enum, และ predicate ล้วน import จากที่ไหนก็ปลอดภัย รวม `tests/` โดยไม่ต้องมี Windows API หรือเน็ตเวิร์ก
 
 | ไฟล์ | ทำอะไร | เชื่อมกับ |
 | ---- | --------- | ----------- |
@@ -15,4 +14,4 @@ dataclass, enum, และ predicate ล้วน import จากที่ไ�
 
 ### สรุป
 
-dataclass, enum และ predicate ล้วน ไม่มี I/O import จากที่ไหนก็ปลอดภัย รวมทั้งยูนิตเทสต์แบบปิดในตัวเอง
+dataclass, enum และ predicate ล้วน ไม่มี I/O import จากที่ไหนก็ปลอดภัย รวมทั้งยูนิตเทสต์แบบปิดในตัวเองด้วย

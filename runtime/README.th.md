@@ -1,17 +1,14 @@
-# runtime/ — คนคุม farm (control plane)
+# runtime/: คนคุม farm (control plane)
 
-แพ็กเกจใหญ่สุด (~67 โมดูล) เป็นเจ้าของ START/STOP, คิว, การเปิดเกม,
-recovery และ watchdog loop ทั้งหมด พึ่ง `domain/`, `services/`,
-`core.py` เปิด `FarmController` (`farm.py`) ให้ `main.py` กับ
-`api_routes/` ซับแพ็กเกจ `popup_detector/` แยกกฎ CV/OCR ของ popup
+แพ็กเกจใหญ่สุด (~67 โมดูล) เป็นเจ้าของ START/STOP, คิว, การเปิดเกม, recovery และ watchdog loop ทั้งหมด พึ่ง `domain/`, `services/`, `core.py` เปิด `FarmController` (`farm.py`) ให้ `main.py` กับ `api_routes/` ซับแพ็กเกจ `popup_detector/` แยกกฎ CV/OCR ของ popup
 
 ## แกนทางเข้า / loop หลัก
 
 | ไฟล์ | ทำอะไร | เชื่อมกับ |
 | ---- | --------- | ----------- |
-| `farm.py` | `FarmController`: ถือบัญชี, flag `running`, hold executor, `close_all_roblox()`, มอบงานให้ lifecycle/health/orchestrator | `main.py` (`farm = FarmController(cfg_mgr)`), `api_routes/runtime_routes.py`, `infra/console_activity.py` shim `farm.py` ที่ root ถูกลบแล้ว (ไม่มีคนใช้) |
+| `farm.py` | `FarmController`: ถือบัญชี, flag `running`, hold executor, `close_all_roblox()`, มอบงานให้ lifecycle/health/orchestrator | `main.py` (`farm = FarmController(cfg_mgr)`), `api_routes/runtime_routes.py`, `infra/console_activity.py` ลบ shim `farm.py` ที่ root ออกแล้ว (ไม่มีคนใช้) |
 | `farm_lifecycle.py` | ทรานซิชัน `start()` / `stop()` | `farm.py` |
-| `farm_initial_sync.py` | sync บัญชีจากดิสก์ → runtime store ครั้งแรกตอนบูต | `farm.py`, ตอนบูตใน `main.py` |
+| `farm_initial_sync.py` | sync บัญชีจากดิสก์ เป็น runtime store ครั้งแรกตอนบูต | `farm.py`, ตอนบูตใน `main.py` |
 | `farm_health.py` | snapshot สุขภาพ (ใช้ `infra/app_paths`) | `api_routes/system_routes.py`, เม็ดสถานะใน `ui` |
 | `runtime_orchestrator.py` | ตัวประสานบนสุด: `request_reconcile_all()` กระจายงาน | เส้น hold-resume ใน `main.py`, `runtime_routes.py` |
 | `runtime_scheduler.py` + `runtime_scheduler_dispatch.py` | ตัว tick + ตาราง dispatch | loop ใน `farm.py`, โมดูล `maintenance_*` |
@@ -26,8 +23,8 @@ recovery และ watchdog loop ทั้งหมด พึ่ง `domain/`, `
 | ---- | --------- | ----------- |
 | `account_runtime_controller.py` | คอนโทรลเลอร์รายบัญชี (คุมวงจร worker) | `farm.py`, `services/process_service.py` |
 | `account_worker.py` | loop ของ worker (ใช้ `infra/net_tls`, `core.Account`) | `account_runtime_controller.py`, `account_worker_disconnects.py` |
-| `account_worker_disconnects.py` | หลุด/kick → จำแนก rejoin | `account_worker.py` |
-| `account_selection.py` + `smart_queue.py` | ลำดับคิว (SmartQueue ถูก `core.py` re-export) | API คิวใน `api_routes/runtime_routes.py` |
+| `account_worker_disconnects.py` | หลุด/kick จำแนก rejoin | `account_worker.py` |
+| `account_selection.py` + `smart_queue.py` | ลำดับคิว (`core.py` re-export `SmartQueue` ไว้) | API คิวใน `api_routes/runtime_routes.py` |
 | `launch_controller.py` + `launch_attempt.py` + `launch_limiter.py` | คนคุมการเปิดเกม, ความพยายามหนึ่งครั้ง, คันเร่งรวม | `services/roblox_launch_service.py` |
 | `start_readiness.py` | ตัดสินความพร้อม START (single owner) มีเทส | ประตู START ใน `api_routes/runtime_routes.py`, `tests/test_start_readiness.py` |
 
@@ -35,13 +32,13 @@ recovery และ watchdog loop ทั้งหมด พึ่ง `domain/`, `
 
 | ไฟล์ | ทำอะไร | เชื่อมกับ |
 | ---- | --------- | ----------- |
-| `recovery_engine.py` | facade บางๆ: `RecoveryCoordinator` = 4 mixin ล่าง + alias `RecoveryEngine` ไม่มี logic | `farm_lifecycle.py` สร้าง; `farm.py`, `dispatcher.py`, `account_worker.py`, `system_maintenance.py` ใช้ type-hint |
+| `recovery_engine.py` | facade บางๆ: `RecoveryCoordinator` = 4 mixin ล่าง + alias `RecoveryEngine` ไม่มี logic | `farm_lifecycle.py` สร้าง `farm.py`, `dispatcher.py`, `account_worker.py`, `system_maintenance.py` ใช้ type-hint ต่อ |
 | `recovery_core.py` | wiring/`__init__`, lifecycle, helper slot/cfg, ทางเข้า public (`handle_runtime_signal`, `evaluate`, `reconcile_all`) | บูตใน `farm.py`, สัญญาณใน `dispatcher.py` |
 | `recovery_txn.py` | budget/begin/clear, cooldown, `_queue_account`, กาว scheduler | ทุก reporter เรียกผ่าน `self` |
 | `recovery_reports.py` | `report_crash/launch_failure/lua_waiting/launch_success`, `fail_account`, `maybe_revive_transient_failed`, `force_rejoin` | อีเวนต์ใน `account_worker.py` |
 | `recovery_guard_net.py` | loop self-heal multi-roblox, `mark_network_lost/on_network_restored` | `services/multi_roblox_guard.py`, `services/network_monitor.py` |
 | `recovery_policy.py` | predicate นโยบายแบบ single-owner มีเทส | `tests/test_recovery_policy.py` |
-| `recovery_evaluator.py` + `recovery_context.py` + `recovery_support.py` | ให้คะแนนสัญญาณ → คำตัดสิน + บริบท | `recovery_engine.py` |
+| `recovery_evaluator.py` + `recovery_context.py` + `recovery_support.py` | ให้คะแนนสัญญาณ เป็นคำตัดสิน + บริบท | `recovery_engine.py` |
 | `recovery_seam.py` | เส้นแบ่งแคบ: protocol `RouterRecoveryActions` (7 แอ็กชัน) + `EvaluatorRecovery` | `recovery_signal_router.py`, `recovery_evaluator.py`, เทสโดย `tests/test_recovery_seam.py` |
 | `recovery_slots.py` | นโยบาย slot: นับ slot ที่ครองอยู่, `max_concurrent_accounts`, หน่วงคิว | `recovery_evaluator.py`, `recovery_core.py` |
 | `recovery_signal_router.py` + `recovery_storm.py` + `recovery_owner.py` | เส้นทางสัญญาณ, กัน storm, เจ้าของเดียว | `event_bus.py` |
@@ -80,7 +77,7 @@ recovery และ watchdog loop ทั้งหมด พึ่ง `domain/`, `
 | ---- | --------- | ----------- |
 | `captcha_detector.py` | ตัวจับ captcha แบบ standalone | `maintenance_captcha.py` |
 | `verify_detector.py` | ตัวจับ verify แบบ standalone (หน้า/บัตร + passkey) | `maintenance_verify.py` |
-| `popup_detector/` | ซับแพ็กเกจ CV/OCR ของ popup — ดู `popup_detector/README.th.md` | เส้น screenshot ใน `account_worker.py` |
+| `popup_detector/` | ซับแพ็กเกจ CV/OCR ของ popup: ดู `popup_detector/README.th.md` | เส้น screenshot ใน `account_worker.py` |
 
 ## ภาพสำหรับดู (read-only ให้ UI/API)
 

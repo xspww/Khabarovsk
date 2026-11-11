@@ -1,4 +1,4 @@
-# assets/ — Bundled binary assets (no code)
+# assets/: Bundled binary assets (no code)
 
 | Path | Does what | Connects to |
 | ---- | --------- | ----------- |
@@ -6,14 +6,10 @@
 | `fonts/Kanit-*.ttf`, `fonts/Inter-*.ttf` | Bundled UI fonts, subset to the same glyph coverage as `ui/fonts/*.woff2` (Qt cannot read woff2, so the TTF fallback is what native widgets load). | `ui/styles/*`, `ui/fonts/*.woff2`, `desktop/webview_window.py`. |
 | `fonts/OFL.txt` | Font license (SIL OFL). | Shipped as-is. |
 
-Build note: `cronus_launcher.spec` bundles `assets/` → `sys._MEIPASS/assets`
-resolved by `infra/app_paths.resource_path()`. Never load these via plain
-relative paths or the frozen exe will miss them.
+Build note: `cronus_launcher.spec` bundles `assets/` to `sys._MEIPASS/assets` and resolves it through `infra/app_paths.resource_path()`. Never load these through plain relative paths or the frozen exe will miss them.
 
-The landing page keeps its own webfont copies (`docs/assets/fonts/*.woff2` plus
-the matching `OFL-*.txt` licenses, including Chakra Petch for the display type)
-because GitHub Pages serves only the `docs/` folder.
+The landing page keeps its own webfont copies (`docs/assets/fonts/*.woff2`) and `OFL-*.txt` license files. This includes Chakra Petch for the display type. GitHub Pages serves only the `docs/` folder.
 
 ### Summary
 
-Bundled binary assets only (icon, fonts, font license): packed by `cronus_launcher.spec` into `sys._MEIPASS` and resolved via `infra/app_paths.resource_path()`.
+This package holds only bundled binary assets. The assets are the icon, fonts, and font license. The file `cronus_launcher.spec` packs them and `infra/app_paths.resource_path()` resolves them.

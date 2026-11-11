@@ -1,7 +1,6 @@
-# domain/ — Pure models (no I/O, no singletons)
+# domain/: Pure models (no I/O, no singletons)
 
-Dataclasses, enums, and pure predicates. Safe to import from anywhere,
-including `tests/` without Windows APIs or network.
+This package holds dataclasses, enums, and pure predicates. You can import it from anywhere. This includes `tests/` without Windows APIs or network.
 
 | File | Does what | Connects to |
 | ---- | --------- | ----------- |
@@ -15,4 +14,4 @@ including `tests/` without Windows APIs or network.
 
 ### Summary
 
-Pure dataclasses, enums, and predicates with no I/O — safe to import from anywhere, including hermetic unit tests.
+This package holds pure dataclasses, enums, and predicates with no I/O. You can import it from anywhere. This includes hermetic (isolated from external systems) unit tests.

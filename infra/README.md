@@ -1,7 +1,6 @@
-# infra/ — Foundation layer (no app dependencies)
+# infra/: Foundation layer (no app dependencies)
 
-Lowest layer. Everything may import from here; this package must **not**
-import from `config/`, `domain/`, `services/`, `runtime/`, `api_routes/`, `desktop/`.
+This is the lowest layer. Every module can import from this layer. This package must not import from `config/`, `domain/`, `services/`, `runtime/`, `api_routes/`, or `desktop/`.
 
 | File | Does what | Connects to |
 | ---- | --------- | ----------- |
@@ -12,4 +11,4 @@ import from `config/`, `domain/`, `services/`, `runtime/`, `api_routes/`, `deskt
 
 ### Summary
 
-Foundation only: paths, logging, console state, and one shared TLS context. Nothing here may import app layers, so every package above can depend on it safely.
+This layer holds only paths, logging, console state, and one shared TLS context. No module in this layer can import an app layer. Every package above can import this layer.

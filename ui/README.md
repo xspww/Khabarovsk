@@ -1,8 +1,6 @@
-# ui/ — Dashboard frontend (no build step, plain ESM + CSS)
+# ui/: Dashboard frontend (no build step, plain ESM + CSS)
 
-Served by `desktop/ui_dashboard.py` at `/` and `/ui/`, with `no-store`
-headers (`main.py` middleware). Calls `api_routes/*` via `runtime/api.js`.
-No `__init__.py` (web assets, not a Python package).
+The file `desktop/ui_dashboard.py` serves this folder at `/` and `/ui/`. The server sends `no-store` headers through middleware in `main.py`. The UI calls `api_routes/*` through `runtime/api.js`. This folder has no `__init__.py` and holds web assets, not a Python package.
 
 | Path | Does what | Connects to |
 | ---- | --------- | ----------- |
@@ -15,7 +13,7 @@ No `__init__.py` (web assets, not a Python package).
 | `components/feedback.js` | Toasts/modals. |  |
 | `components/icons.js` | Icon set. |  |
 | `events/bindings.js` | DOM event bindings. |  |
-| `panels/settingsPanels.js` | Settings panels. | `api_routes/config_routes.py`, `api_routes/settings_state.py`. |
+| `panels/settingsPanels.js` | Configuration panels. | `api_routes/config_routes.py`, `api_routes/settings_state.py`. |
 | `panels/ramExtra.js` | Extra RAM panel. | `api_routes/performance_routes.py`. |
 | `runtime/api.js` | Fetch client for all routes. | `api_routes/*`. |
 | `runtime/status.js` | Status pills (Online/Queued/Finished/Captcha/Banned/… + Running timer). | `runtime/runtime_view_model.py` via `runtime_routes.py`. |
@@ -33,4 +31,4 @@ No `__init__.py` (web assets, not a Python package).
 
 ### Summary
 
-Dashboard frontend as plain ESM + CSS with no build step, served at `/` and `/ui/` with `no-store` headers; all data comes from `api_routes/*` via `runtime/api.js`.
+This folder holds the dashboard frontend as plain ESM and CSS. There is no build step. The server serves the UI at `/` and `/ui/` with `no-store` headers. All data comes from `api_routes/*` through `runtime/api.js`.

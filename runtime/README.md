@@ -1,9 +1,6 @@
-# runtime/ — Farm orchestration (control plane)
+# runtime/: Farm orchestration (control plane)
 
-Biggest package (~67 modules). Owns START/STOP, queue, launch, recovery,
-and all watchdog loops. Depends on `domain/`, `services/`, `core.py`;
-exposes `FarmController` (`farm.py`) to `main.py` and `api_routes/`.
-Sub-package `popup_detector/` isolates popup CV/OCR rules.
+This is the biggest package with about 67 modules. This package owns START, STOP, queue, launch, recovery, and all watchdog loops. It depends on `domain/`, `services/`, and `core.py`. It exposes `FarmController` in `farm.py` to `main.py` and `api_routes/`. The sub-package `popup_detector/` isolates popup CV and OCR rules.
 
 ## Entry / core loop
 
@@ -30,13 +27,13 @@ Sub-package `popup_detector/` isolates popup CV/OCR rules.
 | `account_selection.py` + `smart_queue.py` | Queue order (SmartQueue re-exported by `core.py`). | `api_routes/runtime_routes.py` queue APIs. |
 | `launch_controller.py` + `launch_attempt.py` + `launch_limiter.py` | Launch orchestration, single attempt, global throttle. | `services/roblox_launch_service.py`. |
 | `start_readiness.py` | START readiness decision (single owner). Tested. | `api_routes/runtime_routes.py` START gate, `tests/test_start_readiness.py`. |
-| `process_account_runtime.py` (in `services/`) | PID↔account binding helpers — runtime calls into services here, not vice-versa. |  |
+| `process_account_runtime.py` (in `services/`) | PID↔account binding helpers: runtime calls into services here, not vice-versa. |  |
 
 ## Recovery
 
 | File | Does what | Connects to |
 | ---- | --------- | ----------- |
-| `recovery_engine.py` | Thin facade: `RecoveryCoordinator` = 4 mixins below + `RecoveryEngine` alias. No logic. | `farm_lifecycle.py` constructs it; `farm.py`, `dispatcher.py`, `account_worker.py`, `system_maintenance.py` type-hint it. |
+| `recovery_engine.py` | Thin facade: `RecoveryCoordinator` = 4 mixins below + `RecoveryEngine` alias. No logic. | `farm_lifecycle.py` constructs it. `farm.py`, `dispatcher.py`, `account_worker.py`, `system_maintenance.py` type-hint it. |
 | `recovery_core.py` | Wiring/`__init__`, lifecycle, slot/cfg helpers, public entries (`handle_runtime_signal`, `evaluate`, `reconcile_all`). | `farm.py` boot, `dispatcher.py` signals. |
 | `recovery_txn.py` | Budget/begin/clear, cooldown, `_queue_account`, scheduler glue. | Called by every reporter via `self`. |
 | `recovery_reports.py` | `report_crash/launch_failure/lua_waiting/launch_success`, `fail_account`, `maybe_revive_transient_failed`, `force_rejoin`. | `account_worker.py` events. |
@@ -81,7 +78,7 @@ Sub-package `popup_detector/` isolates popup CV/OCR rules.
 | ---- | --------- | ----------- |
 | `captcha_detector.py` | Standalone captcha detector. | `maintenance_captcha.py`. |
 | `verify_detector.py` | Standalone verify detector (face/ID + passkey). | `maintenance_verify.py`. |
-| `popup_detector/` | Popup CV/OCR sub-package — see `popup_detector/README.md`. | `account_worker.py` screenshot path. |
+| `popup_detector/` | Popup CV/OCR sub-package: see `popup_detector/README.md`. | `account_worker.py` screenshot path. |
 
 ## Observability (read-only projections for UI/API)
 
@@ -89,8 +86,8 @@ Sub-package `popup_detector/` isolates popup CV/OCR rules.
 | ---- | --------- | ----------- |
 | `runtime_view_model.py` | UI view model (status pills, Running timer). | `api_routes/runtime_routes.py`, `ui/runtime/status.js`. |
 | `telemetry_view.py` + `runtime_timeline.py` + `runtime_state_observability.py` | Graphs, timeline, state-change log. | `api_routes/system_routes.py`, `ui` live graphs. |
-| `diagnostic_bundle.py` | One-click diagnostics zip (logs + config snapshot). | `api_routes/system_routes.py`. |
+| `diagnostic_bundle.py` | One-click diagnostics zip (logs + configuration snapshot). | `api_routes/system_routes.py`. |
 
 ### Summary
 
-The control plane: START/STOP, queue, launch, recovery, and watchdog loops (~67 modules). It orchestrates through `services/` and projects read-only views for the UI/API.
+This package is the control plane. It handles START, STOP, queue, launch, recovery, and watchdog loops in about 67 modules. It calls `services/` and projects read-only views for the UI and API.

@@ -16,4 +16,4 @@ The `internal/` folder is for Cronus backend templates. You do not need to run t
 
 ### Summary
 
-Only `run_in_executor.lua` runs in an executor; everything under `internal/` is a backend-filled template. Portable zips ship the entry file as `Api.lua`.
+Only `run_in_executor.lua` runs in an executor. Everything under `internal/` is a template for the backend to fill. Portable zips ship the entry file as `Api.lua`.

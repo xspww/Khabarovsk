@@ -1,2 +1,5 @@
 phantom_import_allowlist:
   - build_info
+  # shiboken6 is a hard dependency of PySide6-Essentials (requirements.txt),
+  # not a separate package. Without it the analyzer reports it as phantom.
+  - shiboken6

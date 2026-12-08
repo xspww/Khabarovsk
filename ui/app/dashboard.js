@@ -1,4 +1,4 @@
-﻿import { api } from "../runtime/api.js?v=grid-5";
+import { api } from "../runtime/api.js?v=grid-5";
 import { createStatusRuntime } from "../runtime/status.js?v=grid-6";
 import {
   bucket,

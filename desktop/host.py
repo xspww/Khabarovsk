@@ -37,7 +37,6 @@ from infra.console_activity import format_console_line
 
 BASE_DIR = APP_ROOT_DIR
 HOST = "127.0.0.1"
-PORT = DEFAULT_PORT
 _SHUTDOWN_REQUESTED = threading.Event()
 _STARTUP_PROGRESS_WIDTH = 44
 _STARTUP_PROGRESS_TOTAL_STEPS = 6
@@ -215,14 +214,6 @@ def _startup_progress_step(percent: int) -> int:
     return 1
 
 
-def _startup_progress_line(percent: int, detail: str) -> str:
-    return _STARTUP.progress_line(percent, detail)
-
-
-def _render_startup_progress(percent: int, detail: str) -> None:
-    _STARTUP.render(percent, detail)
-
-
 def _console_startup_progress(percent: int, detail: str) -> None:
     _STARTUP.advance(percent, detail)
 
@@ -288,6 +279,10 @@ _STATUS_PROGRESS = {
     "desktop": (96, "Opening desktop window"),
 }
 
+# Labels that describe an event rather than a boot step: print them verbatim
+# instead of feeding them to the progress bar (which would silently drop them).
+_STATUS_PLAIN_LABELS = {"log": "Log", "shutdown": "Shutdown"}
+
 
 def _status_startup(detail_text: str) -> None:
     if "existing" in detail_text.lower():
@@ -326,7 +321,12 @@ def _console_status(label: str, detail: str) -> None:
     if label_key == "backend":
         _status_backend(detail_text)
         return
+    if label_key in _STATUS_PLAIN_LABELS:
+        _console_event("→", f"{_STATUS_PLAIN_LABELS[label_key]}: {detail_text}")
+        return
     _status_fixed(label_key, detail_text)
+    if label_key not in _STATUS_PROGRESS:
+        _console_event("→", f"{label_key}: {detail_text}" if detail_text else label_key)
 
 
 def _console_header() -> None:

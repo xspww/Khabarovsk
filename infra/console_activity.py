@@ -88,8 +88,6 @@ _ICON_OK = "✔"
 _ICON_WARN = "⚠️"
 _ICON_FAIL = "❌"
 _ICON_VIP = "🔐"
-_ICON_VIP_SERVER = "👑"
-_ICON_PUBLIC_SERVER = "🦺"
 _ICON_CHECKING = "🚧"
 _ICON_TELEPORT = "🌀"
 _ICON_CONFIG = "⚙️"
@@ -132,8 +130,6 @@ _COLOR_BY_ICON = {
     _ICON_WARN: "\x1b[93m",
     _ICON_FAIL: "\x1b[91m",
     _ICON_VIP: "\x1b[93m",
-    _ICON_VIP_SERVER: _COLOR_GRAY,
-    _ICON_PUBLIC_SERVER: _COLOR_GRAY,
     _ICON_CHECKING: "\x1b[93m",
     _ICON_TELEPORT: "\x1b[96m",
     _ICON_CONFIG: "\x1b[96m",
@@ -474,12 +470,9 @@ def _config_line(action: str, fields: dict[str, Any]) -> str:
     return _line(_ICON_CONFIG, f"{_paint(label, _COLOR_WHITE)}", stamp_color=_COLOR_WHITE)
 
 
-def _finished_line(account: str, finished: bool, count: Any = "") -> str:
-    n = _int_text(count, "")
-    suffix = f" ({n})" if n and n != "0" else ""
-    if finished:
-        return _line(_ICON_FINISH, f"{_paint('Finished', _COLOR_WHITE)} {_username_paren(account)}{_paint(suffix, _COLOR_GRAY)}")
-    return _line(_ICON_FINISH, f"{_paint('Unfinished — relaunching', _COLOR_WHITE)} {_username_paren(account)}{_paint(suffix, _COLOR_GRAY)}")
+def _finished_line(account: str, finished: bool) -> str:
+    label = "Finished" if finished else "Unfinished — relaunching"
+    return _line(_ICON_FINISH, f"{_paint(label, _COLOR_WHITE)} {_username_paren(account)}")
 
 
 def _reload_cookies_line(valid: Any, captcha: Any, invalid: Any, banned: Any = 0) -> str:
@@ -865,7 +858,7 @@ def _account_parts(raw: str) -> list[str]:
     return [part.strip() for part in raw.split(",") if part.strip()]
 
 
-def _mark_finished(raw: str, account: str, key: str) -> None:
+def _mark_finished(raw: str, key: str) -> None:
     if "," in raw:
         for part in _account_parts(raw):
             part_key = _account_key(part)
@@ -894,7 +887,7 @@ def _track_api(
 ) -> None:
     raw = _text(fields.get("account", "")) or account
     if name in _FINISHED_EVENT_NAMES:
-        _mark_finished(raw, account, _account_key(account))
+        _mark_finished(raw, _account_key(account))
     elif name in _UNFINISHED_EVENT_NAMES:
         _mark_unfinished(raw, account)
 
@@ -1019,8 +1012,7 @@ def _finished_event_line(
     acct = _finished_acct_label(raw)
     if _finished_deduped(acct, is_finished):
         return None
-    # Single account: don't append redundant total count.
-    return _finished_line(acct, is_finished, "")
+    return _finished_line(acct, is_finished)
 
 
 def _reload_event_line(fields: dict[str, Any]) -> str | None:
@@ -1241,14 +1233,6 @@ def _misc_game(
     return None
 
 
-def _misc_runtime(
-    scope: str, name: str, fields: dict[str, Any], account: str, pid: str
-) -> str | None:
-    if name == "suspect_process_check":
-        return _suspect_process_line(account)
-    return None
-
-
 def _misc_lua(
     scope: str, name: str, fields: dict[str, Any], account: str, pid: str
 ) -> str | None:
@@ -1337,6 +1321,35 @@ def _misc_vip(
     return _UNHANDLED
 
 
+_FAILURE_NAME_MARKERS = (
+    "fail", "error", "refused", "not_ready", "blocked", "rejected",
+    "timeout", "unavailable", "missing", "violation", "queue_full",
+)
+
+
+def _failure_reason(fields: dict[str, Any]) -> str:
+    for key in ("error", "msg", "detail", "reason", "reason_msg"):
+        value = _text(fields.get(key, ""))
+        if value:
+            return value
+    extras = " ".join(f"{key}={_text(value)}" for key, value in fields.items() if _text(value))
+    return extras or "unknown error"
+
+
+def _misc_failures(
+    scope: str, name: str, fields: dict[str, Any], account: str, pid: str
+) -> str | None:
+    """Show real failures from scopes that otherwise have no console handler.
+
+    Curated silence stays intact: only failure-shaped event names produce a
+    line; the rest of the scope is still log-only.
+    """
+    lowered = name.lower()
+    if not any(marker in lowered for marker in _FAILURE_NAME_MARKERS):
+        return None
+    return _error_line(name.replace("_", " ").capitalize(), _failure_reason(fields))
+
+
 _MISC_SCOPE_HANDLERS = {
     "API": _misc_api,
     "PERFORMANCE": _misc_performance,
@@ -1346,6 +1359,18 @@ _MISC_SCOPE_HANDLERS = {
     "VIP": _misc_vip,
     "VIP_TRACKER": _misc_vip,
     "VIP_DETECTOR": _misc_vip,
+    "MAIN": _misc_failures,
+    "EXECUTOR": _misc_failures,
+    "UPDATE": _misc_failures,
+    "BUS": _misc_failures,
+    "MULTI_ROBLOX": _misc_failures,
+    "LOCKED": _misc_failures,
+    "LAUNCH": _misc_failures,
+    "PREFLIGHT": _misc_failures,
+    "WATCHDOG": _misc_failures,
+    "VERIFY": _misc_failures,
+    "BANNED": _misc_failures,
+    "COMMAND": _misc_failures,
 }
 
 _MISC_FALLBACK_HANDLERS = {
@@ -1355,7 +1380,6 @@ _MISC_FALLBACK_HANDLERS = {
     "COOKIE": _misc_cookie,
     "QUEUE": _misc_queue,
     "GAME": _misc_game,
-    "RUNTIME": _misc_runtime,
     "LUA": _misc_lua,
     "LUA_EVENT": _misc_lua,
     "WORKER": _misc_worker,
@@ -1442,10 +1466,6 @@ def _format_text(message: str) -> str | None:
     match = re.match(r"^\[WORKER\]\s+(.+?)\s+Not Responding\b", msg)
     if match:
         return _disconnect_line(match.group(1).strip(), "not_responding")
-
-    match = re.match(r"^(?:\[(?:SERVER|VIP|VIP_TRACKER)\]\s+)?Smart server selected:\s*(.+)$", msg, re.IGNORECASE)
-    if match:
-        return None
 
     return None
 

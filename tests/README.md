@@ -25,6 +25,8 @@ Run `python -m unittest discover -s tests`. CI runs `compileall` and then this c
 | `test_farm_runtime_reset.py` | Farm stop/Finished runtime reset ordering (kill → reset → bump revision). | `runtime/farm.py`. |
 | `test_console_activity.py` | Console identity keys, counters, visible start failures, log redaction. | `infra/console_activity.py`, `infra/core_logging.py`. |
 | `test_cookie_decrypt_recovery.py` | Foreign/corrupt `dpapi:v1` blob: whole-file read survives, blob is kept, `cookie_state` reports `unreadable`. | `services/account_hybrid.py`. |
+| `test_force_rejoin_result.py` | Manual rejoin result reaches the caller; a manual retry breaks only a transient FAILED hold. | `runtime/farm.py`, `runtime/recovery_reports.py`, `runtime/recovery_signal_router.py`, `runtime/recovery_txn.py`, `services/auth_gate.py`, `services/captcha_guard.py` |
+| `test_runtime_view_model_status.py` | Dashboard status labels after network loss (stale "Game Close" must stay hidden). | `runtime/runtime_view_model.py` |
 
 ### Summary
 

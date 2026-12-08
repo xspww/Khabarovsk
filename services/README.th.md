@@ -22,7 +22,6 @@
 
 | ไฟล์ | ทำอะไร | เชื่อมกับ |
 | ---- | --------- | ----------- |
-| `roblox_hybrid.py` | Facade บางๆ re-export จาก 6 โมดูลล่าง (ห้ามใส่ logic) | ย้ายออกหมดแล้ว โค้ดทุกจุด import ตรงจาก module เจ้าของ facade เหลือไว้แค่ compat |
 | `roblox_http.py` | `RobloxHTTP` (cookie+CSRF ผ่าน `infra/net_tls`), header browser-like, endpoint base, `open_roblox_uri` + version pin | `roblox_moderation.py`, `roblox_identity.py`, `roblox_validation.py`, `roblox_launcher.py`, `services/private_server_preflight.py` |
 | `roblox_moderation.py` | live moderation/ban (`fetch_moderation_status`, `fetch_user_ban_status`, `fetch_ban_status_by_username`) | `roblox_identity.py`, `roblox_validation.py`, `services/credential_check.py` |
 | `roblox_identity.py` | identity ออฟไลน์ (`cookie_embedded_identity`, `username_for_cookie_in_store`) + แยก dead-cookie (`resolve_ban/moderated_dead_cookie`, `reprobe`) | `roblox_validation.py`, `services/account_hybrid.py`, `api_routes/accounts_routes.py`, `api_routes/account_records.py` |
@@ -30,13 +29,13 @@
 | `roblox_multibox.py` | guard subprocess (`ensure/release/status`, spawn `services/multi_roblox_guard.py`, `atexit`) | `runtime/farm_lifecycle.py`, `runtime/recovery_engine.py`, `runtime/machine_supervisor.py`, `services/roblox_launcher.py` |
 | `roblox_launch_service.py` | บริการเปิดเกม: ประกอบ deeplink / join private-server | `runtime/launch_attempt.py`, `runtime/account_worker.py` |
 | `game_switch.py` | สลับเกมขณะรัน: เทียบ launch target ก่อน/หลัง, force-rejoin บัญชีที่เป้าหมายเปลี่ยน และหยุดบัญชีที่ไม่มีเกมแล้ว ("No game") | `api_routes/games_routes.py`, `api_routes/config_routes.py`, `runtime/farm.py` |
-| `roblox_launcher.py` | `HybridLauncher`: คุมขั้นตอน validate เป็น guard เป็น VIP เป็น ticket เป็นเปิดเกม | `services/roblox_launch_service.py`, `services/roblox_hybrid.py` (facade), `services/roblox_http.py`, `services/roblox_multibox.py` |
+| `roblox_launcher.py` | `HybridLauncher`: คุมขั้นตอน validate เป็น guard เป็น VIP เป็น ticket เป็นเปิดเกม | `services/roblox_launch_service.py`, `services/roblox_http.py`, `services/roblox_multibox.py` |
 | `roblox_install_manager.py` | ตัวติดตั้ง/อัปเดตจาก official endpoint เท่านั้น + ล้างเวอร์ชันเก่า | `main.py` (`ROBLOX_INSTALLER`), `api_routes/system_routes.py` (Cronus Manager) |
 | `roblox_processes.py` | แจกแจง/ผูกโปรเซส (PID เป็นบัญชี) | `services/process_service.py`, เทสโดย `tests/test_process_binding.py` |
 | `roblox_liveness.py` | probe ความมีชีวิตของไคลเอนต์ (หน้าต่าง + heartbeat) | `runtime/maintenance_liveness.py` |
 | `roblox_windows.py` | กฎแจกแจงหน้าต่างร่วม (ล้วน ไม่มี Win32 ในเทส) | `services/window_control.py`, เทสโดย `tests/test_roblox_windows.py` |
 | `roblox_log_evidence.py` | เก็บหลักฐานจากล็อกสำหรับ recovery hold | `runtime/recovery_engine.py`, `runtime/diagnostic_bundle.py` |
-| `multi_roblox_guard.py` | การ์ด mutex/event ของ Win32 (`ROBLOX_singletonMutex`) ให้รันหลายไคลเอนต์ได้ `main()` สำหรับโหมด `--multi-roblox-guard` ย้ายจาก root | `main.py`, `services/roblox_hybrid.py` ใช้ `release.yml` ทดสอบด้วย `--multi-roblox-guard mutex` |
+| `multi_roblox_guard.py` | การ์ด mutex/event ของ Win32 (`ROBLOX_singletonMutex`) ให้รันหลายไคลเอนต์ได้ `main()` สำหรับโหมด `--multi-roblox-guard` ย้ายจาก root | `main.py` ใช้ `release.yml` ทดสอบด้วย `--multi-roblox-guard mutex` |
 | `private_server_preflight.py` | preflight สร้าง Private Server อัตโนมัติตอน START | `runtime/start_readiness.py`, `api_routes/runtime_routes.py` |
 | `vip_tracker.py` | ตาม VIP/เซิร์ฟเวอร์ + สะพาน process manager | `runtime/machine_supervisor.py` |
 | `window_control.py` | โฟกัส/ย่อ/ขยาย/จัดเลย์เอาต์หลายไคลเอนต์ | `api_routes/performance_routes.py` (หมวด Windows), `services/roblox_windows.py` |

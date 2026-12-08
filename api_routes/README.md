@@ -1,6 +1,6 @@
 # api_routes/: Localhost HTTP boundary (FastAPI)
 
-This package holds thin adapters for FastAPI. Each adapter parses HTTP requests. Each adapter calls `runtime/`, `services/`, or `config/` and returns JSON. No business logic lives in this package. The function `register_api_routes(app, ctx)` in `__init__.py` wires the adapters from the `ApiContext` dataclass. The code in `main.py:578-594` creates the context and the UI calls routes through `ui/runtime/api.js`.
+This package holds thin adapters for FastAPI. Each adapter parses HTTP requests. Each adapter calls `runtime/`, `services/`, or `config/` and returns JSON. No business logic lives in this package. The function `register_api_routes(app, ctx)` in `__init__.py` wires the adapters from the `ApiContext` dataclass. The code in `main.py:709-725` creates the context and the UI calls routes through `ui/runtime/api.js`.
 
 | File | Routes | Connects to |
 | ---- | ------ | ----------- |

@@ -1,6 +1,6 @@
 # api_routes/: ขอบ HTTP localhost (FastAPI)
 
-อะแดปเตอร์บางๆ: แปลง HTTP เรียก `runtime/`/`services/`/`config/` แล้วคืน JSON กลับไปด้วย ไม่มี business logic ตรงนี้ wire โดย `register_api_routes(app, ctx)` (`__init__.py`) สร้างจาก `ApiContext` (`context.py`) ใน `main.py:578-594` UI เรียกผ่าน `ui/runtime/api.js`
+อะแดปเตอร์บางๆ: แปลง HTTP เรียก `runtime/`/`services/`/`config/` แล้วคืน JSON กลับไปด้วย ไม่มี business logic ตรงนี้ wire โดย `register_api_routes(app, ctx)` (`__init__.py`) สร้างจาก `ApiContext` (`context.py`) ใน `main.py:709-725` UI เรียกผ่าน `ui/runtime/api.js`
 
 | ไฟล์ | เส้นทาง | เชื่อมกับ |
 | ---- | ------ | ----------- |

@@ -1,7 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import ctypes
 import functools
+import html
 import os
 import signal
 import sys
@@ -482,8 +483,10 @@ def _title_bar_init(bar: Any, parent: Any, title: str = APP_NAME) -> None:
     except Exception:
         "intentional: ignore exception"
     title_font_stack = "'Inter','Kanit','Segoe UI','Leelawadee UI',Tahoma,'Noto Sans Thai',sans-serif"
+    # The label renders as RichText, so a caller-supplied title has to be
+    # escaped or it would be parsed as markup.
     bar._title_label.setText(
-        f'<span style="font-family: {title_font_stack}; font-weight: 500;">{APP_NAME}</span> '
+        f'<span style="font-family: {title_font_stack}; font-weight: 500;">{html.escape(str(title))}</span> '
         f'<span style="font-family: {title_font_stack}; font-weight: 500; color: #5c616b;">- {app_display_version()}</span>'
     )
     bar._title_label.setAlignment(qt.Qt.AlignmentFlag.AlignCenter)

@@ -12,7 +12,7 @@ import {
   filterAccounts,
   label as bucketLabel,
   rowStatusLabel,
-} from "../runtime/accountStatus.js?v=js-verify2";
+} from "../runtime/accountStatus.js?v=js-verify3";
 import { renderAccountRows } from "../components/accountsTable.js?v=js-verify4";
 import { createFeedback } from "../components/feedback.js?v=grid-11";
 import {

@@ -263,9 +263,11 @@ export function rowStatusLabel(e, n) {
   const matched = ROW_LABEL_TESTS.find(([test]) => test(e));
   if (matched) return matched[1];
   if (isBlocked(e)) return blockedStatusLabel(e);
+  // Order mirrors runtime_view_model._hold_label: patch hold outranks a
+  // network loss, which outranks a stale "Game Close" crash reason.
+  if (isWaitExploitPatch(e)) return "Wait for exploit patch";
   if (isNetworkIssue(e) || isNetworkRecovery(e)) return "Disconnected";
   if (isGameClosed(e)) return "Game Close";
-  if (isWaitExploitPatch(e)) return "Wait for exploit patch";
   return stateLabel(e, rowState(e), n);
 }
 function rowState(e) {

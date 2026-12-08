@@ -65,6 +65,13 @@ class NetworkLossLabelTests(unittest.TestCase):
             _hold_label(AccountState.IN_GAME, True, False, False, True)
         )
 
+    def test_patch_hold_outranks_network_loss(self):
+        # The dashboard JS mirrors this order; keep the two sides aligned.
+        self.assertEqual(
+            _hold_label(AccountState.NETWORK_LOST, False, True, False, True),
+            ("Wait for exploit patch", "#f0c76f"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

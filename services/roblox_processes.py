@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import getpass
 import os
@@ -951,8 +951,12 @@ def is_bound_game_alive(
     )
     return bool(validation.get("ok"))
 
-def get_pid_cpu(cls, pid: int, interval: float = 0.0) -> float:
-    """ดึง CPU% จาก RealtimeResourceMonitor (realtime, non-blocking)"""
+def get_pid_cpu(cls, pid: int) -> float:
+    """ดึง CPU% จาก RealtimeResourceMonitor (realtime, non-blocking)
+
+    ค่าที่ได้คือตัวอย่างล่าสุดจากเธรดเฝ้า ช่วงเวลาถูกกำหนดไว้ที่
+    RealtimeResourceMonitor ไม่ใช่ที่ผู้เรียก จึงไม่มีพารามิเตอร์ interval
+    """
     return _rt_monitor.get_cpu(pid)
 
 def get_pid_memory_mb(cls, pid: int) -> float:

@@ -192,9 +192,14 @@ def _is_moderation_probe(status: Any, body: Any) -> bool:
     return int(status or 0) == 403 and "moderat" in text and "suspend" not in text
 
 
-def _moderation_probe(client: RobloxHTTP) -> tuple[int, str]:
+def _moderation_probe(client: RobloxHTTP, timeout: float = 12.0) -> tuple[int, str]:
     try:
-        status, body, _headers = client.request(USERS_BASE + "v1/users/authenticated", method="GET", retry_csrf=False)
+        status, body, _headers = client.request(
+            USERS_BASE + "v1/users/authenticated",
+            method="GET",
+            timeout=timeout,
+            retry_csrf=False,
+        )
     except Exception:
         return 0, ""
     if _is_moderation_probe(status, body):
@@ -202,7 +207,7 @@ def _moderation_probe(client: RobloxHTTP) -> tuple[int, str]:
     return 0, ""
 
 
-def reprobe_moderation_response(cookie: str, attempts: int = 3, delay: float = 1.5, timeout: float = 8.0) -> tuple[int, str]:
+def reprobe_moderation_response(cookie: str, attempts: int = 3, delay: float = 1.5, timeout: float = 12.0) -> tuple[int, str]:
     """Re-ask the authenticated endpoint a few times for a dead cookie.
 
     Roblox sometimes answers the same dead token with plain 401 and
@@ -210,6 +215,9 @@ def reprobe_moderation_response(cookie: str, attempts: int = 3, delay: float = 1
     indicating (status, body), else (0, ""). Only used when another signal
     (e.g. a gated password login) already suggests an account hold, so
     healthy expired cookies never pay the extra calls.
+
+    ``timeout`` is the per-request timeout in seconds; it defaults to the
+    same 12s the HTTP layer uses.
     """
     token = str(cookie or "").strip()
     if not token:
@@ -220,7 +228,7 @@ def reprobe_moderation_response(cookie: str, attempts: int = 3, delay: float = 1
     except Exception:
         return 0, ""
     for _ in range(tries):
-        status, body = _moderation_probe(client)
+        status, body = _moderation_probe(client, timeout=timeout)
         if status:
             return status, body
         _sleep_delay(delay)

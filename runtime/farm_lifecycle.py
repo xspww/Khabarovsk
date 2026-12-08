@@ -9,6 +9,7 @@ from core import AccountState, GlobalLaunchLimiter, SmartQueue, StateManager, fl
 from runtime.account_selection import is_runtime_account_selected, runtime_account_filter_blocked_keys
 from runtime.account_worker import AccountWorker
 from runtime.dispatcher import Dispatcher
+from runtime.farm_messages import start_message, stop_message
 from runtime.launch_controller import LaunchController
 from runtime.recovery_engine import RecoveryEngine
 from runtime.runtime_scheduler import RuntimeScheduler
@@ -390,13 +391,7 @@ def _announce_started(farm: Any, blocked_accounts: set[str]) -> None:
         launchable=launchable_count,
         blocked=len(blocked_accounts),
     )
-    flog(
-        f"[FARM] Started {len(farm._accounts)} accounts "
-        f"(launchable={launchable_count} blocked={len(blocked_accounts)})"
-    )
-    message = f"Farm started - {launchable_count}/{len(farm._accounts)} launchable"
-    if blocked_accounts:
-        message += f", {len(blocked_accounts)} blocked"
+    message = start_message(len(farm._accounts), launchable_count, len(blocked_accounts))
     farm._push_event(
         "system",
         message,
@@ -556,6 +551,5 @@ class FarmLifecycleService:
         get_rt_monitor().stop()
         _release_guard_logged()
         flog_kv("FARM", "stopped", accounts=len(farm._accounts))
-        flog("[FARM] Stopped")
-        farm._push_event("system", "Farm stopped", severity="info")
+        farm._push_event("system", stop_message(), severity="info")
         farm._shutting_down = False

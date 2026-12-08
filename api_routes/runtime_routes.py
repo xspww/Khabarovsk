@@ -9,6 +9,7 @@ from fastapi import HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from core import flog_kv
+from runtime.farm_messages import stop_message
 from runtime.popup_detector.popup_sampler import PopupWindowSampler
 from runtime.start_readiness import decide_start
 from services.process_service import ProcessManager
@@ -335,7 +336,7 @@ def _api_stop(ctx: ApiContext, request: Request) -> dict[str, Any]:
             "ok": True,
             "accepted": True,
             "command_id": command["command_id"],
-            "msg": "Farm stopped",
+            "msg": stop_message(),
         }
 
     return _run_runtime_command(

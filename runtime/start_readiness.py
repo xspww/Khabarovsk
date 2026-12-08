@@ -12,6 +12,7 @@ from typing import Any, NamedTuple
 
 from core import account_launch_block_reason, flog_kv
 from runtime.account_selection import runtime_account_filter_reason
+from runtime.farm_messages import start_message
 
 
 class _GameTargets(NamedTuple):
@@ -391,10 +392,7 @@ def _success_message(
     preflight_skipped: list[Any],
     public_fallback: list[str],
 ) -> str:
-    msg = (
-        f"Farm started: {launchable_count}/{total_accounts} "
-        "accounts launchable"
-    )
+    msg = start_message(total_accounts, launchable_count)
     if blocked:
         msg += f"; {blocked_summary(blocked)}"
     if preflight_skipped:

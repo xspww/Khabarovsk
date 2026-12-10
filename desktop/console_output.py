@@ -3,11 +3,13 @@ from __future__ import annotations
 import os
 import re
 import sys
+import threading
 from collections.abc import Callable, Iterable
 from typing import Any
 
 COLOR_RESET = "\x1b[0m"
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+WRITE_LOCK = threading.RLock()
 def enable_virtual_terminal(stream: Any = None) -> bool:
     stream = stream or sys.stdout
     if not getattr(stream, "isatty", lambda: False)():
@@ -41,30 +43,32 @@ def _ascii_safe(message: Any, replacements: dict[str, str] | None = None) -> str
         safe = safe.replace(old, new)
     return safe.encode("ascii", "replace").decode("ascii")
 def write_line(message: Any = "", replacements: dict[str, str] | None = None) -> None:
-    try:
-        print(message, flush=True)
-    except UnicodeEncodeError:
+    with WRITE_LOCK:
         try:
-            print(_ascii_safe(message, replacements), flush=True)
+            print(message, flush=True)
+        except UnicodeEncodeError:
+            try:
+                print(_ascii_safe(message, replacements), flush=True)
+            except Exception:
+                "intentional: ignore exception"
         except Exception:
             "intentional: ignore exception"
-    except Exception:
-        "intentional: ignore exception"
 def write_inline(message: Any = "", replacements: dict[str, str] | None = None, spinner_frames: Iterable[str] = ()) -> None:
-    try:
-        sys.stdout.write(str(message))
-        sys.stdout.flush()
-    except UnicodeEncodeError:
+    with WRITE_LOCK:
         try:
-            safe_message = str(message)
-            for frame in spinner_frames:
-                safe_message = safe_message.replace(frame, "*")
-            sys.stdout.write(_ascii_safe(safe_message, replacements))
+            sys.stdout.write(str(message))
             sys.stdout.flush()
+        except UnicodeEncodeError:
+            try:
+                safe_message = str(message)
+                for frame in spinner_frames:
+                    safe_message = safe_message.replace(frame, "*")
+                sys.stdout.write(_ascii_safe(safe_message, replacements))
+                sys.stdout.flush()
+            except Exception:
+                "intentional: ignore exception"
         except Exception:
             "intentional: ignore exception"
-    except Exception:
-        "intentional: ignore exception"
 
 
 def clear_screen() -> None:

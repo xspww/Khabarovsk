@@ -48,7 +48,6 @@ from version import app_display_version
 BASE_DIR = APP_ROOT_DIR
 HOST = "127.0.0.1"
 _SHUTDOWN_REQUESTED = threading.Event()
-_STDOUT_LOCK = threading.RLock()
 _STARTUP_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
 _BOOT_SOFT_FRAMES = ("·", "•", "·", "·")
 _BOOT_ASCII_FRAMES = ("-", "\\", "|", "/")
@@ -129,7 +128,7 @@ def _console_write(message: str = "") -> None:
         "▀": "^",
         "▄": "v",
     }
-    with _STDOUT_LOCK:
+    with console_output.WRITE_LOCK:
         console_output.write_line(message, replacements)
 
 
@@ -143,7 +142,7 @@ def _console_write_inline(message: str = "") -> None:
         "█": "#",
         "░": ".",
     }
-    with _STDOUT_LOCK:
+    with console_output.WRITE_LOCK:
         console_output.write_inline(message, replacements, _STARTUP_SPINNER_FRAMES)
 
 
@@ -203,7 +202,7 @@ def _boot_frame(frames: tuple[str, ...], index: int) -> str:
 
 def _boot_draw(live_only: bool = False) -> None:
     global _BOOT_SPINNER_INDEX, _BOOT_LIVE_WIDTH
-    with _STDOUT_LOCK:
+    with console_output.WRITE_LOCK:
         if not live_only:
             clear = "\x1b[2K" if _startup_colors_enabled() else ""
             for index in range(5):
@@ -239,7 +238,7 @@ def _boot_animator_active() -> bool:
 def _boot_animator_loop() -> None:
     while True:
         _BOOT_ANIMATOR_STOP.wait(0.08)
-        with _STDOUT_LOCK:
+        with console_output.WRITE_LOCK:
             if _BOOT_ANIMATOR_STOP.is_set():
                 return
             _boot_draw(live_only=True)
@@ -283,7 +282,7 @@ def _boot_card_finish() -> None:
         return
     _BOOT_FINISHED = True
     _boot_animator_stop()
-    with _STDOUT_LOCK:
+    with console_output.WRITE_LOCK:
         _boot_draw()
         elapsed = time.perf_counter() - (_BOOT_START or time.perf_counter())
         summary = _BOOT_CARD.summary(elapsed)
@@ -319,7 +318,7 @@ def _boot_close_live_row() -> None:
 
 
 def _console_event(icon: str, message: str, *, indent: bool = False) -> None:
-    with _STDOUT_LOCK:
+    with console_output.WRITE_LOCK:
         if _boot_animator_active():
             _boot_animator_stop()
             _boot_close_live_row()

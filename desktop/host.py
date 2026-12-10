@@ -14,6 +14,7 @@ from typing import Any
 from core import LOG_FILE, flog, flog_kv
 from desktop import console_output
 from desktop.backend_host import BackendHost
+from desktop.boot_card import BACKEND, DASHBOARD, DESKTOP, GUARD, PORT, BootCard
 from desktop.console_icon import set_console_window_icon as _set_console_window_icon
 from desktop.constants import DEFAULT_PORT
 from desktop.instance_guard import (
@@ -38,10 +39,8 @@ from infra.console_activity import format_console_line
 BASE_DIR = APP_ROOT_DIR
 HOST = "127.0.0.1"
 _SHUTDOWN_REQUESTED = threading.Event()
-_STARTUP_PROGRESS_WIDTH = 44
-_STARTUP_PROGRESS_TOTAL_STEPS = 6
-_STARTUP_PROGRESS_FRAME_DELAY = 0.012
 _STARTUP_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
+_COLOR_SUPPORT: bool | None = None
 _COLOR_DIM = "\x1b[90m"
 _COLOR_NAVY_BLUE = "\x1b[38;2;30;64;175m"
 _COLOR_NAVY_TEXT = "\x1b[38;2;96;165;250m"
@@ -64,93 +63,12 @@ class _HostState:
         return self.app, self.farm
 
 
-class _StartupProgress:
+class _UpdateCursor:
     def __init__(self) -> None:
-        self.active = False
         self.last_len = 0
-        self.percent = 0
         self.spinner_index = 0
-        self.clear_after_window_show = False
-        self.color_support: bool | None = None
 
-    def colors_enabled(self) -> bool:
-        if not console_output.color_requested():
-            return False
-        if self.color_support is None:
-            self.color_support = _startup_enable_virtual_terminal()
-        return bool(self.color_support)
-
-    def progress_line(self, percent: int, detail: str) -> str:
-        try:
-            pct = int(percent)
-        except (TypeError, ValueError):
-            pct = 0
-        pct = max(0, min(100, pct))
-        filled = int(round(_STARTUP_PROGRESS_WIDTH * (pct / 100.0)))
-        bar = _startup_paint("█" * filled, _COLOR_NAVY_BLUE) + _startup_paint(
-            "░" * (_STARTUP_PROGRESS_WIDTH - filled), _COLOR_DIM
-        )
-        spinner = _STARTUP_SPINNER_FRAMES[
-            self.spinner_index % len(_STARTUP_SPINNER_FRAMES)
-        ]
-        self.spinner_index += 1
-        detail_text = str(detail or "").strip() or "Starting"
-        label = _startup_paint(detail_text, _COLOR_NAVY_TEXT)
-        step = f"{_startup_progress_step(pct)}/{_STARTUP_PROGRESS_TOTAL_STEPS}"
-        return f"{spinner} {label}  [{bar}] {step} {pct:3d}%"
-
-    def render(self, percent: int, detail: str) -> None:
-        line = self.progress_line(percent, detail)
-        visible_len = _startup_visible_len(line)
-        padding = " " * max(0, self.last_len - visible_len)
-        _console_write_inline(f"\r{line}{padding}")
-        self.last_len = visible_len
-
-    def advance(self, percent: int, detail: str) -> None:
-        try:
-            target = int(percent)
-        except (TypeError, ValueError):
-            target = 0
-        target = max(0, min(100, target))
-        start = self.percent if self.active else target
-        if self.active and target > start:
-            frame_count = min(10, max(3, target - start))
-            for index in range(1, frame_count + 1):
-                frame_percent = start + round(
-                    (target - start) * (index / frame_count)
-                )
-                self.render(frame_percent, detail)
-                if index < frame_count:
-                    time.sleep(_STARTUP_PROGRESS_FRAME_DELAY)
-        else:
-            self.render(target, detail)
-        self.active = True
-        self.percent = target
-
-    def finish(self, *, clear: bool) -> None:
-        if self.active:
-            _console_write_inline("\r" + (" " * self.last_len) + "\r")
-        self.active = False
-        self.last_len = 0
-        self.percent = 0
-        self.spinner_index = 0
-        if clear:
-            _console_clear_startup_screen()
-
-    def seal_inline_line(self) -> None:
-        if self.last_len > 0:
-            _console_write_inline("\n")
-            self.last_len = 0
-
-    def set_clear_after_window_show(self, enabled: bool = True) -> None:
-        self.clear_after_window_show = bool(enabled)
-
-    def finish_after_window_show(self) -> None:
-        clear = bool(self.clear_after_window_show)
-        self.clear_after_window_show = False
-        self.finish(clear=clear)
-
-    def render_update(self, percent: int, label: str) -> None:
+    def render(self, percent: int, label: str) -> None:
         try:
             pct = max(0, min(100, int(percent)))
         except (TypeError, ValueError):
@@ -168,16 +86,26 @@ class _StartupProgress:
         visible_len = _startup_visible_len(line)
         padding = " " * max(0, self.last_len - visible_len)
         _console_write_inline(f"\r{line}{padding}")
-        self.active = True
         self.last_len = visible_len
 
 
 _HOST = _HostState()
-_STARTUP = _StartupProgress()
+_BOOT_CARD = BootCard()
+_BOOT_LINES = 0
+_BOOT_SPINNER_INDEX = 0
+_UPDATE_CURSOR = _UpdateCursor()
 
 
 def _console_write(message: str = "") -> None:
-    console_output.write_line(message, {"→": "->"})
+    replacements = {
+        "→": "->",
+        "✓": "v",
+        "✗": "x",
+        "◐": ">",
+        "·": "-",
+    }
+    replacements.update({frame: ">" for frame in _STARTUP_SPINNER_FRAMES})
+    console_output.write_line(message, replacements)
 
 
 def _console_write_inline(message: str = "") -> None:
@@ -189,7 +117,12 @@ def _startup_enable_virtual_terminal() -> bool:
 
 
 def _startup_colors_enabled() -> bool:
-    return _STARTUP.colors_enabled()
+    global _COLOR_SUPPORT
+    if not console_output.color_requested():
+        return False
+    if _COLOR_SUPPORT is None:
+        _COLOR_SUPPORT = _startup_enable_virtual_terminal()
+    return bool(_COLOR_SUPPORT)
 
 
 _startup_paint = partial(console_output.paint_when, enabled=_startup_colors_enabled)
@@ -199,50 +132,33 @@ def _startup_visible_len(text: str) -> int:
     return console_output.visible_len(text)
 
 
-def _startup_progress_step(percent: int) -> int:
-    pct = max(0, min(100, int(percent)))
-    if pct >= 96:
-        return 6
-    if pct >= 88:
-        return 5
-    if pct >= 78:
-        return 4
-    if pct >= 55:
-        return 3
-    if pct >= 35:
-        return 2
-    return 1
+def _boot_card_draw() -> None:
+    global _BOOT_LINES, _BOOT_SPINNER_INDEX
+    frame = _STARTUP_SPINNER_FRAMES[
+        _BOOT_SPINNER_INDEX % len(_STARTUP_SPINNER_FRAMES)
+    ]
+    _BOOT_SPINNER_INDEX += 1
+    text = _BOOT_CARD.render(frame)
+    can_redraw = _startup_colors_enabled()
+    move = f"\x1b[{_BOOT_LINES}A" if can_redraw and _BOOT_LINES else ""
+    _console_write(move + text)
+    _BOOT_LINES = text.count("\n") + 1 if can_redraw else 0
 
 
-def _console_startup_progress(percent: int, detail: str) -> None:
-    _STARTUP.advance(percent, detail)
+def _boot_card_seal() -> None:
+    global _BOOT_LINES
+    if _BOOT_LINES:
+        _boot_card_draw()
+        _BOOT_LINES = 0
 
 
-def _console_clear_startup_screen() -> None:
-    console_output.clear_screen()
-
-
-def _console_finish_startup(*, clear: bool) -> None:
-    _STARTUP.finish(clear=clear)
-
-
-def _console_seal_inline_line() -> None:
-    """Finish the current inline progress line cleanly.
-
-    The progress line is written inline (no trailing newline), so a plain
-    write after it would concatenate onto the same line ("100%Restarting").
-    Sealing keeps the completed line and moves the cursor to the next line
-    for whoever writes next (usually the swap script's own header).
-    """
-    _STARTUP.seal_inline_line()
-
-
-def _console_clear_after_window_show(enabled: bool = True) -> None:
-    _STARTUP.set_clear_after_window_show(enabled)
-
-
-def _console_finish_after_window_show() -> None:
-    _STARTUP.finish_after_window_show()
+def _boot_card_finish() -> None:
+    global _BOOT_LINES
+    _boot_card_draw()
+    summary = _BOOT_CARD.render_summary()
+    if summary:
+        _console_write(summary)
+    _BOOT_LINES = 0
 
 
 def _console_event(icon: str, message: str, *, indent: bool = False) -> None:
@@ -270,63 +186,48 @@ def _parse_update_percent(job: dict) -> int | None:
 
 def _render_update_progress(percent: int, label: str) -> None:
     """Single-line updater progress reusing the boot bar style (no step x/6)."""
-    _STARTUP.render_update(percent, label)
+    _UPDATE_CURSOR.render(percent, label)
 
 
-_STATUS_PROGRESS = {
-    "port": (35, "Selecting local port"),
-    "dashboard": (88, "Dashboard ready"),
-    "desktop": (96, "Opening desktop window"),
+_STATUS_STEP = {
+    "startup": GUARD,
+    "port": PORT,
+    "backend": BACKEND,
+    "dashboard": DASHBOARD,
+    "desktop": DESKTOP,
 }
 
-# Labels that describe an event rather than a boot step: print them verbatim
-# instead of feeding them to the progress bar (which would silently drop them).
 _STATUS_PLAIN_LABELS = {"log": "Log", "shutdown": "Shutdown"}
-
-
-def _status_startup(detail_text: str) -> None:
-    if "existing" in detail_text.lower():
-        _console_startup_progress(18, detail_text)
-    else:
-        _console_startup_progress(8, detail_text or "Preparing startup")
-
-
-def _status_backend(detail_text: str) -> None:
-    if detail_text.lower().startswith("not ready"):
-        _console_finish_startup(clear=False)
-        _console_event(
-            "XX",
-            f"Cronus backend not ready: {detail_text.replace('Not ready:', '', 1).strip()}",
-        )
-    elif detail_text.lower().startswith("ready"):
-        _console_startup_progress(78, detail_text)
-    else:
-        _console_startup_progress(55, detail_text or "Starting FastAPI server")
-
-
-def _status_fixed(label_key: str, detail_text: str) -> None:
-    entry = _STATUS_PROGRESS.get(label_key)
-    if entry is None:
-        return
-    percent, fallback = entry
-    _console_startup_progress(percent, detail_text or fallback)
 
 
 def _console_status(label: str, detail: str) -> None:
     label_key = str(label or "").strip().lower()
     detail_text = str(detail or "").strip()
-    if label_key == "startup":
-        _status_startup(detail_text)
-        return
-    if label_key == "backend":
-        _status_backend(detail_text)
-        return
     if label_key in _STATUS_PLAIN_LABELS:
         _console_event("→", f"{_STATUS_PLAIN_LABELS[label_key]}: {detail_text}")
         return
-    _status_fixed(label_key, detail_text)
-    if label_key not in _STATUS_PROGRESS:
+    step = _STATUS_STEP.get(label_key)
+    if step is None:
         _console_event("→", f"{label_key}: {detail_text}" if detail_text else label_key)
+        return
+    lowered = detail_text.lower()
+    if label_key == "backend" and lowered.startswith("not ready"):
+        cleaned = detail_text.replace("Not ready:", "", 1).strip()
+        _BOOT_CARD.fail(BACKEND, cleaned)
+        _console_event("XX", f"Cronus backend not ready: {cleaned}")
+    elif label_key == "desktop":
+        if lowered.startswith("unavailable"):
+            _BOOT_CARD.fail(DESKTOP, detail_text)
+        else:
+            _BOOT_CARD.done(DESKTOP, detail_text)
+    elif label_key == "port":
+        _BOOT_CARD.done(GUARD)
+        _BOOT_CARD.done(PORT, detail_text)
+    elif label_key == "dashboard" or lowered.startswith("ready"):
+        _BOOT_CARD.done(step, detail_text)
+    else:
+        _BOOT_CARD.start(step, detail_text)
+    _boot_card_draw()
 
 
 def _console_header() -> None:
@@ -639,8 +540,7 @@ def _fetch_update_job() -> dict | None:
 
 
 def _monitor_startup_update(latest: str) -> bool:
-    _console_finish_startup(clear=False)
-    restart_announced = False
+    _boot_card_seal()
     try:
         while True:
             time.sleep(0.5)
@@ -650,17 +550,11 @@ def _monitor_startup_update(latest: str) -> bool:
             if not job.get("active"):
                 return _finish_update_job(job, latest)
             phase = _update_phase(job)
-            if phase == "restarting":
-                # The updater takes over only after this process exits. Seal
-                # the final progress line, then stay silent during handoff.
-                if not restart_announced:
-                    restart_announced = True
-                    _console_seal_inline_line()
-                continue
-            # Render every tick so the spinner keeps moving even while the
-            # backend reports KB counts instead of percents.
-            pct, label = _update_progress_args(job, phase, latest)
-            _render_update_progress(pct, label)
+            if phase != "restarting":
+                # Render every tick so the spinner keeps moving even while the
+                # backend reports KB counts instead of percents.
+                pct, label = _update_progress_args(job, phase, latest)
+                _render_update_progress(pct, label)
     except Exception:
         return True
 
@@ -858,8 +752,7 @@ def _run_browser_fallback(ready: bool) -> None:
     _console_status(
         "desktop", "Desktop window unavailable; opening browser fallback"
     )
-    _console_clear_after_window_show(False)
-    _console_finish_startup(clear=ready)
+    _boot_card_finish()
     webbrowser.open(f"http://{HOST}:{_HOST.port}")
     try:
         while not _SHUTDOWN_REQUESTED.wait(1.0):
@@ -875,14 +768,13 @@ def _run_browser_fallback(ready: bool) -> None:
 
 def _run_desktop_window(farm: Any, ready: bool) -> None:
     _console_status("desktop", "Opening desktop window (WebView2)")
-    _console_clear_after_window_show(ready)
     try:
         window = DesktopWindow()
         if window.run(
             f"http://{HOST}:{_HOST.port}",
             farm,
             _SHUTDOWN_REQUESTED,
-            on_first_show=_console_finish_after_window_show,
+            on_first_show=_boot_card_finish,
         ):
             _console_status("shutdown", "Cronus window closed")
             _fast_exit(0)

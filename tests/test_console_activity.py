@@ -134,6 +134,45 @@ class ConsoleActivityTest(unittest.TestCase):
         self.assertIn("(watchdog_timeout)", out)
 
 
+    def test_lua_and_vip_moves_share_one_detailed_line(self):
+        ca = self.ca
+        ca.emit_structured(
+            "LUA",
+            "teleport_detected",
+            account="alice",
+            pid=111,
+            job_id="a1b2c3d4",
+            place_id="1234",
+        )
+        first = self._output()
+        self.assertIn("Moved server -> a1b2c3d4 (place 1234)", first)
+        self.assertNotIn("Teleporting", first)
+
+        # The same job arriving from VIP much later must not print again.
+        ca._LAST_TELEPORT_AT_BY_ACCOUNT["alice"] = 0
+        ca.emit_structured(
+            "VIP",
+            "server_detected",
+            account="alice",
+            pid=111,
+            job_id="a1b2c3d4",
+            place_id="1234",
+        )
+        self.assertEqual(self._output(), first)
+
+        # A genuinely new job produces exactly one new detailed line.
+        ca.emit_structured(
+            "VIP",
+            "server_detected",
+            account="alice",
+            pid=111,
+            job_id="e5f6a7b8",
+            place_id="1234",
+        )
+        self.assertEqual(len(self.lines), 2)
+        self.assertIn("Moved server a1b2c3d4 -> e5f6a7b8 (place 1234)", self._output())
+
+
 class LoggingRedactionTest(unittest.TestCase):
     def test_console_receives_redacted_fields(self):
         logging_module = importlib.import_module("infra.core_logging")

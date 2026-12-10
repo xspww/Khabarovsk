@@ -72,6 +72,7 @@ _LAST_PID_BY_ACCOUNT: dict[str, str] = {}
 _SERVER_TYPE_BY_ACCOUNT: dict[str, str] = {}
 _LAST_FOUND_AT_BY_KEY: dict[str, float] = {}
 _LAST_TELEPORT_AT_BY_ACCOUNT: dict[str, float] = {}
+_LAST_TELEPORT_JOB_BY_ACCOUNT: dict[str, str] = {}
 _LAST_JOB_BY_ACCOUNT: dict[str, str] = {}
 _LAST_PLACE_BY_ACCOUNT: dict[str, str] = {}
 _BLOCKED_ACCOUNTS: set[str] = set()
@@ -224,6 +225,7 @@ def _remap_account_key(old: str, new: str) -> None:
         _LAST_PID_BY_ACCOUNT,
         _SERVER_TYPE_BY_ACCOUNT,
         _LAST_TELEPORT_AT_BY_ACCOUNT,
+        _LAST_TELEPORT_JOB_BY_ACCOUNT,
         _LAST_JOB_BY_ACCOUNT,
         _LAST_PLACE_BY_ACCOUNT,
     ):
@@ -583,33 +585,38 @@ def _ram_skip_reason(fields: dict[str, Any], name: Any = "") -> str:
     return _text(fields.get("reason")) or "requires admin — relaunch as administrator"
 
 
-def _teleport_line(account: str) -> str | None:
+def _teleport_line(account: str, fields: dict[str, Any], pid: str = "") -> str | None:
+    """Single owner of the server-move line, fed by both Lua and VIP events."""
     key = _account_key(account)
+    job = _job_id(fields)
+    place = _place_id(fields)
+    if job and _LAST_TELEPORT_JOB_BY_ACCOUNT.get(key) == job:
+        return None
     now = time.monotonic()
     previous = float(_LAST_TELEPORT_AT_BY_ACCOUNT.get(key) or 0.0)
     if previous and now - previous < _TELEPORT_DEDUP_SECONDS:
         return None
-    _LAST_TELEPORT_AT_BY_ACCOUNT[key] = now
-    return _line(_ICON_TELEPORT, f"{_username_paren(account)} Teleporting")
-
-
-def _server_moved_line(account: str, old_job: str, new_job: str, place: str = "") -> str | None:
-    key = _account_key(account)
-    now = time.monotonic()
-    previous = float(_LAST_TELEPORT_AT_BY_ACCOUNT.get(key) or 0.0)
-    if previous and now - previous < _TELEPORT_DEDUP_SECONDS:
-        return None
-    _LAST_TELEPORT_AT_BY_ACCOUNT[key] = now
-    old_short = _short_job(old_job)
-    new_short = _short_job(new_job)
-    if old_short and new_short:
-        detail = f"Moved server {old_short} -> {new_short}"
-    elif new_short:
-        detail = f"Moved server -> {new_short}"
+    if job:
+        prev_job = _LAST_JOB_BY_ACCOUNT.get(key, "")
+        short_job = _short_job(job)
+        detail = (
+            f"Moved server {_short_job(prev_job)} -> {short_job}"
+            if prev_job and prev_job != job
+            else f"Moved server -> {short_job}"
+        )
+        if place:
+            detail = f"{detail} (place {place})"
     else:
-        detail = "Moved server"
+        detail = "Teleporting"
+    _LAST_TELEPORT_AT_BY_ACCOUNT[key] = now
+    if job:
+        _LAST_TELEPORT_JOB_BY_ACCOUNT[key] = job
+        _LAST_JOB_BY_ACCOUNT[key] = job
     if place:
-        detail = f"{detail} (place {place})"
+        _LAST_PLACE_BY_ACCOUNT[key] = place
+    pid_text = _text(pid) or _pid(fields)
+    if pid_text:
+        _LAST_PID_BY_ACCOUNT[key] = pid_text
     return _line(_ICON_TELEPORT, f"{_username_paren(account)} {detail}")
 
 
@@ -1238,14 +1245,7 @@ def _misc_lua(
 ) -> str | None:
     if name != "teleport_detected":
         return None
-    job = _job_id(fields)
-    place = _place_id(fields)
-    key = _account_key(account)
-    if job:
-        _LAST_JOB_BY_ACCOUNT[key] = job
-    if place:
-        _LAST_PLACE_BY_ACCOUNT[key] = place
-    return _teleport_line(account)
+    return _teleport_line(account, fields, pid)
 
 
 def _misc_worker(
@@ -1259,27 +1259,6 @@ def _misc_worker(
     return _found_process_line(account, pid, fields)
 
 
-def _vip_moved_line(
-    account: str,
-    key: str,
-    pid: str,
-    prev_job: str,
-    job: str,
-    place: str,
-) -> str | None:
-    _LAST_JOB_BY_ACCOUNT[key] = job
-    if place:
-        _LAST_PLACE_BY_ACCOUNT[key] = place
-    moved = _server_moved_line(account, prev_job, job, place)
-    if not moved:
-        return None
-    if pid:
-        _LAST_PID_BY_ACCOUNT[key] = _text(
-            pid, _LAST_PID_BY_ACCOUNT.get(key, "")
-        )
-    return moved
-
-
 def _vip_job_event(
     fields: dict[str, Any], account: str, key: str, pid: str
 ) -> str | None:
@@ -1287,7 +1266,7 @@ def _vip_job_event(
     place = _place_id(fields)
     prev_job = _LAST_JOB_BY_ACCOUNT.get(key, "")
     if job and prev_job and job != prev_job:
-        return _vip_moved_line(account, key, pid, prev_job, job, place)
+        return _teleport_line(account, fields, pid)
     if job and not prev_job:
         _LAST_JOB_BY_ACCOUNT[key] = job
         if place:

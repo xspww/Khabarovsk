@@ -28,7 +28,7 @@ _REQUIREMENT_IMPORT_NAMES: dict[str, str] = {
 
 
 def _startup_console_write(message: str = "") -> None:
-    console_output.write_line(message, {"✓": "OK", "×": "XX"})  # noqa: RUF001 - intentional console glyphs
+    console_output.write_line(message)
 
 
 def _startup_enable_virtual_terminal() -> bool:
@@ -58,11 +58,11 @@ _startup_paint = partial(console_output.paint_when, enabled=_startup_colors_enab
 
 
 def _startup_tick_line(package: str, version: str) -> str:
-    return f"{_startup_paint('✓', _COLOR_GREEN)} {package:<18} {_startup_paint('v' + version, _COLOR_DIM)}"
+    return f"{_startup_paint('[v]', _COLOR_GREEN)} {package:<18} {_startup_paint('v' + version, _COLOR_DIM)}"
 
 
 def _startup_fail_line(package: str, reason: str) -> str:
-    return f"{_startup_paint('×', _COLOR_RED)} {package:<18} {reason}".rstrip()  # noqa: RUF001 - intentional console glyph
+    return f"{_startup_paint('[x]', _COLOR_RED)} {package:<18} {reason}".rstrip()
 
 
 def _startup_distribution_version(name: str) -> str | None:

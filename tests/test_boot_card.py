@@ -38,10 +38,10 @@ class BootCardShapeTests(unittest.TestCase):
             self.assertTrue(line.startswith("  ["))
             self.assertEqual(line[6 : 6 + len(label)], label)
 
-    def test_pending_glyph_is_middle_dot(self) -> None:
+    def test_pending_glyph_is_blank(self) -> None:
         lines = BootCard().render().split("\n")
         for line in lines[1:]:
-            self.assertEqual(line[3], "·")
+            self.assertEqual(line[3], " ")
 
     def test_render_carries_only_real_details(self) -> None:
         card = BootCard()
@@ -111,7 +111,7 @@ class BootCardReplayTests(unittest.TestCase):
         card.start(BACKEND, "Starting FastAPI server")
         card.done(BACKEND, "Ready (uvicorn)")
         self.assertEqual(card.render_summary(), expected)
-        self.assertEqual(card.render().split("\n")[3], "  [✗] Backend          backend exited")
+        self.assertEqual(card.render().split("\n")[3], "  [x] Backend          backend exited")
 
 
 if __name__ == "__main__":

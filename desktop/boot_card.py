@@ -59,10 +59,10 @@ class BootCard:
 
     def render(self, spin_frame: str = "") -> str:
         glyphs = {
-            BootState.PENDING: "·",
-            BootState.RUNNING: spin_frame or "◐",
-            BootState.DONE: "✓",
-            BootState.FAILED: "✗",
+            BootState.PENDING: " ",
+            BootState.RUNNING: spin_frame or ">",
+            BootState.DONE: "v",
+            BootState.FAILED: "x",
         }
         lines = [f"Boot  {'-' * 44}"]
         for step in self._steps:

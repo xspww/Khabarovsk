@@ -40,6 +40,7 @@ BASE_DIR = APP_ROOT_DIR
 HOST = "127.0.0.1"
 _SHUTDOWN_REQUESTED = threading.Event()
 _STARTUP_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
+_BOOT_SPINNER_FRAMES = ("-", "\\", "|", "/")
 _COLOR_SUPPORT: bool | None = None
 _COLOR_DIM = "\x1b[90m"
 _COLOR_NAVY_BLUE = "\x1b[38;2;30;64;175m"
@@ -105,7 +106,6 @@ def _console_write(message: str = "") -> None:
         "◐": ">",
         "·": "-",
     }
-    replacements.update({frame: ">" for frame in _STARTUP_SPINNER_FRAMES})
     console_output.write_line(message, replacements)
 
 
@@ -135,8 +135,8 @@ def _startup_visible_len(text: str) -> int:
 
 def _boot_card_draw() -> None:
     global _BOOT_LINES, _BOOT_SPINNER_INDEX, _BOOT_WIDTH
-    frame = _STARTUP_SPINNER_FRAMES[
-        _BOOT_SPINNER_INDEX % len(_STARTUP_SPINNER_FRAMES)
+    frame = _BOOT_SPINNER_FRAMES[
+        _BOOT_SPINNER_INDEX % len(_BOOT_SPINNER_FRAMES)
     ]
     _BOOT_SPINNER_INDEX += 1
     can_redraw = _startup_colors_enabled()

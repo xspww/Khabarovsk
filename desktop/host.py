@@ -92,6 +92,7 @@ class _UpdateCursor:
 _HOST = _HostState()
 _BOOT_CARD = BootCard()
 _BOOT_LINES = 0
+_BOOT_WIDTH = 0
 _BOOT_SPINNER_INDEX = 0
 _UPDATE_CURSOR = _UpdateCursor()
 
@@ -133,16 +134,20 @@ def _startup_visible_len(text: str) -> int:
 
 
 def _boot_card_draw() -> None:
-    global _BOOT_LINES, _BOOT_SPINNER_INDEX
+    global _BOOT_LINES, _BOOT_SPINNER_INDEX, _BOOT_WIDTH
     frame = _STARTUP_SPINNER_FRAMES[
         _BOOT_SPINNER_INDEX % len(_STARTUP_SPINNER_FRAMES)
     ]
     _BOOT_SPINNER_INDEX += 1
-    text = _BOOT_CARD.render(frame)
     can_redraw = _startup_colors_enabled()
+    lines = _BOOT_CARD.render(frame).split("\n")
+    if can_redraw and _BOOT_LINES:
+        lines = [line.ljust(_BOOT_WIDTH) for line in lines]
+    _BOOT_WIDTH = max(len(line) for line in lines)
+    text = "\n".join(lines)
     move = f"\x1b[{_BOOT_LINES}A" if can_redraw and _BOOT_LINES else ""
     _console_write(move + text)
-    _BOOT_LINES = text.count("\n") + 1 if can_redraw else 0
+    _BOOT_LINES = len(lines) if can_redraw else 0
 
 
 def _boot_card_seal() -> None:

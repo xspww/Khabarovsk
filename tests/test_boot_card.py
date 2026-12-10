@@ -33,7 +33,7 @@ class BootCardShapeTests(unittest.TestCase):
     def test_pending_card_has_six_lines_and_aligned_labels(self) -> None:
         lines = BootCard().render().split("\n")
         self.assertEqual(len(lines), 6)
-        self.assertEqual(lines[0], "Boot")
+        self.assertTrue(lines[0].startswith("Boot"))
         for line, label in zip(lines[1:], LABELS):
             self.assertTrue(line.startswith("  ["))
             self.assertEqual(line[6 : 6 + len(label)], label)

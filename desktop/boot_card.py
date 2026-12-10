@@ -64,7 +64,7 @@ class BootCard:
             BootState.DONE: "✓",
             BootState.FAILED: "✗",
         }
-        lines = ["Boot"]
+        lines = [f"Boot  {'-' * 44}"]
         for step in self._steps:
             glyph = glyphs[step.state]
             lines.append(f"  [{glyph}] {step.label:<16} {step.detail}".rstrip())

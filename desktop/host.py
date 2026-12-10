@@ -48,6 +48,7 @@ from version import app_display_version
 BASE_DIR = APP_ROOT_DIR
 HOST = "127.0.0.1"
 _SHUTDOWN_REQUESTED = threading.Event()
+_STDOUT_LOCK = threading.RLock()
 _STARTUP_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
 _BOOT_SOFT_FRAMES = ("·", "•", "·", "·")
 _BOOT_ASCII_FRAMES = ("-", "\\", "|", "/")
@@ -107,6 +108,9 @@ _HOST = _HostState()
 _BOOT_CARD = BootCard()
 _BOOT_COMMITTED: set[int] = set()
 _BOOT_SPINNER_INDEX = 0
+_BOOT_LIVE_WIDTH = 0
+_BOOT_ANIMATOR_STOP = threading.Event()
+_BOOT_ANIMATOR_THREAD: threading.Thread | None = None
 _BOOT_START: float | None = None
 _BOOT_FINISHED = False
 _BOOT_EPILOGUE_DONE = False
@@ -125,7 +129,8 @@ def _console_write(message: str = "") -> None:
         "▀": "^",
         "▄": "v",
     }
-    console_output.write_line(message, replacements)
+    with _STDOUT_LOCK:
+        console_output.write_line(message, replacements)
 
 
 def _console_write_inline(message: str = "") -> None:
@@ -138,7 +143,8 @@ def _console_write_inline(message: str = "") -> None:
         "█": "#",
         "░": ".",
     }
-    console_output.write_inline(message, replacements, _STARTUP_SPINNER_FRAMES)
+    with _STDOUT_LOCK:
+        console_output.write_inline(message, replacements, _STARTUP_SPINNER_FRAMES)
 
 
 def _startup_enable_virtual_terminal() -> bool:
@@ -191,26 +197,68 @@ def _boot_row_text(index: int, frame: str = "", with_count: bool = False) -> str
     return "".join(parts).rstrip()
 
 
-def _boot_draw() -> None:
-    global _BOOT_SPINNER_INDEX
-    clear = "\x1b[2K" if _startup_colors_enabled() else ""
-    for index in range(5):
-        if index in _BOOT_COMMITTED:
-            continue
-        if _BOOT_CARD.state(index) in (BootState.DONE, BootState.FAILED):
-            _console_write(f"\r{clear}{_boot_row_text(index)}    ")
-            _BOOT_COMMITTED.add(index)
-    live = _BOOT_CARD.live()
-    if live is None:
-        return
-    frames = (
-        _BOOT_ASCII_FRAMES
-        if not _startup_colors_enabled()
-        else _BOOT_SOFT_FRAMES
+def _boot_frame(frames: tuple[str, ...], index: int) -> str:
+    return frames[index % len(frames)]
+
+
+def _boot_draw(live_only: bool = False) -> None:
+    global _BOOT_SPINNER_INDEX, _BOOT_LIVE_WIDTH
+    with _STDOUT_LOCK:
+        if not live_only:
+            clear = "\x1b[2K" if _startup_colors_enabled() else ""
+            for index in range(5):
+                if index in _BOOT_COMMITTED:
+                    continue
+                if _BOOT_CARD.state(index) in (BootState.DONE, BootState.FAILED):
+                    _console_write(f"\r{clear}{_boot_row_text(index)}    ")
+                    _BOOT_COMMITTED.add(index)
+        live = _BOOT_CARD.live()
+        if live is None:
+            return
+        colors = _startup_colors_enabled()
+        frames = _BOOT_ASCII_FRAMES if not colors else _BOOT_SOFT_FRAMES
+        frame = _boot_frame(frames, _BOOT_SPINNER_INDEX)
+        _BOOT_SPINNER_INDEX += 1
+        row = _boot_row_text(live, frame, with_count=True)
+        visible = _startup_visible_len(row)
+        prefix = "\r\x1b[2K" if colors else "\r"
+        padding = "" if colors else " " * max(0, _BOOT_LIVE_WIDTH - visible)
+        _console_write_inline(prefix + row + padding)
+        _BOOT_LIVE_WIDTH = visible
+
+
+def _boot_animator_active() -> bool:
+    thread = _BOOT_ANIMATOR_THREAD
+    return (
+        thread is not None
+        and thread.is_alive()
+        and not _BOOT_ANIMATOR_STOP.is_set()
     )
-    frame = frames[_BOOT_SPINNER_INDEX % len(frames)]
-    _BOOT_SPINNER_INDEX += 1
-    _console_write_inline("\r" + _boot_row_text(live, frame, with_count=True))
+
+
+def _boot_animator_loop() -> None:
+    while True:
+        _BOOT_ANIMATOR_STOP.wait(0.08)
+        with _STDOUT_LOCK:
+            if _BOOT_ANIMATOR_STOP.is_set():
+                return
+            _boot_draw(live_only=True)
+
+
+def _boot_animator_start() -> None:
+    global _BOOT_ANIMATOR_THREAD
+    if _boot_animator_active():
+        return
+    _BOOT_ANIMATOR_STOP.clear()
+    thread = threading.Thread(
+        target=_boot_animator_loop, daemon=True, name="CronusBootSpinner"
+    )
+    _BOOT_ANIMATOR_THREAD = thread
+    thread.start()
+
+
+def _boot_animator_stop() -> None:
+    _BOOT_ANIMATOR_STOP.set()
 
 
 def _boot_start_once() -> None:
@@ -225,6 +273,7 @@ def _boot_start_once() -> None:
 
 
 def _boot_card_seal() -> None:
+    _boot_animator_stop()
     _boot_draw()
 
 
@@ -233,16 +282,18 @@ def _boot_card_finish() -> None:
     if _BOOT_FINISHED:
         return
     _BOOT_FINISHED = True
-    _boot_draw()
-    elapsed = time.perf_counter() - (_BOOT_START or time.perf_counter())
-    summary = _BOOT_CARD.summary(elapsed)
-    if not summary:
-        return
-    if summary.startswith("Ready"):
-        ready = f"{_boot_marker(BootState.DONE)} {summary}"
-        _console_write(_startup_paint(ready, _COLOR_GREEN))
-    else:
-        _console_write(_startup_paint(summary, _COLOR_RED))
+    _boot_animator_stop()
+    with _STDOUT_LOCK:
+        _boot_draw()
+        elapsed = time.perf_counter() - (_BOOT_START or time.perf_counter())
+        summary = _BOOT_CARD.summary(elapsed)
+        if not summary:
+            return
+        if summary.startswith("Ready"):
+            ready = f"{_boot_marker(BootState.DONE)} {summary}"
+            _console_write(_startup_paint(ready, _COLOR_GREEN))
+        else:
+            _console_write(_startup_paint(summary, _COLOR_RED))
 
 
 def _boot_epilogue_info() -> dict:
@@ -261,8 +312,18 @@ def _boot_epilogue_once() -> None:
     _console_write(_BOOT_CARD.epilogue(info, not _startup_colors_enabled()))
 
 
+def _boot_close_live_row() -> None:
+    global _BOOT_LIVE_WIDTH
+    _console_write()
+    _BOOT_LIVE_WIDTH = 0
+
+
 def _console_event(icon: str, message: str, *, indent: bool = False) -> None:
-    _console_write(format_console_line(icon, message, indent=indent))
+    with _STDOUT_LOCK:
+        if _boot_animator_active():
+            _boot_animator_stop()
+            _boot_close_live_row()
+        _console_write(format_console_line(icon, message, indent=indent))
 
 
 _UPDATE_BAR_WIDTH = 30
@@ -331,6 +392,10 @@ def _console_status(label: str, detail: str) -> None:
     else:
         _BOOT_CARD.start(step, detail_text)
     _boot_draw()
+    if _BOOT_CARD.live() is None:
+        _boot_animator_stop()
+    else:
+        _boot_animator_start()
 
 
 def _console_header() -> None:

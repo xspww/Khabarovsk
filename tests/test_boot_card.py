@@ -1,5 +1,7 @@
+import threading
 import unittest
 
+from desktop import host as boot_host
 from desktop.boot_card import (
     BACKEND,
     DASHBOARD,
@@ -8,6 +10,12 @@ from desktop.boot_card import (
     PORT,
     BootCard,
 )
+
+
+class _AliveThread:
+    def is_alive(self) -> bool:
+        return True
+
 
 URL = "http://127.0.0.1:9451"
 LABELS = (
@@ -123,6 +131,99 @@ class BootCardPresentationTests(unittest.TestCase):
         self.assertIn(" ___", text)
         self.assertIn("  Farm      idle", text)
         self.assertIn("  Log       log.txt", text)
+
+
+class BootDrawTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.saved = (
+            boot_host._BOOT_CARD,
+            boot_host._BOOT_COMMITTED,
+            boot_host._BOOT_SPINNER_INDEX,
+            boot_host._BOOT_LIVE_WIDTH,
+            boot_host._BOOT_ANIMATOR_STOP,
+            boot_host._BOOT_ANIMATOR_THREAD,
+            boot_host._startup_colors_enabled,
+            boot_host._startup_paint,
+            boot_host._console_write_inline,
+            boot_host._console_write,
+        )
+        self.inline_writes: list[str] = []
+        self.line_writes: list[str] = []
+
+        def record_line(message: str = "") -> None:
+            self.line_writes.append(message)
+
+        boot_host._BOOT_CARD = BootCard()
+        boot_host._BOOT_CARD.start(GUARD, "Preparing single-instance guard")
+        boot_host._BOOT_COMMITTED = set()
+        boot_host._BOOT_SPINNER_INDEX = 0
+        boot_host._BOOT_LIVE_WIDTH = 0
+        boot_host._BOOT_ANIMATOR_STOP = threading.Event()
+        boot_host._BOOT_ANIMATOR_THREAD = None
+        boot_host._startup_colors_enabled = lambda: False
+        boot_host._startup_paint = lambda text, color: text
+        boot_host._console_write_inline = self.inline_writes.append
+        boot_host._console_write = record_line
+
+    def tearDown(self) -> None:
+        boot_host._boot_animator_stop()
+        (
+            boot_host._BOOT_CARD,
+            boot_host._BOOT_COMMITTED,
+            boot_host._BOOT_SPINNER_INDEX,
+            boot_host._BOOT_LIVE_WIDTH,
+            boot_host._BOOT_ANIMATOR_STOP,
+            boot_host._BOOT_ANIMATOR_THREAD,
+            boot_host._startup_colors_enabled,
+            boot_host._startup_paint,
+            boot_host._console_write_inline,
+            boot_host._console_write,
+        ) = self.saved
+
+    def test_live_only_draw_advances_frame_without_touching_rows(self) -> None:
+        for _ in range(5):
+            boot_host._boot_draw(live_only=True)
+        frames = [write.lstrip("\r ").split(" ", 1)[0] for write in self.inline_writes]
+        self.assertEqual(frames, ["-", "\\", "|", "/", "-"])
+        self.assertEqual(self.line_writes, [])
+
+    def test_frame_helper_advances_and_wraps(self) -> None:
+        self.assertEqual(
+            [boot_host._boot_frame(("a", "b", "c"), i) for i in range(7)],
+            ["a", "b", "c", "a", "b", "c", "a"],
+        )
+
+    def test_console_event_seals_live_row_before_writing(self) -> None:
+        boot_host._BOOT_ANIMATOR_THREAD = _AliveThread()
+        boot_host._console_event("→", "hello")
+        self.assertEqual(self.line_writes[0], "")
+        self.assertEqual(len(self.line_writes), 2)
+        self.assertFalse(boot_host._boot_animator_active())
+
+
+class BootAnimatorLifecycleTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.saved_stop = boot_host._BOOT_ANIMATOR_STOP
+        self.saved_thread = boot_host._BOOT_ANIMATOR_THREAD
+        boot_host._BOOT_ANIMATOR_STOP = threading.Event()
+        boot_host._BOOT_ANIMATOR_THREAD = None
+
+    def tearDown(self) -> None:
+        boot_host._boot_animator_stop()
+        boot_host._BOOT_ANIMATOR_STOP = self.saved_stop
+        boot_host._BOOT_ANIMATOR_THREAD = self.saved_thread
+
+    def test_stop_is_idempotent(self) -> None:
+        boot_host._boot_animator_stop()
+        boot_host._boot_animator_stop()
+        self.assertFalse(boot_host._boot_animator_active())
+
+    def test_start_is_idempotent_while_active(self) -> None:
+        fake = _AliveThread()
+        boot_host._BOOT_ANIMATOR_THREAD = fake
+        boot_host._boot_animator_start()
+        self.assertIs(boot_host._BOOT_ANIMATOR_THREAD, fake)
+        self.assertTrue(boot_host._boot_animator_active())
 
 
 if __name__ == "__main__":

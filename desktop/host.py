@@ -49,6 +49,7 @@ BASE_DIR = APP_ROOT_DIR
 HOST = "127.0.0.1"
 _SHUTDOWN_REQUESTED = threading.Event()
 _STARTUP_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
+_BOOT_SOFT_FRAMES = ("·", "•", "·", "·")
 _BOOT_ASCII_FRAMES = ("-", "\\", "|", "/")
 _COLOR_SUPPORT: bool | None = None
 _COLOR_DIM = "\x1b[90m"
@@ -175,7 +176,10 @@ def _boot_marker(state: BootState, frame: str = "") -> str:
 
 def _boot_row_text(index: int, frame: str = "", with_count: bool = False) -> str:
     label, detail = _BOOT_CARD.rows()[index]
-    marker = _boot_marker(_BOOT_CARD.state(index), frame)
+    state = _BOOT_CARD.state(index)
+    marker = _boot_marker(state, frame)
+    if state is BootState.RUNNING and frame:
+        marker = _startup_paint(marker, _COLOR_DIM)
     parts = [
         f"  {marker} ",
         _startup_paint(f"{label:<16}", _COLOR_DIM),
@@ -202,7 +206,7 @@ def _boot_draw() -> None:
     frames = (
         _BOOT_ASCII_FRAMES
         if not _startup_colors_enabled()
-        else _STARTUP_SPINNER_FRAMES
+        else _BOOT_SOFT_FRAMES
     )
     frame = frames[_BOOT_SPINNER_INDEX % len(frames)]
     _BOOT_SPINNER_INDEX += 1

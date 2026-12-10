@@ -14,7 +14,15 @@ from typing import Any
 from core import LOG_FILE, flog, flog_kv
 from desktop import console_output
 from desktop.backend_host import BackendHost
-from desktop.boot_card import BACKEND, DASHBOARD, DESKTOP, GUARD, PORT, BootCard
+from desktop.boot_card import (
+    BACKEND,
+    DASHBOARD,
+    DESKTOP,
+    GUARD,
+    PORT,
+    BootCard,
+    BootState,
+)
 from desktop.console_icon import set_console_window_icon as _set_console_window_icon
 from desktop.constants import DEFAULT_PORT
 from desktop.instance_guard import (
@@ -33,16 +41,20 @@ from desktop.instance_guard import (
     clear_instance_state as clear_instance_state,
 )
 from desktop.webview_window import DesktopWindow
-from infra.app_paths import APP_NAME, APP_ROOT_DIR, IS_COMPILED
+from infra.app_paths import APP_DATA_DIR, APP_NAME, APP_ROOT_DIR, IS_COMPILED
 from infra.console_activity import format_console_line
+from version import app_display_version
 
 BASE_DIR = APP_ROOT_DIR
 HOST = "127.0.0.1"
 _SHUTDOWN_REQUESTED = threading.Event()
 _STARTUP_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
-_BOOT_SPINNER_FRAMES = ("-", "\\", "|", "/")
+_BOOT_ASCII_FRAMES = ("-", "\\", "|", "/")
 _COLOR_SUPPORT: bool | None = None
 _COLOR_DIM = "\x1b[90m"
+_COLOR_BOLD = "\x1b[1m"
+_COLOR_GREEN = "\x1b[32m"
+_COLOR_RED = "\x1b[31m"
 _COLOR_NAVY_BLUE = "\x1b[38;2;30;64;175m"
 _COLOR_NAVY_TEXT = "\x1b[38;2;96;165;250m"
 
@@ -92,9 +104,11 @@ class _UpdateCursor:
 
 _HOST = _HostState()
 _BOOT_CARD = BootCard()
-_BOOT_LINES = 0
-_BOOT_WIDTH = 0
+_BOOT_COMMITTED: set[int] = set()
 _BOOT_SPINNER_INDEX = 0
+_BOOT_START: float | None = None
+_BOOT_FINISHED = False
+_BOOT_EPILOGUE_DONE = False
 _UPDATE_CURSOR = _UpdateCursor()
 
 
@@ -105,12 +119,25 @@ def _console_write(message: str = "") -> None:
         "✗": "x",
         "◐": ">",
         "·": "-",
+        "▪": "o",
+        "█": "#",
+        "▀": "^",
+        "▄": "v",
     }
     console_output.write_line(message, replacements)
 
 
 def _console_write_inline(message: str = "") -> None:
-    console_output.write_inline(message, {"→": "->", "█": "#", "░": "."}, _STARTUP_SPINNER_FRAMES)
+    replacements = {
+        "→": "->",
+        "✓": "v",
+        "✗": "x",
+        "•": "*",
+        "·": "-",
+        "█": "#",
+        "░": ".",
+    }
+    console_output.write_inline(message, replacements, _STARTUP_SPINNER_FRAMES)
 
 
 def _startup_enable_virtual_terminal() -> bool:
@@ -133,37 +160,101 @@ def _startup_visible_len(text: str) -> int:
     return console_output.visible_len(text)
 
 
-def _boot_card_draw() -> None:
-    global _BOOT_LINES, _BOOT_SPINNER_INDEX, _BOOT_WIDTH
-    frame = _BOOT_SPINNER_FRAMES[
-        _BOOT_SPINNER_INDEX % len(_BOOT_SPINNER_FRAMES)
+def _boot_marker(state: BootState, frame: str = "") -> str:
+    mono = not _startup_colors_enabled()
+    if state is BootState.DONE:
+        return "[✓]" if mono else "✓"
+    if state is BootState.FAILED:
+        return "[x]" if mono else "✗"
+    if state is BootState.PENDING:
+        return "[ ]" if mono else "·"
+    if frame:
+        return frame
+    return "[>]" if mono else "•"
+
+
+def _boot_row_text(index: int, frame: str = "", with_count: bool = False) -> str:
+    label, detail = _BOOT_CARD.rows()[index]
+    marker = _boot_marker(_BOOT_CARD.state(index), frame)
+    parts = [
+        f"  {marker} ",
+        _startup_paint(f"{label:<16}", _COLOR_DIM),
+        "  ",
+        _startup_paint(detail, _COLOR_BOLD),
     ]
+    if with_count:
+        parts.append(f"  {_BOOT_CARD.completed_count()}/5")
+    return "".join(parts).rstrip()
+
+
+def _boot_draw() -> None:
+    global _BOOT_SPINNER_INDEX
+    clear = "\x1b[2K" if _startup_colors_enabled() else ""
+    for index in range(5):
+        if index in _BOOT_COMMITTED:
+            continue
+        if _BOOT_CARD.state(index) in (BootState.DONE, BootState.FAILED):
+            _console_write(f"\r{clear}{_boot_row_text(index)}    ")
+            _BOOT_COMMITTED.add(index)
+    live = _BOOT_CARD.live()
+    if live is None:
+        return
+    frames = (
+        _BOOT_ASCII_FRAMES
+        if not _startup_colors_enabled()
+        else _STARTUP_SPINNER_FRAMES
+    )
+    frame = frames[_BOOT_SPINNER_INDEX % len(frames)]
     _BOOT_SPINNER_INDEX += 1
-    can_redraw = _startup_colors_enabled()
-    lines = _BOOT_CARD.render(frame).split("\n")
-    if can_redraw and _BOOT_LINES:
-        lines = [line.ljust(_BOOT_WIDTH) for line in lines]
-    _BOOT_WIDTH = max(len(line) for line in lines)
-    text = "\n".join(lines)
-    move = f"\x1b[{_BOOT_LINES}A" if can_redraw and _BOOT_LINES else ""
-    _console_write(move + text)
-    _BOOT_LINES = len(lines) if can_redraw else 0
+    _console_write_inline("\r" + _boot_row_text(live, frame, with_count=True))
+
+
+def _boot_start_once() -> None:
+    global _BOOT_START
+    if _BOOT_START is not None:
+        return
+    _BOOT_START = time.perf_counter()
+    splash = _BOOT_CARD.entry_splash(
+        app_display_version(), str(APP_DATA_DIR), not _startup_colors_enabled()
+    )
+    _console_write(splash)
 
 
 def _boot_card_seal() -> None:
-    global _BOOT_LINES
-    if _BOOT_LINES:
-        _boot_card_draw()
-        _BOOT_LINES = 0
+    _boot_draw()
 
 
 def _boot_card_finish() -> None:
-    global _BOOT_LINES
-    _boot_card_draw()
-    summary = _BOOT_CARD.render_summary()
-    if summary:
-        _console_write(summary)
-    _BOOT_LINES = 0
+    global _BOOT_FINISHED
+    if _BOOT_FINISHED:
+        return
+    _BOOT_FINISHED = True
+    _boot_draw()
+    elapsed = time.perf_counter() - (_BOOT_START or time.perf_counter())
+    summary = _BOOT_CARD.summary(elapsed)
+    if not summary:
+        return
+    if summary.startswith("Ready"):
+        ready = f"{_boot_marker(BootState.DONE)} {summary}"
+        _console_write(_startup_paint(ready, _COLOR_GREEN))
+    else:
+        _console_write(_startup_paint(summary, _COLOR_RED))
+
+
+def _boot_epilogue_info() -> dict:
+    farm = _HOST.farm
+    farm_state = "running" if getattr(farm, "running", False) else "idle"
+    accounts = len(getattr(farm, "_accounts", ()) or ()) if farm is not None else 0
+    return {"Farm": farm_state, "Accounts": str(accounts), "Log": str(LOG_FILE)}
+
+
+def _boot_epilogue_once() -> None:
+    global _BOOT_EPILOGUE_DONE
+    if _BOOT_EPILOGUE_DONE:
+        return
+    _BOOT_EPILOGUE_DONE = True
+    info = _boot_epilogue_info()
+    _console_write(_BOOT_CARD.epilogue(info, not _startup_colors_enabled()))
 
 
 def _console_event(icon: str, message: str, *, indent: bool = False) -> None:
@@ -210,11 +301,14 @@ def _console_status(label: str, detail: str) -> None:
     detail_text = str(detail or "").strip()
     if label_key in _STATUS_PLAIN_LABELS:
         _console_event("→", f"{_STATUS_PLAIN_LABELS[label_key]}: {detail_text}")
+        if label_key == "shutdown":
+            _boot_epilogue_once()
         return
     step = _STATUS_STEP.get(label_key)
     if step is None:
         _console_event("→", f"{label_key}: {detail_text}" if detail_text else label_key)
         return
+    _boot_start_once()
     lowered = detail_text.lower()
     if label_key == "backend" and lowered.startswith("not ready"):
         cleaned = detail_text.replace("Not ready:", "", 1).strip()
@@ -232,7 +326,7 @@ def _console_status(label: str, detail: str) -> None:
         _BOOT_CARD.done(step, detail_text)
     else:
         _BOOT_CARD.start(step, detail_text)
-    _boot_card_draw()
+    _boot_draw()
 
 
 def _console_header() -> None:
@@ -635,6 +729,7 @@ def _fast_exit(code: int = 0) -> None:
         _clear_instance_state()
     except Exception:
         "intentional: ignore exception"
+    _boot_epilogue_once()
     try:
         sys.stdout.flush()
     except Exception:

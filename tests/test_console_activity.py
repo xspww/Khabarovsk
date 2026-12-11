@@ -172,6 +172,39 @@ class ConsoleActivityTest(unittest.TestCase):
         self.assertEqual(len(self.lines), 2)
         self.assertIn("Moved server a1b2c3d4 -> e5f6a7b8 (place 1234)", self._output())
 
+    def test_new_job_within_dedup_window_updates_state(self):
+        ca = self.ca
+        ca.emit_structured(
+            "LUA",
+            "teleport_detected",
+            account="alice",
+            pid=111,
+            job_id="aaaa1111",
+            place_id="1234",
+        )
+        first = self._output()
+        ca.emit_structured(
+            "VIP",
+            "server_detected",
+            account="alice",
+            pid=111,
+            job_id="bbbb2222",
+            place_id="1234",
+        )
+        self.assertEqual(self._output(), first)
+        self.assertEqual(ca._LAST_JOB_BY_ACCOUNT["alice"], "bbbb2222")
+
+    def test_debug_failure_events_stay_silent(self):
+        ca = self.ca
+        ca.emit_structured(
+            "MAIN", "desktop_font_qt_unavailable", _level="debug", error="no qt"
+        )
+        self.assertEqual(self._output(), "")
+        ca.emit_structured(
+            "MAIN", "desktop_webview_failed", _level="warning", error="boom"
+        )
+        self.assertIn("Desktop webview failed", self._output())
+
 
 class LoggingRedactionTest(unittest.TestCase):
     def test_console_receives_redacted_fields(self):

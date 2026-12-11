@@ -1,6 +1,9 @@
+import io
 import threading
 import unittest
+from unittest import mock
 
+from desktop import console_output
 from desktop import host as boot_host
 from desktop.boot_card import (
     BACKEND,
@@ -15,6 +18,19 @@ from desktop.boot_card import (
 class _AliveThread:
     def is_alive(self) -> bool:
         return True
+
+
+class _HangingThread:
+    def __init__(self) -> None:
+        self.joined = False
+        self.finished = False
+
+    def is_alive(self) -> bool:
+        return not self.finished
+
+    def join(self, timeout: float | None = None) -> None:
+        self.joined = True
+        self.finished = True
 
 
 URL = "http://127.0.0.1:9451"
@@ -224,6 +240,34 @@ class BootAnimatorLifecycleTests(unittest.TestCase):
         boot_host._boot_animator_start()
         self.assertIs(boot_host._BOOT_ANIMATOR_THREAD, fake)
         self.assertTrue(boot_host._boot_animator_active())
+
+    def test_restart_joins_previous_thread_before_clearing_stop(self) -> None:
+        previous = _HangingThread()
+        boot_host._BOOT_ANIMATOR_STOP.set()
+        boot_host._BOOT_ANIMATOR_THREAD = previous
+        with mock.patch.object(boot_host, "_boot_draw", lambda *a, **k: None):
+            boot_host._boot_animator_start()
+            thread = boot_host._BOOT_ANIMATOR_THREAD
+            self.assertTrue(previous.joined)
+            self.assertFalse(boot_host._BOOT_ANIMATOR_STOP.is_set())
+            self.assertIsNot(thread, previous)
+            boot_host._boot_animator_stop()
+            thread.join(timeout=1)
+
+
+class ConsoleLiveRowWriteTests(unittest.TestCase):
+    def test_line_write_clears_live_row_with_newline(self) -> None:
+        saved = console_output.LIVE_ROW_ACTIVE
+        try:
+            console_output.LIVE_ROW_ACTIVE = True
+            with mock.patch.object(
+                console_output.sys, "stdout", new=io.StringIO()
+            ) as stream:
+                console_output.write_line("hello")
+            self.assertEqual(stream.getvalue(), "\nhello\n")
+            self.assertFalse(console_output.LIVE_ROW_ACTIVE)
+        finally:
+            console_output.LIVE_ROW_ACTIVE = saved
 
 
 if __name__ == "__main__":

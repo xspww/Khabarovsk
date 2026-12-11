@@ -113,7 +113,7 @@ def flog_kv(scope: str, name: str, level: str = "info", **fields):
     # that the file log already scrubs (cookies, tokens, private links).
     safe_fields = {key: _redact_value(key, value) for key, value in fields.items()}
     flog_struct(scope, name, level, **safe_fields)
-    emit_console_activity(scope, name, **safe_fields)
+    emit_console_activity(scope, name, _level=level, **safe_fields)
     parts = " ".join(f"{key}={_kv_value(value)}" for key, value in safe_fields.items())
     suffix = f" {parts}" if parts else ""
     flog(f"[{scope}] {name}{suffix}", level)

@@ -10,6 +10,9 @@ from typing import Any
 COLOR_RESET = "\x1b[0m"
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 WRITE_LOCK = threading.RLock()
+LIVE_ROW_ACTIVE = False
+
+
 def enable_virtual_terminal(stream: Any = None) -> bool:
     stream = stream or sys.stdout
     if not getattr(stream, "isatty", lambda: False)():
@@ -43,7 +46,15 @@ def _ascii_safe(message: Any, replacements: dict[str, str] | None = None) -> str
         safe = safe.replace(old, new)
     return safe.encode("ascii", "replace").decode("ascii")
 def write_line(message: Any = "", replacements: dict[str, str] | None = None) -> None:
+    global LIVE_ROW_ACTIVE
     with WRITE_LOCK:
+        if LIVE_ROW_ACTIVE:
+            try:
+                sys.stdout.write("\n")
+                sys.stdout.flush()
+            except Exception:
+                "intentional: ignore exception"
+            LIVE_ROW_ACTIVE = False
         try:
             print(message, flush=True)
         except UnicodeEncodeError:

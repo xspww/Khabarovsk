@@ -590,14 +590,27 @@ def _teleport_line(account: str, fields: dict[str, Any], pid: str = "") -> str |
     key = _account_key(account)
     job = _job_id(fields)
     place = _place_id(fields)
-    if job and _LAST_TELEPORT_JOB_BY_ACCOUNT.get(key) == job:
-        return None
+    pid_text = _text(pid) or _pid(fields)
+    repeated = bool(job and _LAST_TELEPORT_JOB_BY_ACCOUNT.get(key) == job)
+
+    prev_job = _LAST_JOB_BY_ACCOUNT.get(key, "")
     now = time.monotonic()
     previous = float(_LAST_TELEPORT_AT_BY_ACCOUNT.get(key) or 0.0)
-    if previous and now - previous < _TELEPORT_DEDUP_SECONDS:
-        return None
+    deduped = bool(previous and now - previous < _TELEPORT_DEDUP_SECONDS)
+    if not deduped:
+        _LAST_TELEPORT_AT_BY_ACCOUNT[key] = now
     if job:
-        prev_job = _LAST_JOB_BY_ACCOUNT.get(key, "")
+        _LAST_TELEPORT_JOB_BY_ACCOUNT[key] = job
+        _LAST_JOB_BY_ACCOUNT[key] = job
+    if place:
+        _LAST_PLACE_BY_ACCOUNT[key] = place
+    if pid_text:
+        _LAST_PID_BY_ACCOUNT[key] = pid_text
+
+    if repeated or deduped:
+        return None
+
+    if job:
         short_job = _short_job(job)
         detail = (
             f"Moved server {_short_job(prev_job)} -> {short_job}"
@@ -608,15 +621,6 @@ def _teleport_line(account: str, fields: dict[str, Any], pid: str = "") -> str |
             detail = f"{detail} (place {place})"
     else:
         detail = "Teleporting"
-    _LAST_TELEPORT_AT_BY_ACCOUNT[key] = now
-    if job:
-        _LAST_TELEPORT_JOB_BY_ACCOUNT[key] = job
-        _LAST_JOB_BY_ACCOUNT[key] = job
-    if place:
-        _LAST_PLACE_BY_ACCOUNT[key] = place
-    pid_text = _text(pid) or _pid(fields)
-    if pid_text:
-        _LAST_PID_BY_ACCOUNT[key] = pid_text
     return _line(_ICON_TELEPORT, f"{_username_paren(account)} {detail}")
 
 
@@ -1311,7 +1315,11 @@ def _failure_reason(fields: dict[str, Any]) -> str:
         value = _text(fields.get(key, ""))
         if value:
             return value
-    extras = " ".join(f"{key}={_text(value)}" for key, value in fields.items() if _text(value))
+    extras = " ".join(
+        f"{key}={_text(value)}"
+        for key, value in fields.items()
+        if key != "_level" and _text(value)
+    )
     return extras or "unknown error"
 
 
@@ -1320,9 +1328,11 @@ def _misc_failures(
 ) -> str | None:
     """Show real failures from scopes that otherwise have no console handler.
 
-    Curated silence stays intact: only failure-shaped event names produce a
-    line; the rest of the scope is still log-only.
+    Curated silence stays intact. Failure-shaped event names produce a line
+    only at warning or error level. Debug fallbacks stay log-only.
     """
+    if str(fields.get("_level", "info")).lower() not in ("warning", "error"):
+        return None
     lowered = name.lower()
     if not any(marker in lowered for marker in _FAILURE_NAME_MARKERS):
         return None

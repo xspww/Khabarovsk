@@ -188,7 +188,8 @@ function isNetworkRecovery(e) {
 }
 function luaWaiting(e) { return !!e?.lua_required && !e?.lua_online }
 function isGameClosed(e) { return !(isNetworkIssue(e) || isNetworkRecovery(e)) && statusText(e).includes("game_unavailable") }
-function isWaitExploitPatch(e) { const n = statusText(e); return n.includes("wait_exploit_patch") || n.includes("wait for exploit patch") || lower(e?.state_label).includes("wait for exploit"); }
+function patchHoldSuppressedByActiveGame(e) { const s = stateOf(e); return "IN_GAME" === s.publicState && !!e?.pid && !1 !== e?.process_alive; }
+function isWaitExploitPatch(e) { if (patchHoldSuppressedByActiveGame(e)) return !1; const n = statusText(e); return n.includes("wait_exploit_patch") || n.includes("wait for exploit patch") || lower(e?.state_label).includes("wait for exploit"); }
 function queuedLabel(e) { return "Queued" }
 function isStableInGame(e) {
   const s = stateOf(e);

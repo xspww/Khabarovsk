@@ -203,6 +203,7 @@ def _boot_frame(frames: tuple[str, ...], index: int) -> str:
 def _boot_draw(live_only: bool = False) -> None:
     global _BOOT_SPINNER_INDEX, _BOOT_LIVE_WIDTH
     with console_output.WRITE_LOCK:
+        console_output.LIVE_ROW_ACTIVE = False
         if not live_only:
             clear = "\x1b[2K" if _startup_colors_enabled() else ""
             for index in range(5):
@@ -224,6 +225,7 @@ def _boot_draw(live_only: bool = False) -> None:
         padding = "" if colors else " " * max(0, _BOOT_LIVE_WIDTH - visible)
         _console_write_inline(prefix + row + padding)
         _BOOT_LIVE_WIDTH = visible
+        console_output.LIVE_ROW_ACTIVE = True
 
 
 def _boot_animator_active() -> bool:
@@ -246,8 +248,13 @@ def _boot_animator_loop() -> None:
 
 def _boot_animator_start() -> None:
     global _BOOT_ANIMATOR_THREAD
-    if _boot_animator_active():
-        return
+    previous = _BOOT_ANIMATOR_THREAD
+    if previous is not None and previous.is_alive():
+        if _boot_animator_active():
+            return
+        previous.join(timeout=0.5)
+        if previous.is_alive():
+            return
     _BOOT_ANIMATOR_STOP.clear()
     thread = threading.Thread(
         target=_boot_animator_loop, daemon=True, name="CronusBootSpinner"
@@ -313,6 +320,7 @@ def _boot_epilogue_once() -> None:
 
 def _boot_close_live_row() -> None:
     global _BOOT_LIVE_WIDTH
+    console_output.LIVE_ROW_ACTIVE = False
     _console_write()
     _BOOT_LIVE_WIDTH = 0
 

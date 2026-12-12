@@ -13,7 +13,7 @@ import {
   label as bucketLabel,
   rowStatusLabel,
 } from "../runtime/accountStatus.js?v=js-verify4";
-import { renderAccountRows } from "../components/accountsTable.js?v=js-verify4";
+import { renderAccountRows } from "../components/accountsTable.js?v=js-verify5";
 import { createFeedback } from "../components/feedback.js?v=grid-11";
 import {
   applySolarStaticIcons,
@@ -44,7 +44,7 @@ import {
   rearrangeWindowSizePanel,
   saveCpuLimiterPanel,
   setReveal,
-} from "../panels/settingsPanels.js?v=grid-23";
+} from "../panels/settingsPanels.js?v=grid-24";
 import {
   renderRamCleanupPanel,
   saveRamCleanupPanel,
@@ -55,7 +55,7 @@ import {
   revertVirtualMemoryPanel,
   cleanNowRamCleanup,
   decorateNotices,
-} from "../panels/ramExtra.js?v=ram-5";
+} from "../panels/ramExtra.js?v=ram-6";
 const $ = (e) => document.getElementById(e);
 let STATUS = {},
   ACCOUNTS = [],
@@ -689,7 +689,7 @@ function requireSavedSettings() {
   if (!u.length) return !0;
   const names = u.map(unsavedLabel);
   const first = unsavedView(u[0]);
-  const msg = `Unsaved changes in ${names.join(", ")} Ã¢â‚¬â€ click to review`;
+  const msg = `Unsaved changes in ${names.join(", ")}. Click to review.`;
   try {
     toast(msg, "warning", {
       onClick: () => {
@@ -1260,8 +1260,7 @@ function resetColWidths() {
   }
   renderAccountFilters();
 }
-const FILTER_RESET_ICON =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v6h6"/></svg>';
+const FILTER_RESET_ICON = solarIcon("rotateRight", "btn-icon");
 
 function accountFilterButtonHtml(filter, total, extra) {
   const active = ACCOUNT_FILTER === filter;
@@ -2403,7 +2402,7 @@ function renderVersionChoices(d) {
       '<div class="v-empty">No Roblox versions detected on this PC.</div>',
     );
   html.push("</div>");
-  if (!vs.length) html.push('<div class="v-hint">No versions found ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â use Manage to repair or reinstall Roblox.</div>');
+  if (!vs.length) html.push('<div class="v-hint">No versions found. Use Manage to repair or reinstall Roblox.</div>');
   body.innerHTML = html.join("");
   body.querySelectorAll(".vplay").forEach((btn) => {
     btn.onclick = () => startWithVersion(btn.dataset.version || "");
@@ -2967,7 +2966,7 @@ function cookiePreviewLabel(result, hint) {
     hint ||
     (result.banned || result.suspended
       ? "Unknown"
-      : "Unknown — add username: prefix");
+      : "Unknown. Add a username prefix.");
   const state = cookieStateLabel(result);
   return state ? `${username} (${state})` : username;
 }
@@ -3044,7 +3043,7 @@ function openCookie() {
     "user1:pass1:_|WARNING...\nuser2:pass2:_|WARNING...\n_|WARNING:-cookie-only-...";
   modal(
     "Import Cookies",
-    `<div class="cookie-import-container"><div class="cookie-hint-banner">Accepts <strong>user:pass:cookie</strong> or <strong>cookie only</strong> (one per line). Cookie-only works, but a dead cookie cannot be matched to a username — prefix with <strong>username:</strong> so the ban check can run. A dead cookie pasted as <strong>user:pass:cookie</strong> also runs a live login check (Locked / Recovery / Captcha / Wrong password).</div><div class="cookie-textarea-wrap"><textarea id="cookie-lines" class="cookie-textarea" placeholder="${esc(p)}"></textarea></div><div class="cookie-detected-section"><div class="cookie-detected-label">DETECTED</div><div id="cookie-detected-list" class="cookie-detected-list"><div class="cookie-detected-empty">No accounts detected yet</div></div></div><div class="cookie-meta-row"><span id="cookie-detected-count" class="cookie-detected-count">0 accounts detected</span></div></div>`,
+    `<div class="cookie-import-container"><div class="cookie-hint-banner">Accepts <strong>user:pass:cookie</strong> or <strong>cookie only</strong> (one per line). Cookie-only works, but you cannot match a dead cookie to a username. Add a <strong>username:</strong> prefix so that the ban check can run. A dead cookie pasted as <strong>user:pass:cookie</strong> also runs a live login check (Locked / Recovery / Captcha / Wrong password).</div><div class="cookie-textarea-wrap"><textarea id="cookie-lines" class="cookie-textarea" placeholder="${esc(p)}"></textarea></div><div class="cookie-detected-section"><div class="cookie-detected-label">DETECTED</div><div id="cookie-detected-list" class="cookie-detected-list"><div class="cookie-detected-empty">No accounts detected yet</div></div></div><div class="cookie-meta-row"><span id="cookie-detected-count" class="cookie-detected-count">0 accounts detected</span></div></div>`,
     '<div class="cookie-modal-actions"><button type="button" class="cookie-btn-back" id="cookie-cancel">Back</button><button type="button" class="cookie-btn-submit" id="cookie-add" disabled>Add Accounts</button></div>',
   );
   const ta = $("cookie-lines");

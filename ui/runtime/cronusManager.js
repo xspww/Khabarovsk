@@ -172,8 +172,8 @@ cronusManager.bind = function () {
 };
 
 cronusManager.discordStatusText = function (enabled, connected, err) {
-  if (!enabled) return "Disabled — turn on Rich Presence and Save";
-  if (connected) return "Connected — presence is live on Discord";
+  if (!enabled) return "Disabled. Turn on Rich Presence and press Save.";
+  if (connected) return "Connected. Rich Presence is live on Discord.";
   if (err) return "Not connected: " + err + " (open Discord desktop app)";
   return "Connecting… (open Discord desktop app)";
 };

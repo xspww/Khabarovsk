@@ -45,7 +45,7 @@ def fetch_moderation_status(cookie: str, timeout: float = 8.0) -> tuple[bool | N
     action for the signed-in account, including its type and end date.
 
     Returns (is_moderated_or_None, detail, payload). None means the status
-    could not be read â€” either the cookie is no longer valid (401, Roblox
+    could not be read — either the cookie is no longer valid (401, Roblox
     has already revoked it) or the request failed. A revoked cookie is NOT
     evidence of a ban, so callers must never treat None as banned.
     """
@@ -201,7 +201,7 @@ def _match_user_item(items: list[Any], name: str) -> str:
 def fetch_user_id_by_username(username: str, timeout: float = 8.0) -> tuple[str, str]:
     """Resolve a Roblox user_id from a username via public API (no cookie).
 
-    Returns (user_id_or_empty, detail). Empty user_id means unknown â€”
+    Returns (user_id_or_empty, detail). Empty user_id means unknown —
     either the user does not exist or the lookup failed transiently.
     """
     name = str(username or "").strip()
@@ -236,7 +236,7 @@ def fetch_ban_status_by_username(username: str, timeout: float = 8.0) -> tuple[b
     """Check account-level ban by username (public API, no cookie needed).
 
     Returns (is_banned_or_None, user_id, detail). None = unknown (user not
-    found or transient failure) â€” caller must NOT mark banned on unknown.
+    found or transient failure) — caller must NOT mark banned on unknown.
     """
     uid, detail = fetch_user_id_by_username(username, timeout=timeout)
     if not uid:

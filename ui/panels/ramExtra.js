@@ -144,7 +144,7 @@ function ramCleanupStatusText(src, pct, freed, countdown) {
     );
   }
   if (Number.isFinite(pct))
-    return `Current ${pct.toFixed(1)}% — not cleaned yet` + countdown;
+    return `Current ${pct.toFixed(1)}%. Not cleaned yet.` + countdown;
   return "Not cleaned yet" + countdown;
 }
 
@@ -163,7 +163,7 @@ function renderRamCleanupNotice(notice, src, enabled) {
   else if (src && src.is_admin === false && enabled)
     setNotice(
       notice,
-      "Requires admin — relaunch as administrator, otherwise auto-clean stays skipped.",
+      "This action requires administrator rights. Relaunch Cronus Launcher as administrator. The app skips auto-clean without administrator rights.",
       "warn",
       "Admin required",
     );
@@ -318,7 +318,7 @@ export async function saveVirtualMemoryStage(e) {
     const res = await api("/performance/virtual-memory", "POST", { mode: "custom", size_gb: size });
     clearDirty("virtual-memory");
     renderVirtualMemory(res);
-    toast("Virtual memory staged — press Apply");
+    toast("Virtual memory staged. Press Apply.");
     await loadConfig();
     return res;
   } catch (err) {
@@ -369,7 +369,7 @@ function vmApplySuccess(e, toast, notice, size) {
   const msg = `Pagefile set to ${size} GB. Windows must reboot before it takes effect.`;
   setNotice(notice, msg, "warn", "Reboot required");
   if (notice) notice.dataset.sticky = "1";
-  toast("Applied — reboot Windows to take effect", "warning");
+  toast("Settings applied. Reboot Windows to apply the setting.", "warning");
   vmRebootModal(e);
 }
 
@@ -414,7 +414,7 @@ export async function applyVirtualMemoryPanel(e) {
 function revertSuccess(toast, notice) {
   setNotice(notice, "Back to System Managed. Reboot Windows to take effect.", "warn", "Reboot required");
   if (notice) notice.dataset.sticky = "1";
-  toast("Reverted to System Managed — reboot to take effect", "warning");
+  toast("Reverted to System Managed. Reboot Windows to apply the setting.", "warning");
 }
 
 function revertFailure(notice, toast, res) {

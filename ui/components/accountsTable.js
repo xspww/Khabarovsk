@@ -129,7 +129,7 @@ function accountRowHtml(account, index, ctx) {
   const descCell = descCellHtml(account, desc, isEditing, ctx.esc);
   const gameCell = ctx.gameHtmlFor
     ? ctx.gameHtmlFor(account, cfg)
-    : '<span class="game-empty">—</span>';
+    : '<span class="game-empty">-</span>';
   const selected =
     ctx.selectedUser instanceof Set
       ? ctx.selectedUser.has(account.username)

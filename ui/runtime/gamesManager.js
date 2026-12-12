@@ -399,7 +399,7 @@ function renderPoolItems(list) {
 function renderEmptyPool(list) {
   const empty = document.createElement("div");
   empty.className = "game-pool-empty";
-  empty.textContent = "No games yet — add a Place ID above.";
+  empty.textContent = "No games yet. Add a Place ID above.";
   list.appendChild(empty);
   refreshAssignCounts();
 }
@@ -633,7 +633,7 @@ function gameItemHtml(g, isCurrent) {
 }
 
 function noGameHtml(isCurrent) {
-  return `<button type="button" class="cronus-gitem${isCurrent ? " current" : ""}" data-game-id=""><span class="ogame-thumb ogame-thumb-empty" aria-hidden="true">—</span><span class="t"><span class="n">(No game)</span><br><span class="p">No launch target — Start is blocked until assigned</span></span><span class="tick">${isCurrent ? "✓" : ""}</span></button>`;
+  return `<button type="button" class="cronus-gitem${isCurrent ? " current" : ""}" data-game-id=""><span class="ogame-thumb ogame-thumb-empty" aria-hidden="true">-</span><span class="t"><span class="n">(No game)</span><br><span class="p">No launch target. Start stays blocked until you assign a game.</span></span><span class="tick">${isCurrent ? "✓" : ""}</span></button>`;
 }
 
 function popHeadHtml(title) {
@@ -844,7 +844,7 @@ function handleGameCellClick(tr, cell, type, event) {
     if (type === "click") {
       event.preventDefault();
       toast(
-        "Shared game mode — switch Game Mode to Per-account to assign games",
+        "You use Shared game mode. Switch Game Mode to Per-account to assign games.",
         "info",
       );
     }

@@ -263,7 +263,7 @@ def _valid_cookie_result(
     moderation_banned, moderation_detail, _payload = fetch_moderation_status(cookie)
     if moderation_banned is True:
         return _moderation_failure(username, user_id, moderation_detail)
-    # No active intervention â€” fall back to the public profile, which still
+    # No active intervention — fall back to the public profile, which still
     # owns permanent terminations (those can outlive the cookie).
     if user_id:
         banned, ban_detail = fetch_user_ban_status(user_id)

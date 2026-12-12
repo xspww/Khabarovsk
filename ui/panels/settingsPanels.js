@@ -106,7 +106,7 @@ function gridCellHtml(col, row, selected, fits, fitCols, fitRows) {
     disabled = fits ? "" : " disabled",
     title = fits
       ? `${col} × ${row}`
-      : `${col} × ${row} — screen fits ${fitCols} × ${fitRows}`;
+      : `${col} × ${row}. Screen fits ${fitCols} × ${fitRows}.`;
   return `<button type="button" class="wgrid-cell${selectedClass}${offClass}" data-col="${col}" data-row="${row}"${disabled} title="${title}"></button>`;
 }
 function gridRowsHtml(metrics) {

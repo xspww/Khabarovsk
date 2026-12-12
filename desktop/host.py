@@ -14,15 +14,7 @@ from typing import Any
 from core import LOG_FILE, flog, flog_kv
 from desktop import console_output
 from desktop.backend_host import BackendHost
-from desktop.boot_card import (
-    BACKEND,
-    DASHBOARD,
-    DESKTOP,
-    GUARD,
-    PORT,
-    BootCard,
-    BootState,
-)
+from desktop.boot_view import GLYPHS, BootView
 from desktop.console_icon import set_console_window_icon as _set_console_window_icon
 from desktop.constants import DEFAULT_PORT
 from desktop.instance_guard import (
@@ -41,21 +33,16 @@ from desktop.instance_guard import (
     clear_instance_state as clear_instance_state,
 )
 from desktop.webview_window import DesktopWindow
-from infra.app_paths import APP_DATA_DIR, APP_NAME, APP_ROOT_DIR, IS_COMPILED
-from infra.console_activity import format_console_line
+from infra.app_paths import APP_NAME, IS_COMPILED
 from version import app_display_version
 
-BASE_DIR = APP_ROOT_DIR
 HOST = "127.0.0.1"
 _SHUTDOWN_REQUESTED = threading.Event()
 _STARTUP_SPINNER_FRAMES = ("⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏")
-_BOOT_SOFT_FRAMES = ("·", "•", "·", "·")
-_BOOT_ASCII_FRAMES = ("-", "\\", "|", "/")
+BOOT_INTERVAL_SECONDS = 0.08
+_BOOT_REPLACEMENTS = {"·": "-", "•": "*"}
 _COLOR_SUPPORT: bool | None = None
 _COLOR_DIM = "\x1b[90m"
-_COLOR_BOLD = "\x1b[1m"
-_COLOR_GREEN = "\x1b[32m"
-_COLOR_RED = "\x1b[31m"
 _COLOR_NAVY_BLUE = "\x1b[38;2;30;64;175m"
 _COLOR_NAVY_TEXT = "\x1b[38;2;96;165;250m"
 
@@ -104,15 +91,11 @@ class _UpdateCursor:
 
 
 _HOST = _HostState()
-_BOOT_CARD = BootCard()
-_BOOT_COMMITTED: set[int] = set()
-_BOOT_SPINNER_INDEX = 0
-_BOOT_LIVE_WIDTH = 0
+_BOOT_VIEW = BootView(app_display_version(), str(LOG_FILE))
+_BOOT_GLYPH_INDEX = 0
 _BOOT_ANIMATOR_STOP = threading.Event()
 _BOOT_ANIMATOR_THREAD: threading.Thread | None = None
-_BOOT_START: float | None = None
-_BOOT_FINISHED = False
-_BOOT_EPILOGUE_DONE = False
+_BOOT_DONE = False
 _UPDATE_CURSOR = _UpdateCursor()
 
 
@@ -146,6 +129,17 @@ def _console_write_inline(message: str = "") -> None:
         console_output.write_inline(message, replacements, _STARTUP_SPINNER_FRAMES)
 
 
+def _boot_write(message: str = "") -> None:
+    with console_output.WRITE_LOCK:
+        console_output.write_line(message, _BOOT_REPLACEMENTS)
+
+
+def _boot_write_inline(message: str = "") -> None:
+    with console_output.WRITE_LOCK:
+        console_output.write_inline(message, _BOOT_REPLACEMENTS, GLYPHS)
+        console_output.LIVE_ROW_ACTIVE = True
+
+
 def _startup_enable_virtual_terminal() -> bool:
     return console_output.enable_virtual_terminal(sys.stdout)
 
@@ -166,66 +160,11 @@ def _startup_visible_len(text: str) -> int:
     return console_output.visible_len(text)
 
 
-def _boot_marker(state: BootState, frame: str = "") -> str:
-    mono = not _startup_colors_enabled()
-    if state is BootState.DONE:
-        return "[✓]" if mono else "✓"
-    if state is BootState.FAILED:
-        return "[x]" if mono else "✗"
-    if state is BootState.PENDING:
-        return "[ ]" if mono else "·"
-    if frame:
-        return frame
-    return "[>]" if mono else "•"
-
-
-def _boot_row_text(index: int, frame: str = "", with_count: bool = False) -> str:
-    label, detail = _BOOT_CARD.rows()[index]
-    state = _BOOT_CARD.state(index)
-    marker = _boot_marker(state, frame)
-    if state is BootState.RUNNING and frame:
-        marker = _startup_paint(marker, _COLOR_DIM)
-    parts = [
-        f"  {marker} ",
-        _startup_paint(f"{label:<16}", _COLOR_DIM),
-        "  ",
-        _startup_paint(detail, _COLOR_BOLD),
-    ]
-    if with_count:
-        parts.append(f"  {_BOOT_CARD.completed_count()}/5")
-    return "".join(parts).rstrip()
-
-
-def _boot_frame(frames: tuple[str, ...], index: int) -> str:
-    return frames[index % len(frames)]
-
-
-def _boot_draw(live_only: bool = False) -> None:
-    global _BOOT_SPINNER_INDEX, _BOOT_LIVE_WIDTH
+def _boot_start() -> None:
     with console_output.WRITE_LOCK:
-        console_output.LIVE_ROW_ACTIVE = False
-        if not live_only:
-            clear = "\x1b[2K" if _startup_colors_enabled() else ""
-            for index in range(5):
-                if index in _BOOT_COMMITTED:
-                    continue
-                if _BOOT_CARD.state(index) in (BootState.DONE, BootState.FAILED):
-                    _console_write(f"\r{clear}{_boot_row_text(index)}    ")
-                    _BOOT_COMMITTED.add(index)
-        live = _BOOT_CARD.live()
-        if live is None:
-            return
-        colors = _startup_colors_enabled()
-        frames = _BOOT_ASCII_FRAMES if not colors else _BOOT_SOFT_FRAMES
-        frame = _boot_frame(frames, _BOOT_SPINNER_INDEX)
-        _BOOT_SPINNER_INDEX += 1
-        row = _boot_row_text(live, frame, with_count=True)
-        visible = _startup_visible_len(row)
-        prefix = "\r\x1b[2K" if colors else "\r"
-        padding = "" if colors else " " * max(0, _BOOT_LIVE_WIDTH - visible)
-        _console_write_inline(prefix + row + padding)
-        _BOOT_LIVE_WIDTH = visible
-        console_output.LIVE_ROW_ACTIVE = True
+        glyph = GLYPHS[_BOOT_GLYPH_INDEX % len(GLYPHS)]
+        _boot_write_inline("\r" + _BOOT_VIEW.starting_line(glyph))
+    _boot_animator_start()
 
 
 def _boot_animator_active() -> bool:
@@ -238,12 +177,15 @@ def _boot_animator_active() -> bool:
 
 
 def _boot_animator_loop() -> None:
+    global _BOOT_GLYPH_INDEX
     while True:
-        _BOOT_ANIMATOR_STOP.wait(0.08)
+        _BOOT_ANIMATOR_STOP.wait(BOOT_INTERVAL_SECONDS)
         with console_output.WRITE_LOCK:
             if _BOOT_ANIMATOR_STOP.is_set():
                 return
-            _boot_draw(live_only=True)
+            _BOOT_GLYPH_INDEX += 1
+            glyph = GLYPHS[_BOOT_GLYPH_INDEX % len(GLYPHS)]
+            _boot_write_inline("\r" + _BOOT_VIEW.starting_line(glyph))
 
 
 def _boot_animator_start() -> None:
@@ -267,70 +209,37 @@ def _boot_animator_stop() -> None:
     _BOOT_ANIMATOR_STOP.set()
 
 
-def _boot_start_once() -> None:
-    global _BOOT_START
-    if _BOOT_START is not None:
-        return
-    _BOOT_START = time.perf_counter()
-    splash = _BOOT_CARD.entry_splash(
-        app_display_version(), str(APP_DATA_DIR), not _startup_colors_enabled()
-    )
-    _console_write(splash)
-
-
-def _boot_card_seal() -> None:
-    _boot_animator_stop()
-    _boot_draw()
-
-
-def _boot_card_finish() -> None:
-    global _BOOT_FINISHED
-    if _BOOT_FINISHED:
-        return
-    _BOOT_FINISHED = True
-    _boot_animator_stop()
+def _boot_clear_line() -> None:
     with console_output.WRITE_LOCK:
-        _boot_draw()
-        elapsed = time.perf_counter() - (_BOOT_START or time.perf_counter())
-        summary = _BOOT_CARD.summary(elapsed)
-        if not summary:
-            return
-        if summary.startswith("Ready"):
-            ready = f"{_boot_marker(BootState.DONE)} {summary}"
-            _console_write(_startup_paint(ready, _COLOR_GREEN))
-        else:
-            _console_write(_startup_paint(summary, _COLOR_RED))
+        padding = " " * len(_BOOT_VIEW.starting_line(GLYPHS[0]))
+        _boot_write_inline("\r" + padding + "\r")
+        console_output.LIVE_ROW_ACTIVE = False
 
 
-def _boot_epilogue_info() -> dict:
-    farm = _HOST.farm
-    farm_state = "running" if getattr(farm, "running", False) else "idle"
-    accounts = len(getattr(farm, "_accounts", ()) or ()) if farm is not None else 0
-    return {"Farm": farm_state, "Accounts": str(accounts), "Log": str(LOG_FILE)}
-
-
-def _boot_epilogue_once() -> None:
-    global _BOOT_EPILOGUE_DONE
-    if _BOOT_EPILOGUE_DONE:
+def _boot_finalize(lines: list[str]) -> None:
+    global _BOOT_DONE
+    if _BOOT_DONE:
         return
-    _BOOT_EPILOGUE_DONE = True
-    info = _boot_epilogue_info()
-    _console_write(_BOOT_CARD.epilogue(info, not _startup_colors_enabled()))
+    _BOOT_DONE = True
+    _boot_animator_stop()
+    _boot_clear_line()
+    for line in lines:
+        _boot_write(line)
 
 
-def _boot_close_live_row() -> None:
-    global _BOOT_LIVE_WIDTH
-    console_output.LIVE_ROW_ACTIVE = False
-    _console_write()
-    _BOOT_LIVE_WIDTH = 0
+def _boot_finish_ready() -> None:
+    _boot_finalize([_BOOT_VIEW.ready_line()])
 
 
-def _console_event(icon: str, message: str, *, indent: bool = False) -> None:
-    with console_output.WRITE_LOCK:
-        if _boot_animator_active():
-            _boot_animator_stop()
-            _boot_close_live_row()
-        _console_write(format_console_line(icon, message, indent=indent))
+def _boot_finish_failed(fields: dict[str, str]) -> None:
+    _boot_finalize(_BOOT_VIEW.failed_lines(fields))
+
+
+def _shutdown_error(reason: str) -> None:
+    _boot_animator_stop()
+    _boot_clear_line()
+    for line in _BOOT_VIEW.shutdown_error_lines(reason):
+        _boot_write(line)
 
 
 _UPDATE_BAR_WIDTH = 30
@@ -357,52 +266,12 @@ def _render_update_progress(percent: int, label: str) -> None:
     _UPDATE_CURSOR.render(percent, label)
 
 
-_STATUS_STEP = {
-    "startup": GUARD,
-    "port": PORT,
-    "backend": BACKEND,
-    "dashboard": DASHBOARD,
-    "desktop": DESKTOP,
-}
-
-_STATUS_PLAIN_LABELS = {"log": "Log", "shutdown": "Shutdown"}
-
-
 def _console_status(label: str, detail: str) -> None:
     label_key = str(label or "").strip().lower()
     detail_text = str(detail or "").strip()
-    if label_key in _STATUS_PLAIN_LABELS:
-        _console_event("→", f"{_STATUS_PLAIN_LABELS[label_key]}: {detail_text}")
-        if label_key == "shutdown":
-            _boot_epilogue_once()
-        return
-    step = _STATUS_STEP.get(label_key)
-    if step is None:
-        _console_event("→", f"{label_key}: {detail_text}" if detail_text else label_key)
-        return
-    _boot_start_once()
-    lowered = detail_text.lower()
-    if label_key == "backend" and lowered.startswith("not ready"):
-        cleaned = detail_text.replace("Not ready:", "", 1).strip()
-        _BOOT_CARD.fail(BACKEND, cleaned)
-        _console_event("XX", f"Cronus backend not ready: {cleaned}")
-    elif label_key == "desktop":
-        if lowered.startswith("unavailable"):
-            _BOOT_CARD.fail(DESKTOP, detail_text)
-        else:
-            _BOOT_CARD.done(DESKTOP, detail_text)
-    elif label_key == "port":
-        _BOOT_CARD.done(GUARD)
-        _BOOT_CARD.done(PORT, detail_text)
-    elif label_key == "dashboard" or lowered.startswith("ready"):
-        _BOOT_CARD.done(step, detail_text)
-    else:
-        _BOOT_CARD.start(step, detail_text)
-    _boot_draw()
-    if _BOOT_CARD.live() is None:
-        _boot_animator_stop()
-    else:
-        _boot_animator_start()
+    if label_key == "backend" and detail_text.lower().startswith("not ready"):
+        reason = detail_text.split(":", 1)[-1].strip()
+        _boot_finish_failed({"Backend": reason})
 
 
 def _console_header() -> None:
@@ -715,7 +584,8 @@ def _fetch_update_job() -> dict | None:
 
 
 def _monitor_startup_update(latest: str) -> bool:
-    _boot_card_seal()
+    _boot_animator_stop()
+    _boot_clear_line()
     try:
         while True:
             time.sleep(0.5)
@@ -805,7 +675,6 @@ def _fast_exit(code: int = 0) -> None:
         _clear_instance_state()
     except Exception:
         "intentional: ignore exception"
-    _boot_epilogue_once()
     try:
         sys.stdout.flush()
     except Exception:
@@ -928,7 +797,7 @@ def _run_browser_fallback(ready: bool) -> None:
     _console_status(
         "desktop", "Desktop window unavailable; opening browser fallback"
     )
-    _boot_card_finish()
+    _boot_finish_ready()
     webbrowser.open(f"http://{HOST}:{_HOST.port}")
     try:
         while not _SHUTDOWN_REQUESTED.wait(1.0):
@@ -950,7 +819,7 @@ def _run_desktop_window(farm: Any, ready: bool) -> None:
             f"http://{HOST}:{_HOST.port}",
             farm,
             _SHUTDOWN_REQUESTED,
-            on_first_show=_boot_card_finish,
+            on_first_show=_boot_finish_ready,
         ):
             _console_status("shutdown", "Cronus window closed")
             _fast_exit(0)
@@ -971,14 +840,13 @@ def run_desktop(fastapi_app: Any = None, farm_controller: Any = None):
         # that delivers the fix, whose swap script came from the old build.)
         console_output.reattach_console_if_redirected()
     _console_header()
+    _boot_start()
     _console_status("startup", "Preparing single-instance guard")
     _initial_instance_sweep()
     mutex_ok, socket_ok = _acquire_instance_guard()
     if not mutex_ok:
         flog_kv("MAIN", "duplicate_instance_refused", "error", socket_ok=socket_ok)
-        _console_status(
-            "shutdown", "Another Cronus instance is running; close it first"
-        )
+        _shutdown_error("Another Cronus instance is running; close it first")
         return
     port = _find_free_port(DEFAULT_PORT)
     _HOST.port = port

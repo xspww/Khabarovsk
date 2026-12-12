@@ -5,7 +5,6 @@ import re
 import sys
 import threading
 import time
-from functools import partial
 from importlib import metadata as importlib_metadata
 from importlib import util as importlib_util
 
@@ -14,13 +13,11 @@ if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 from desktop import console_output
+from desktop.boot_view import BootView, RequirementResult
 from infra.app_paths import APP_NAME, IS_COMPILED, resource_path
 from version import parse_version_tuple as _startup_version_tuple
 
 REQUIREMENTS_FILE = os.path.join(BASE_DIR, "requirements.txt")
-_COLOR_GREEN = "\x1b[92m"
-_COLOR_RED = "\x1b[91m"
-_COLOR_DIM = "\x1b[90m"
 _REQUIREMENT_IMPORT_NAMES: dict[str, str] = {
     "pillow": "PIL",
     "pyside6-essentials": "PySide6",
@@ -35,34 +32,12 @@ def _startup_enable_virtual_terminal() -> bool:
     return console_output.enable_virtual_terminal(sys.stdout)
 
 
-class _StartupColorState:
-    def __init__(self) -> None:
-        self.support: bool | None = None
-
-    def enabled(self) -> bool:
-        if not console_output.color_requested():
-            return False
-        if self.support is None:
-            self.support = _startup_enable_virtual_terminal()
-        return bool(self.support)
-
-
-_STARTUP_COLORS = _StartupColorState()
-
-
-def _startup_colors_enabled() -> bool:
-    return _STARTUP_COLORS.enabled()
-
-
-_startup_paint = partial(console_output.paint_when, enabled=_startup_colors_enabled)
-
-
-def _startup_tick_line(package: str, version: str) -> str:
-    return f"{_startup_paint('[v]', _COLOR_GREEN)} {package:<18} {_startup_paint('v' + version, _COLOR_DIM)}"
-
-
-def _startup_fail_line(package: str, reason: str) -> str:
-    return f"{_startup_paint('[x]', _COLOR_RED)} {package:<18} {reason}".rstrip()
+def _startup_clear_screen() -> None:
+    if _startup_enable_virtual_terminal():
+        sys.stdout.write("\x1b[H\x1b[2J")
+        sys.stdout.flush()
+    elif os.name == "nt":
+        os.system("cls")
 
 
 def _startup_distribution_version(name: str) -> str | None:
@@ -112,32 +87,28 @@ def _run_startup_dependency_checks(
     requirements_file: str = REQUIREMENTS_FILE,
     *,
     exit_on_failure: bool = True,
-    animate: bool = True,
 ) -> bool:
-    rows = _startup_requirement_rows(requirements_file)
-    failures: list[str] = []
-    for package, import_name, minimum in rows:
+    results: list[RequirementResult] = []
+    for package, import_name, minimum in _startup_requirement_rows(requirements_file):
         installed = _startup_distribution_version(package)
         import_ok = _startup_import_available(import_name)
         if not installed or not import_ok:
-            failures.append(package)
             need = f" >= {minimum}" if minimum else ""
-            _startup_console_write(_startup_fail_line(package, f"missing{need}"))
+            results.append(RequirementResult(package, f"missing{need}"))
             continue
         if not _startup_version_ok(installed, minimum):
-            failures.append(package)
-            _startup_console_write(_startup_fail_line(package, f"v{installed} below required >= {minimum}"))
+            results.append(
+                RequirementResult(package, f"v{installed} below required >= {minimum}")
+            )
             continue
-        _startup_console_write(_startup_tick_line(package, installed))
-        if animate:
-            time.sleep(0.035)
-    if failures:
-        _startup_console_write("")
-        _startup_console_write("Missing startup dependency. Run:")
-        _startup_console_write("python -m pip install -r requirements.txt")
+        results.append(RequirementResult(package))
+    for line in BootView().requirements_lines(results):
+        _startup_console_write(line)
+    if any(result.reason for result in results):
         if exit_on_failure:
             sys.exit(1)
         return False
+    _startup_clear_screen()
     return True
 
 if sys.platform != "win32":

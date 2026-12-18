@@ -1,0 +1,36 @@
+UI readability refactor verification
+
+Rerun with:
+  node .audit/ui-refactor/check-ui.mjs verify
+  node .audit/ui-refactor/check-dashboard.mjs verify
+  python -m compileall -q .
+  python -m unittest discover -s tests
+
+Branch sweep, each branch checked out and verified against baseline.json:
+  refactor/ui-readability-base            VERIFIED
+  refactor/ui-api-readable                VERIFIED
+  refactor/ui-app-readable                VERIFIED
+  refactor/ui-icons-readable              VERIFIED
+  refactor/ui-status-readable             VERIFIED
+  refactor/ui-css-base-layout             VERIFIED
+  refactor/ui-css-navigation              VERIFIED
+  refactor/ui-css-controls-tables         VERIFIED
+  refactor/ui-css-theme-overrides         VERIFIED
+  refactor/ui-css-nested-navigation       VERIFIED
+  refactor/ui-css-reference-sidebar       VERIFIED
+  refactor/ui-dashboard-render-readable   VERIFIED
+
+check-ui.mjs covers 22 JavaScript files, 13 CSS files, and five pinned modules:
+api.js, accountStatus.js, accountsTable.js, icons.js, feedback.js.
+app.js is syntax checked only.
+
+check-dashboard.mjs pins clock state, render order, and rendered text for the two expanded dashboard functions. It exists only on the dashboard branch.
+
+CI on the final branch:
+  python -m compileall -q .                     passed
+  python -m unittest discover -s tests          Ran 292 tests, OK, skipped=1
+
+Cache busters:
+  baseline.json keeps the pre-change CSS token stream.
+  expected-cache-busters.json holds the final ?v= values.
+  check-ui.mjs ignores ?v= in the structural CSS comparison and checks the values against expected-cache-busters.json when that file exists.

@@ -8,6 +8,7 @@ const UI = path.join(ROOT, "ui");
 const AUDIT = path.join(ROOT, ".audit", "ui-refactor");
 const TMP = path.join(AUDIT, "tmp");
 const BASELINE = path.join(AUDIT, "baseline.json");
+const EXPECTED_CACHE = path.join(AUDIT, "expected-cache-busters.json");
 const mode = process.argv[2] || "snapshot";
 
 function walk(dir) {
@@ -32,6 +33,19 @@ function normalizeCss(src) {
       .replace(/\s*([{}:;,>~+()])\s*/g, "$1")
       .trim(),
   );
+}
+
+function cacheBusters() {
+  const out = {};
+  for (const file of walk(UI)) {
+    if (!/\.(js|css|html)$/.test(file)) continue;
+    const src = fs.readFileSync(file, "utf8");
+    const values = [...src.matchAll(/\?v=([^"')\s;>]+)/g)]
+      .map((match) => match[1])
+      .sort();
+    if (values.length) out[path.relative(ROOT, file)] = values;
+  }
+  return out;
 }
 
 function syntaxReport() {
@@ -214,6 +228,12 @@ if (mode === "snapshot") {
   for (const [name, css] of Object.entries(current.css)) {
     if (!(name in baseline.css)) failures.push(`new css file: ${name}`);
   }
+  if (fs.existsSync(EXPECTED_CACHE)) {
+    const expected = JSON.parse(fs.readFileSync(EXPECTED_CACHE, "utf8"));
+    if (JSON.stringify(expected) !== JSON.stringify(cacheBusters())) {
+      failures.push("cache busters do not match expected values");
+    }
+  }
   const oldB = JSON.stringify(baseline.behavior);
   const newB = JSON.stringify(current.behavior);
   if (oldB !== newB) {
@@ -228,7 +248,10 @@ if (mode === "snapshot") {
   } else {
     console.log("VERIFIED: syntax, CSS tokens, and captured behavior match the baseline");
   }
+} else if (mode === "cache") {
+  fs.writeFileSync(EXPECTED_CACHE, JSON.stringify(cacheBusters(), null, 2) + "\n");
+  console.log(`expected cache busters written: ${path.relative(ROOT, EXPECTED_CACHE)}`);
 } else {
-  console.error("usage: node check-ui.mjs snapshot|verify");
+  console.error("usage: node check-ui.mjs snapshot|verify|cache");
   process.exitCode = 1;
 }

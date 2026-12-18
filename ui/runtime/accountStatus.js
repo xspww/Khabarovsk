@@ -1,9 +1,40 @@
-const lower = e => String(e || "").toLowerCase(), num = e => Number(e || 0) || 0;
-const matchesAny = (text, needles) => needles.some(needle => text.includes(needle));
-function truthState(e) { return lower(e?.runtime_truth?.truth_state) }
-function truthReasons(e) { return Array.isArray(e?.runtime_truth?.reasons) ? e.runtime_truth.reasons.join(" ") : "" }
-function statusText(e) { return lower([e?.recovery_status, e?.last_recovery_reason, e?.last_state_reason, e?.last_crash_reason, e?.watchdog_classification, e?.health_flags, e?.recovery_step, e?.blocked_reason, e?.manual_status, e?.import_status, e?.last_error, truthState(e), truthReasons(e)].filter(Boolean).join(" ")) }
-function isRuntimeSuspect(e) { return "suspect" === truthState(e) }
+const lower = (value) => String(value || "").toLowerCase();
+const num = (value) => Number(value || 0) || 0;
+function matchesAny(text, needles) {
+  return needles.some((needle) => text.includes(needle));
+}
+function truthState(e) {
+  return lower(e?.runtime_truth?.truth_state);
+}
+function truthReasons(e) {
+  return Array.isArray(e?.runtime_truth?.reasons)
+    ? e.runtime_truth.reasons.join(" ")
+    : "";
+}
+function statusText(e) {
+  return lower(
+    [
+      e?.recovery_status,
+      e?.last_recovery_reason,
+      e?.last_state_reason,
+      e?.last_crash_reason,
+      e?.watchdog_classification,
+      e?.health_flags,
+      e?.recovery_step,
+      e?.blocked_reason,
+      e?.manual_status,
+      e?.import_status,
+      e?.last_error,
+      truthState(e),
+      truthReasons(e),
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+}
+function isRuntimeSuspect(e) {
+  return "suspect" === truthState(e);
+}
 
 const LOCKED_KEYWORDS = [
   "verify your identity",
@@ -12,7 +43,7 @@ const LOCKED_KEYWORDS = [
   "verify it is you",
   "verify you are",
   "verify you're",
-  "verify you\u2019re",
+  "verify you’re",
   "identity verification",
   "age verification",
   "id verification",
@@ -41,12 +72,12 @@ const LOCKED_KEYWORDS = [
   "proof of identity",
   "need to verify you",
   "complete verification",
-  "\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19\u0e15\u0e31\u0e27\u0e15\u0e19",
-  "\u0e2a\u0e41\u0e01\u0e19\u0e2b\u0e19\u0e49\u0e32",
-  "\u0e2a\u0e41\u0e01\u0e19\u0e43\u0e1a\u0e2b\u0e19\u0e49\u0e32",
-  "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e16\u0e39\u0e01\u0e25\u0e47\u0e2d\u0e04",
-  "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e15\u0e34\u0e14\u0e25\u0e47\u0e2d\u0e04",
-  "\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19\u0e2d\u0e32\u0e22\u0e38",
+  "ยืนยันตัวตน",
+  "สแกนหน้า",
+  "สแกนใบหน้า",
+  "บัญชีถูกล็อค",
+  "บัญชีติดล็อค",
+  "ยืนยันอายุ",
   "account is locked",
   "your account has been locked",
   "temporarily locked",
@@ -60,13 +91,13 @@ const LOCKED_KEYWORDS = [
   "prove you are human",
   "confirm you are human",
   "confirm you're human",
-  "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e16\u0e39\u0e01\u0e25\u0e47\u0e2d\u0e01",
-  "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e15\u0e34\u0e14\u0e25\u0e47\u0e2d\u0e01",
-  "\u0e01\u0e34\u0e08\u0e01\u0e23\u0e23\u0e21\u0e17\u0e35\u0e48\u0e19\u0e48\u0e32\u0e2a\u0e07\u0e2a\u0e31\u0e22",
-  "\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19\u0e27\u0e48\u0e32\u0e04\u0e38\u0e13\u0e40\u0e1b\u0e47\u0e19\u0e21\u0e19\u0e38\u0e29\u0e22\u0e4c",
-  "\u0e04\u0e38\u0e13\u0e40\u0e1b\u0e47\u0e19\u0e21\u0e19\u0e38\u0e29\u0e22\u0e4c",
-  "\u0e1b\u0e25\u0e14\u0e25\u0e47\u0e2d\u0e04\u0e1a\u0e31\u0e0d\u0e0a\u0e35",
-  "\u0e1b\u0e25\u0e14\u0e25\u0e47\u0e2d\u0e01\u0e1a\u0e31\u0e0d\u0e0a\u0e35"
+  "บัญชีถูกล็อก",
+  "บัญชีติดล็อก",
+  "กิจกรรมที่น่าสงสัย",
+  "ยืนยันว่าคุณเป็นมนุษย์",
+  "คุณเป็นมนุษย์",
+  "ปลดล็อคบัญชี",
+  "ปลดล็อกบัญชี"
 ];
 const RECOVERY_KEYWORDS = [
   "passkey",
@@ -98,12 +129,12 @@ const RECOVERY_KEYWORDS = [
   "login with passkey",
   "recovery email",
   "recovery phone",
-  "\u0e01\u0e39\u0e49\u0e01\u0e38\u0e0d\u0e41\u0e08",
-  "\u0e01\u0e39\u0e49\u0e1a\u0e31\u0e0d\u0e0a\u0e35",
-  "\u0e23\u0e2b\u0e31\u0e2a\u0e01\u0e39\u0e49",
-  "\u0e04\u0e35\u0e22\u0e4c\u0e01\u0e39\u0e49",
-  "\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19 2 \u0e02\u0e31\u0e49\u0e19",
-  "\u0e23\u0e2b\u0e31\u0e2a\u0e2a\u0e33\u0e23\u0e2d\u0e07"
+  "กู้กุญแจ",
+  "กู้บัญชี",
+  "รหัสกู้",
+  "คีย์กู้",
+  "ยืนยัน 2 ขั้น",
+  "รหัสสำรอง"
 ];
 export function isLocked(e) {
   if (!!e?.locked_required || !!e?.locked) return true;
@@ -135,7 +166,9 @@ function isInvalid(e) {
   const n = cookieText(e);
   return !isCaptcha(e) && (n.includes("cookie_invalid") || n.includes("cookie") && matchesAny(n, COOKIE_INVALID_MARKERS));
 }
-export function isFinished(e) { return lower(e?.manual_status) === "finished" || num(e?.finished_at) > 0 }
+export function isFinished(e) {
+  return lower(e?.manual_status) === "finished" || num(e?.finished_at) > 0;
+}
 export function isSuspended(e) {
   if (!!e?.suspended) return true;
   const b = lower(e?.import_status);
@@ -152,7 +185,17 @@ export function isBanned(e) {
   if (n.includes("suspended by roblox") || n.includes("account suspended")) return false;
   return n.includes("account banned") || n.includes("roblox ban");
 }
-export function isBlocked(e) { return !(isCaptcha(e) || isSuspended(e) || isBanned(e) || isLocked(e) || isAccountRecovery(e) || isInvalid(e) || !1 !== e.launchable && !e.blocked_reason && !e.cookie_mismatch) }
+export function isBlocked(e) {
+  return !(
+    isCaptcha(e) ||
+    isSuspended(e) ||
+    isBanned(e) ||
+    isLocked(e) ||
+    isAccountRecovery(e) ||
+    isInvalid(e) ||
+    (false !== e.launchable && !e.blocked_reason && !e.cookie_mismatch)
+  );
+}
 const BLOCKED_LABEL_TESTS = [
   [isSuspended, "Suspended"],
   [isBanned, "Banned"],
@@ -188,12 +231,25 @@ function isNetworkRecovery(e) {
 }
 function luaWaiting(e) { return !!e?.lua_required && !e?.lua_online }
 function isGameClosed(e) { return !(isNetworkIssue(e) || isNetworkRecovery(e)) && statusText(e).includes("game_unavailable") }
-function patchHoldSuppressedByActiveGame(e) { const s = stateOf(e); return "IN_GAME" === s.publicState && !!e?.pid && !1 !== e?.process_alive; }
-function isWaitExploitPatch(e) { if (patchHoldSuppressedByActiveGame(e)) return !1; const n = statusText(e); return n.includes("wait_exploit_patch") || n.includes("wait for exploit patch") || lower(e?.state_label).includes("wait for exploit"); }
-function queuedLabel(e) { return "Queued" }
+function patchHoldSuppressedByActiveGame(e) {
+  const s = stateOf(e);
+  return "IN_GAME" === s.publicState && !!e?.pid && false !== e?.process_alive;
+}
+function isWaitExploitPatch(e) {
+  if (patchHoldSuppressedByActiveGame(e)) return false;
+  const n = statusText(e);
+  return (
+    n.includes("wait_exploit_patch") ||
+    n.includes("wait for exploit patch") ||
+    lower(e?.state_label).includes("wait for exploit")
+  );
+}
+function queuedLabel(e) {
+  return "Queued";
+}
 function isStableInGame(e) {
   const s = stateOf(e);
-  if (luaWaiting(e) || !e?.pid || !1 === e?.process_alive || isRuntimeSuspect(e)) return false;
+  if (luaWaiting(e) || !e?.pid || false === e?.process_alive || isRuntimeSuspect(e)) return false;
   if ("IN_GAME" !== s.publicState && "RUNNING" !== s.runtimeState) return false;
   if (s.inflight || ["NETWORK_LOST", "COOLDOWN", "FAILED", "CRASH"].includes(s.publicState)) return false;
   return true;
@@ -245,9 +301,66 @@ function idleBucket(e, n, t) {
   if (["LAUNCHING", "VERIFY", "NETWORK_LOST"].includes(n) || lower(e.recovery_status).includes("recover")) return "recovery";
   return "queued";
 }
-export function label(e) { return { all: "All", online: "Online", queued: "Queued", invalid: "Invalid", captcha: "Captcha", finished: "Finished", idled: "Idled", blocked: "Blocked", banned: "Banned", suspended: "Suspended", locked: "Locked", recovery: "Recovery", cooldown: "Cooldown", network: "Disconnected" }[e] || "Queued" }
-export function counts(e) { const n = { all: e.length, online: 0, queued: 0, invalid: 0, captcha: 0, finished: 0, idled: 0, blocked: 0, banned: 0, suspended: 0, locked: 0, recovery: 0, cooldown: 0, network: 0 }; return e.forEach(e => n[bucket(e)]++), n }
-export function filterAccounts(e, n, t) { const i = lower(n || ""); return e.filter(e => { if (!i) return !0; const n = t(e.username); return lower([e.username, e.display, n.alias, e.description, n.description, e.state, e.pid].join(" ")).includes(i) }) }
+const BUCKET_LABELS = {
+  all: "All",
+  online: "Online",
+  queued: "Queued",
+  invalid: "Invalid",
+  captcha: "Captcha",
+  finished: "Finished",
+  idled: "Idled",
+  blocked: "Blocked",
+  banned: "Banned",
+  suspended: "Suspended",
+  locked: "Locked",
+  recovery: "Recovery",
+  cooldown: "Cooldown",
+  network: "Disconnected",
+};
+
+export function label(e) {
+  return BUCKET_LABELS[e] || "Queued";
+}
+export function counts(e) {
+  const n = {
+    all: e.length,
+    online: 0,
+    queued: 0,
+    invalid: 0,
+    captcha: 0,
+    finished: 0,
+    idled: 0,
+    blocked: 0,
+    banned: 0,
+    suspended: 0,
+    locked: 0,
+    recovery: 0,
+    cooldown: 0,
+    network: 0,
+  };
+  e.forEach((account) => {
+    n[bucket(account)]++;
+  });
+  return n;
+}
+export function filterAccounts(e, n, t) {
+  const i = lower(n || "");
+  return e.filter((account) => {
+    if (!i) return true;
+    const details = t(account.username);
+    return lower(
+      [
+        account.username,
+        account.display,
+        details.alias,
+        account.description,
+        details.description,
+        account.state,
+        account.pid,
+      ].join(" "),
+    ).includes(i);
+  });
+}
 const ROW_LABEL_TESTS = [
   [isFinished, "Finished"],
   [isSuspended, "Suspended"],

@@ -120,7 +120,7 @@
   top:4px;
   bottom:17px;
   width:2px;
-  background:#232529;
+  background:#31343f;
   border-radius:999px
 }
 #nav .nav-child {
@@ -142,8 +142,9 @@
   top:50%;
   width:14px;
   height:2px;
+  border-radius:2px;
   transform:translateY(-50%);
-  background:#232529;
+  background:#31343f;
   border:0
 }
 #nav .nav-child:hover {

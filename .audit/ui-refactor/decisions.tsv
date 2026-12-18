@@ -1,0 +1,6 @@
+﻿ts	phase	decision	why	evidence	result
+2026-12-18T00:00:00Z	start	this run refactors UI files for readability after the user stepped away	user asked to confirm targets with a poteto-agent and start immediately	OPENCODE_SESSION_ID ses_d773cbd1bffeedMz5Q2Z8cP6HP	run started
+2026-12-18T00:05:00Z	frame	defined done as unchanged behavior, verified syntax, one branch per unit, and a decision trail	no JS test runner exists so a behavior harness replaces unit tests	.audit/ui-refactor/check-ui.mjs	predicate written before edits
+2026-12-18T00:10:00Z\tharness	captured baseline for syntax, CSS tokens, and pure function outputs before any UI editdeminifying can change behavior through ASI, regex, or whitespace in CSS selectors	.audit/ui-refactor/baseline.json	browser-equivalent pin saved
+2026-12-18T00:11:00Z	harness	corrected the malformed harness row by appending a clean row	a tab was missing between the decision and why cells	- .audit/ui-refactor/baseline.json	baseline captured before edits
+2026-12-18T00:20:00Z	base	created a base branch for the harness and decision trail	each unit branch can replay the same check without carrying untracked files	commit 8186be4	base branch ready

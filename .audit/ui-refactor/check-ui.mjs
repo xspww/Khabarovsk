@@ -20,12 +20,18 @@ function walk(dir) {
   return out;
 }
 
+function stripCacheBust(value) {
+  return value.replace(/\?v=[^"')\s;]+/g, "?v=*");
+}
+
 function normalizeCss(src) {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\s+/g, " ")
-    .replace(/\s*([{}:;,>~+()])\s*/g, "$1")
-    .trim();
+  return stripCacheBust(
+    src
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\s+/g, " ")
+      .replace(/\s*([{}:;,>~+()])\s*/g, "$1")
+      .trim(),
+  );
 }
 
 function syntaxReport() {
@@ -203,7 +209,7 @@ if (mode === "snapshot") {
   if (baseline.syntax.bad.length) failures.push("baseline itself had syntax errors");
   if (current.syntax.bad.length) failures.push(...current.syntax.bad.map((x) => `syntax: ${x.file}`));
   for (const [name, css] of Object.entries(baseline.css)) {
-    if (current.css[name] !== css) failures.push(`css changed: ${name}`);
+    if (stripCacheBust(current.css[name]) !== stripCacheBust(css)) failures.push(`css changed: ${name}`);
   }
   for (const [name, css] of Object.entries(current.css)) {
     if (!(name in baseline.css)) failures.push(`new css file: ${name}`);

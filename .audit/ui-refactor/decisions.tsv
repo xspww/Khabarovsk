@@ -5,3 +5,4 @@
 2026-12-18T00:11:00Z	harness	corrected the malformed harness row by appending a clean row	a tab was missing between the decision and why cells	- .audit/ui-refactor/baseline.json	baseline captured before edits
 2026-12-18T00:20:00Z	base	created a base branch for the harness and decision trail	each unit branch can replay the same check without carrying untracked files	commit 8186be4	base branch ready
 2026-12-18T00:30:00Z	api	expanded api.js to normal formatting and bumped its import URL	reader could not see when Content-Type is sent in the one-line version	commit dd77cc4, check-ui.mjs verify	VERIFIED syntax and api behavior match baseline
+2026-12-18T00:35:00Z	app	split the two bootstrap imports and bumped the entry script URL	kept import URLs byte-identical so module identity does not change	commit f01bfba, check-ui.mjs verify	VERIFIED syntax and behavior match baseline

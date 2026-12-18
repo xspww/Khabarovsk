@@ -334,27 +334,8 @@
     syncVisibilityToggle(toggle);
   };
 
-  const VISIBILITY_CARD_HTML =
-    '<div class="queue-card-head"><div class="queue-card-title">Visibility<div class="hint">Show or hide game windows</div></div></div><div class="queue-rows"><div class="queue-row"><div class="queue-row-copy"><strong>Hide Roblox windows</strong><div class="hint">Hidden from screen and taskbar, still listed as Roblox in Task Manager.</div></div><div class="queue-row-input"><div class="toggle-row"><input id="window-hide-enabled" type="checkbox"><span hidden></span></div></div></div></div>';
-
-  const ensureVisibilityCard = () => {
-    try {
-      document.getElementById("window-hide-row")?.remove();
-    } catch (_) {}
-    if (document.getElementById("window-visibility-card")) return;
-    const anchor = document.getElementById("window-settings-card");
-    if (!anchor || !anchor.parentElement) return;
-    const card = document.createElement("section");
-    card.className = "queue-card";
-    card.id = "window-visibility-card";
-    card.innerHTML = VISIBILITY_CARD_HTML;
-    anchor.after(card);
-    wireVisibilityToggle(card);
-  };
-  ensureVisibilityCard();
-  new MutationObserver(() => {
-    if (!document.hidden) ensureVisibilityCard();
-  }).observe(document.body, { childList: true, subtree: true });
+  const visibilityCard = document.getElementById("window-visibility-card");
+  if (visibilityCard) wireVisibilityToggle(visibilityCard);
 
   // ── Troubleshoot labels ───────────────────────────────────────────
   document

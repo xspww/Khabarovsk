@@ -188,12 +188,12 @@ function shortDuration(e) {
   return a ? `${a}h ${n}m` : n ? `${n}m ${r}s` : `${r}s`;
 }
 function syncRunningClock() {
-  ((RUNNING_CLOCK_ACTIVE = !!STATUS.running),
-    (RUNNING_CLOCK_BASE_SECONDS = RUNNING_CLOCK_ACTIVE
-      ? uptimeSeconds(STATUS.uptime)
-      : 0),
-    (RUNNING_CLOCK_BASE_MS = Date.now()),
-    renderRunningClock());
+  RUNNING_CLOCK_ACTIVE = !!STATUS.running;
+  RUNNING_CLOCK_BASE_SECONDS = RUNNING_CLOCK_ACTIVE
+    ? uptimeSeconds(STATUS.uptime)
+    : 0;
+  RUNNING_CLOCK_BASE_MS = Date.now();
+  renderRunningClock();
 }
 function renderRunningClock() {
   const e = $("h-running-time");
@@ -202,7 +202,8 @@ function renderRunningClock() {
     ? RUNNING_CLOCK_BASE_SECONDS +
       Math.floor((Date.now() - RUNNING_CLOCK_BASE_MS) / 1e3)
     : 0;
-  ((e.textContent = `Running: ${shortDuration(t)}`), (e.title = e.textContent));
+  e.textContent = `Running: ${shortDuration(t)}`;
+  e.title = e.textContent;
 }
 function statusRevisionRegressed(revision) {
   return revision >= 0 && LAST_STATUS_REVISION > revision;
@@ -1193,23 +1194,25 @@ function setView(e) {
     activateView(VIEW));
 }
 function render() {
-  ((ACCOUNTS = Array.isArray(STATUS.accounts) ? STATUS.accounts : []),
-    !selectedUser && ACCOUNTS[0] && (selectedUser = ACCOUNTS[0].username),
-    renderTop(),
-    renderAccountsTable(),
-    renderSettings(),
-    renderPerformance(),
-    renderRam(),
-    renderRamCleanup(),
-    renderVirtualMemory(),
-    renderGraphics(),
-    renderWindowSize(),
-    renderCpuLimiter(),
-    renderTroubleshoot(),
-    renderDeveloper(),
-    syncToggleLabels(),
-    decorateNotices(),
-    Object.keys(SETTINGS_DIRTY).forEach(updateSaveState));
+  ACCOUNTS = Array.isArray(STATUS.accounts) ? STATUS.accounts : [];
+  if (!selectedUser && ACCOUNTS[0]) {
+    selectedUser = ACCOUNTS[0].username;
+  }
+  renderTop();
+  renderAccountsTable();
+  renderSettings();
+  renderPerformance();
+  renderRam();
+  renderRamCleanup();
+  renderVirtualMemory();
+  renderGraphics();
+  renderWindowSize();
+  renderCpuLimiter();
+  renderTroubleshoot();
+  renderDeveloper();
+  syncToggleLabels();
+  decorateNotices();
+  Object.keys(SETTINGS_DIRTY).forEach(updateSaveState);
 }
 function renderTop() {
   const e = counts(),

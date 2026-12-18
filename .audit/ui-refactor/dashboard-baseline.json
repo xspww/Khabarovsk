@@ -1,0 +1,31 @@
+{
+  "clock": {
+    "active": true,
+    "baseSeconds": 65,
+    "baseMs": 1000,
+    "text": "Running: 65s",
+    "title": "Running: 65s"
+  },
+  "accounts": [
+    "alice",
+    "bob"
+  ],
+  "selectedUser": "alice",
+  "calls": [
+    "renderTop",
+    "renderAccountsTable",
+    "renderSettings",
+    "renderPerformance",
+    "renderRam",
+    "renderRamCleanup",
+    "renderVirtualMemory",
+    "renderGraphics",
+    "renderWindowSize",
+    "renderCpuLimiter",
+    "renderTroubleshoot",
+    "renderDeveloper",
+    "syncToggleLabels",
+    "decorateNotices",
+    "updateSaveState:game"
+  ]
+}

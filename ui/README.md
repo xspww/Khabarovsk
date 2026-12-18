@@ -5,6 +5,7 @@ The file `desktop/ui_dashboard.py` serves this folder at `/` and `/ui/`. The ser
 | Path | Does what | Connects to |
 | ---- | --------- | ----------- |
 | `index.html` | Single-page shell (START btn, nav, token/version placeholders). | `app.js`, `desktop/webview_window.py` hosts it. |
+| `titlebar.js` | Web-drawn title bar (desktop WebView2 only): drag + window controls via `qtwebview2` bridge. | `styles/titlebar.css`, `desktop/webview_window.py`. |
 | `app.js` | ESM entry → `components/customSelect.js`, `app/dashboard.js`. |  |
 | `dashboard.css` | Legacy bundle (real styles live in `styles/`). |  |
 | `app/dashboard.js` | Main dashboard logic (search, filters, START). | `runtime/api.js`, `components/accountsTable.js`. |
@@ -26,7 +27,8 @@ The file `desktop/ui_dashboard.py` serves this folder at `/` and `/ui/`. The ser
 | `runtime/updateNotice.js` | Update toast. | `services/app_version_check.py`, `services/app_updater.py`. |
 | `runtime/customUi.js` | Misc UI extracted from `ui_dashboard.py`. |  |
 | `runtime/hoverScrollbar.js`, `runtime/zoomLock.js` | Scroll/zoom polish. |  |
-| `styles/*.css` (11) | Split theme: `base-layout`, `navigation`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive`, etc. |  |
+| `styles/*.css` (12) | Split theme: `base-layout`, `navigation`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive`, etc. |  |
+| `styles/titlebar.css` | Custom web title bar layout/colors/buttons (hidden in browser fallback). | `titlebar.js`, `index.html`. |
 | `fonts/` | `woff2` webfonts (sources: `assets/fonts/` + `OFL.txt`). |  |
 
 ### Summary

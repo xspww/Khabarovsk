@@ -5,6 +5,7 @@
 | เส้นทาง | ทำอะไร | เชื่อมกับ |
 | ---- | --------- | ----------- |
 | `index.html` | เชลล์หน้าเดียว (ปุ่ม START, nav, ช่อง token/เวอร์ชัน) | `app.js`, `desktop/webview_window.py` เป็นโฮสต์ |
+| `titlebar.js` | title bar วาดบนหน้าเว็บ (เฉพาะ WebView2 เดสก์ท็อป): ลากหน้าต่าง + ปุ่มควบคุมผ่านบริดจ์ `qtwebview2` | `styles/titlebar.css`, `desktop/webview_window.py` |
 | `app.js` | ทางเข้า ESM เป็น `components/customSelect.js`, `app/dashboard.js` |  |
 | `dashboard.css` | bundle เก่า (สไตล์จริงอยู่ใน `styles/`) |  |
 | `app/dashboard.js` | logic หลัก (ค้นหา, ฟิลเตอร์, START) | `runtime/api.js`, `components/accountsTable.js` |
@@ -26,7 +27,8 @@
 | `runtime/updateNotice.js` | toast อัปเดต | `services/app_version_check.py`, `services/app_updater.py` |
 | `runtime/customUi.js` | UI เบ็ดเตล็ดแยกจาก `ui_dashboard.py` |  |
 | `runtime/hoverScrollbar.js`, `runtime/zoomLock.js` | เก็บงาน scroll/zoom |  |
-| `styles/*.css` (11) | ธีมแยกส่วน: `base-layout`, `navigation`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive` ฯลฯ |  |
+| `styles/*.css` (12) | ธีมแยกส่วน: `base-layout`, `navigation`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive` ฯลฯ |  |
+| `styles/titlebar.css` | เลย์เอาต์/สี/ปุ่มของ title bar เว็บ (ซ่อนใน browser fallback) | `titlebar.js`, `index.html` |
 | `fonts/` | เว็บฟอนต์ `woff2` (ต้นฉบับ: `assets/fonts/` + `OFL.txt`) |  |
 
 ### สรุป

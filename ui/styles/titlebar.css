@@ -1,0 +1,133 @@
+/* Web-drawn window title bar, shown only inside the desktop WebView2 shell
+   (html.cronus-desktop). The browser fallback never renders it. */
+.cronus-titlebar {
+  display: none;
+}
+
+html.cronus-desktop body {
+  display: flex;
+  flex-direction: column;
+}
+
+html.cronus-desktop .cronus-titlebar {
+  position: relative;
+  z-index: 100;
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px 0 12px;
+  background: #0c0d13;
+  border-bottom: 1px solid #20232c;
+  color: #9aa0ab;
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+html.cronus-desktop .cronus-status-icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+html.cronus-desktop .cronus-title {
+  position: absolute;
+  inset: 0;
+  display: block;
+  line-height: 39px;
+  text-align: center;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+  color: #9aa0ab;
+}
+
+html.cronus-desktop .cronus-title .cronus-title-version {
+  font-weight: 500 !important;
+  color: #5c616b;
+}
+
+html.cronus-desktop .cronus-win-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html.cronus-desktop .cronus-win-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
+  min-width: 34px;
+  padding: 0;
+  border: 1px solid #262a33;
+  border-radius: 10px;
+  background: #14161c;
+  color: #6b7a91;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+html.cronus-desktop .cronus-win-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+html.cronus-desktop .cronus-win-btn:hover {
+  background: #1a1d29;
+  border-color: #3a3f4d;
+  color: #ffffff;
+}
+
+html.cronus-desktop .cronus-win-btn:active {
+  background: #20232e;
+}
+
+html.cronus-desktop #cronus-win-close:hover {
+  background: #26161b;
+  border-color: #4c1d24;
+  color: #f87171;
+}
+
+html.cronus-desktop #cronus-win-close:active {
+  background: #331a22;
+  border-color: #6e2533;
+}
+
+html.cronus-desktop .cronus-win-btn .cronus-icon-restore {
+  display: none;
+}
+
+html.cronus-desktop.cronus-maximized .cronus-win-btn .cronus-icon-max {
+  display: none;
+}
+
+html.cronus-desktop.cronus-maximized .cronus-win-btn .cronus-icon-restore {
+  display: block;
+}
+
+/* Running hook: idle/active icons are identical today; style .is-running later. */
+html.cronus-desktop .app {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}

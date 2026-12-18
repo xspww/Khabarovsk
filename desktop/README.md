@@ -6,7 +6,7 @@ This package owns everything that the user sees as a native window. The window i
 | ---- | --------- | ----------- |
 | `host.py` | Desktop orchestrator (ex-`desktop_host.py` at root): console window, mutex, backend thread, shutdown. `INSTANCE_TOKEN`, `SHUTDOWN_REQUESTED`, `run_desktop()`. | `main.py:179` (`from desktop.host import …`), `backend_host.py`, `webview_window.py`, `instance_guard.py`, `infra/console_activity.py`. |
 | `backend_host.py` | Runs uvicorn on `127.0.0.1` + picks a free port (`desktop/constants.py`). | `host.py`, `main.py` via `host.py`. |
-| `webview_window.py` | WebView2 bootstrap + embedded window (uses `infra/app_paths`, `core.flog_kv`, `version.py`). | `host.py`, `ui/index.html`. |
+| `webview_window.py` | WebView2 bootstrap + embedded window (uses `infra/app_paths`, `core.flog_kv`, `version.py`). Hosts the HTML title bar and its `windowAction` JS bridge. | `host.py`, `ui/index.html`, `ui/titlebar.js`, `ui/styles/titlebar.css`. |
 | `ui_dashboard.py` | Lazy dashboard shell: `get_html_ui()` serves `ui/`. | `main.py:178`, `api_routes/*` HTML route. Root `ui_dashboard.py` shim deleted. |
 | `instance_guard.py` | Single-instance socket + mutex (`path_targets_current_exe`). | `host.py`, `webview_window.py`. |
 | `console_output.py` | Console capture (`write_line`, `paint`, VT enable). | `main.py` startup banner, `infra/console_activity.py`, `host.py`. |

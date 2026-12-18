@@ -13,3 +13,4 @@
 2026-12-18T01:06:00Z	navigation	superseded the navigation evidence cell with the commit SHA	the previous cell held a command string instead of a resolvable pointer	commit e46cd5e	VERIFIED CSS tokens match baseline
 2026-12-18T01:10:00Z	controls-tables	formatted controls-tables.css and bumped its import URLs	the two-line file hid every selector in one long rule run	commit 1e4738eae11a417de06643a990eb3986bfd3adf0	VERIFIED CSS tokens match baseline
 2026-12-18T01:15:00Z	theme-overrides	formatted the minified first line of theme-overrides.css	that one line held the whole base override set while later lines were already readable	commit 36f52f947279f3d3ff092e0f598b934b8fa5738d	VERIFIED CSS tokens match baseline
+2026-12-18T01:20:00Z	nested-navigation	formatted nested-navigation.css and bumped its import URLs	one physical line held every nested selector rule	commit 7407ba4d0c9387af84e1ecfc0e64b996fbf37651	VERIFIED CSS tokens match baseline

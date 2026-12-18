@@ -1,4 +1,4 @@
-import { solarIcon } from "./icons.js";
+import { solarIcon } from "./icons.js?v=icons-1";
 const TOAST_ICONS = {
   success:
     '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#5e8bff"/><path d="M8.2 12.2l2.6 2.6 4.5-5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',

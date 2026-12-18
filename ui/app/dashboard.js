@@ -18,7 +18,7 @@ import { createFeedback } from "../components/feedback.js?v=grid-11";
 import {
   applySolarStaticIcons,
   solarIcon,
-} from "../components/icons.js?v=grid-6";
+} from "../components/icons.js?v=icons-1";
 import { bindDashboardEvents } from "../events/bindings.js?v=grid-18";
 import {
   renderSettingsPanel,

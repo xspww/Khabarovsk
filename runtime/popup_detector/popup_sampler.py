@@ -28,12 +28,10 @@ def _detect_visual_features_lazy(screenshot):
         return {"matched": False, "score": 0.0, "reason": f"visual_import:{exc}"}
 
 def _visual_enabled() -> bool:
-    # Visual pipeline is heavy (6 screenshots + PIL). Disable by default if env flag says text-only.
-    # Keep enabled when popup_disconnected_enabled is true but can be overridden.
+    # Visual costs six screenshots plus PIL, so captions plus Lua plus the watchdog carry detection by default.
+    # Callers can opt in with CRONUS_POPUP_VISUAL for captionless dialogs.
     import os
-    if os.environ.get("CRONUS_POPUP_VISUAL", "").strip().lower() in {"0", "false", "off", "text"}:
-        return False
-    return True
+    return os.environ.get("CRONUS_POPUP_VISUAL", "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 _HOLD_LOCK = threading.RLock()
@@ -104,7 +102,7 @@ class PopupWindowSampler:
                 width = max(0, int(rect.right - rect.left))
                 height = max(0, int(rect.bottom - rect.top))
                 area = width * height
-                if area <= 0:
+                if area <= 0 and _visual_enabled():
                     return True
                 windows.append({
                     "pid": int(pid),

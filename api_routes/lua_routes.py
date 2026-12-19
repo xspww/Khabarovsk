@@ -30,10 +30,6 @@ _EXECUTOR_LOADER_PATH = resource_path("lua", "run_in_executor.lua")
 _TOKEN_HEADERS = ("X-Cronus-Token",)
 _TOKEN_QUERY_KEYS = ("cronus_token",)
 _TOKEN_BODY_KEYS = ("token", "cronus_token", "api_token", "_cronus_token")
-_LOCAL_FALLBACK_EVENTS = {
-    "heartbeat",
-    "teleport_state",
-}
 _STATE_CHANGING_EVENTS = {
     "loaded",
     "in_game",
@@ -424,26 +420,11 @@ def _validate_lua_bootstrap_access(
     return _issue_lua_token_for_scope(ctx, scope)
 
 
-def _local_fallback_identity(body: dict[str, Any]) -> str:
-    return str(
-        body.get("username")
-        or body.get("account")
-        or body.get("configured_account")
-        or body.get("user_id")
-        or ""
-    ).strip()
-
-
-def _local_fallback_allowed(request: Request, body: dict[str, Any], transport: str) -> bool:
-    if transport != "get_fallback" or not _is_loopback_request(request):
-        return False
-    event_name = str(body.get("event") or "").strip().lower()
-    if event_name not in _LOCAL_FALLBACK_EVENTS:
-        return False
-    helper_version = str(body.get("helper_version") or "").strip()
-    if not helper_version.startswith("1.7"):
-        return False
-    return bool(_local_fallback_identity(body))
+# Every Lua event (including heartbeat/teleport_state and the GET fallback)
+# must carry a valid token: the helper embeds __CRONUS_TOKEN__ and its GET
+# fallback appends cronus_token as a query key. A tokenless loopback fallback
+# used to let local callers mutate activity/teleport state and trigger a
+# same-server rejoin without any authentication.
 
 
 def _state_changing_get_rejected(body: dict[str, Any], transport: str) -> bool:
@@ -537,18 +518,6 @@ def _rejoin_event_identity(body: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def _local_fallback_fields(
-    body: dict[str, Any], transport: str, reason: str, supplied_token: str
-) -> dict[str, Any]:
-    return {
-        "reason": reason,
-        "transport": transport,
-        **_rejoin_event_identity(body),
-        "helper_version": str(body.get("helper_version") or ""),
-        "supplied_token_len": len(str(supplied_token or "")),
-    }
-
-
 def _reject_rejoin_event(
     request: Request,
     body: dict[str, Any],
@@ -556,14 +525,6 @@ def _reject_rejoin_event(
     supplied_token: str,
     reason: str,
 ) -> None:
-    if _local_fallback_allowed(request, body, transport):
-        flog_kv(
-            "LUA",
-            "rejoin_event_local_fallback",
-            "warning",
-            **_local_fallback_fields(body, transport, reason, supplied_token),
-        )
-        return
     status_code = 409 if reason == "duplicate_event" else 403
     flog_kv(
         "LUA",
@@ -610,27 +571,14 @@ def _require_rejoin_event_token(
         )
         return supplied_token
     if not backend_token_valid:
-        if _local_fallback_allowed(request, body, transport):
-            flog_kv(
-                "LUA",
-                "rejoin_event_local_fallback",
-                "warning",
-                **_local_fallback_fields(
-                    body,
-                    transport,
-                    "invalid_token_local_fallback",
-                    supplied_token,
-                ),
-            )
-        else:
-            flog_kv(
-                "LUA",
-                "rejoin_event_rejected",
-                "warning",
-                reason="invalid_token",
-                transport=transport,
-            )
-            raise HTTPException(403, "Invalid API token")
+        flog_kv(
+            "LUA",
+            "rejoin_event_rejected",
+            "warning",
+            reason="invalid_token",
+            transport=transport,
+        )
+        raise HTTPException(403, "Invalid API token")
     return supplied_token
 
 

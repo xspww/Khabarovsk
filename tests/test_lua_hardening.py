@@ -11,6 +11,7 @@ import os
 import threading
 import time
 import unittest
+from types import SimpleNamespace
 
 from runtime.lua_identity import resolve_lua_account
 from runtime.lua_rejoin_events import _lua_session_binding_matches, handle_lua_rejoin_event
@@ -87,6 +88,13 @@ class _FakeFarm:
 
     def _set_lua_account_description(self, acc, description):
         return True, description
+
+
+class _FakeLuaRequest:
+    def __init__(self, host="127.0.0.1"):
+        self.client = SimpleNamespace(host=host)
+        self.headers = {}
+        self.query_params = {}
 
 
 def _disconnect_payload(**overrides):
@@ -308,8 +316,73 @@ class TestLuaSessionAuthGrace(unittest.TestCase):
         self.assertNotEqual(reason, "")
 
 
-if __name__ == "__main__":
-    unittest.main()
+class TestRejoinEventTokenRequired(unittest.TestCase):
+    """Regression: loopback heartbeat/teleport_state must not bypass auth."""
+
+    def setUp(self):
+        from fastapi import HTTPException
+
+        from api_routes.lua_routes import _require_rejoin_event_token
+
+        self.http_exception = HTTPException
+        self.check = _require_rejoin_event_token
+        self.ctx = SimpleNamespace(instance_token=SECRET)
+
+    def _body(self, event, **extra):
+        return {"event": event, "helper_version": "1.7.9",
+                "username": "Hero123", **extra}
+
+    def test_tokenless_teleport_state_rejected(self):
+        with self.assertRaises(self.http_exception) as caught:
+            self.check(self.ctx, None, _FakeLuaRequest(),
+                       self._body("teleport_state"), "get_fallback")
+        self.assertEqual(caught.exception.status_code, 403)
+
+    def test_tokenless_heartbeat_rejected(self):
+        with self.assertRaises(self.http_exception) as caught:
+            self.check(self.ctx, None, _FakeLuaRequest(),
+                       self._body("heartbeat"), "get_fallback")
+        self.assertEqual(caught.exception.status_code, 403)
+
+    def test_tokenless_state_changing_event_rejected(self):
+        with self.assertRaises(self.http_exception) as caught:
+            self.check(self.ctx, None, _FakeLuaRequest(),
+                       self._body("disconnect"), "post")
+        self.assertEqual(caught.exception.status_code, 403)
+
+    def test_valid_backend_token_accepted(self):
+        result = self.check(self.ctx, None, _FakeLuaRequest(),
+                            self._body("teleport_state", cronus_token=SECRET),
+                            "get_fallback")
+        self.assertEqual(result, SECRET)
+
+
+class TestForceRejoinResetsTeleportGrace(unittest.TestCase):
+    def test_manual_rejoin_clears_teleport_suppression(self):
+        from runtime.recovery_reports import RecoveryReportsMixin
+
+        acc = _FakeLockAcc()
+        acc.teleport_suppress_until = time.time() + 180.0
+        acc.pid_missing_since = 42.0
+        acc.recovery_budget_attempts = [1.0, 2.0]
+        mixin = RecoveryReportsMixin()
+        mixin._runtime_state = SimpleNamespace(set_cooldown=lambda *a, **k: None)
+        mixin._reset_force_rejoin_state(acc)
+        self.assertEqual(acc.teleport_suppress_until, 0.0)
+
+
+class TestTeleportGraceContract(unittest.TestCase):
+    def test_python_and_lua_windows_match(self):
+        from runtime.lua_rejoin_events import TELEPORT_HANDOFF_GRACE_SECONDS
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "lua", "internal", "rejoin_monitor.lua"),
+                  encoding="utf-8") as handle:
+            src = handle.read()
+        self.assertIn(
+            f"TeleportStartedAt<={TELEPORT_HANDOFF_GRACE_SECONDS:g}",
+            src,
+        )
 
 
 if __name__ == "__main__":

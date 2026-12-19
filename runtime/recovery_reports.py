@@ -787,6 +787,10 @@ class RecoveryReportsMixin:
             acc.session_wait_started_at = 0.0
             acc.last_network_lost_at = None
             acc.pid_missing_since = 0.0
+            # A manual rejoin starts a fresh handoff: the old teleport window
+            # must not keep suppressing missing-process faults if this launch
+            # fails to bind.
+            acc.teleport_suppress_until = 0.0
             self._runtime_state.set_cooldown(acc, 0.0, reason="force_rejoin")
             acc.last_crash_reason = ""
             acc.last_rejoin_trigger = "force_rejoin"

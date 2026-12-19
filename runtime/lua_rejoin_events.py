@@ -12,6 +12,11 @@ from runtime.lua_identity import lua_event_requires_pid_guard, resolve_lua_accou
 from services.process_service import ProcessService
 
 
+# Must match IsTeleportTransitionActive() in lua/internal/rejoin_monitor.lua:
+# both clocks start at OnTeleport and use the same handoff window.
+TELEPORT_HANDOFF_GRACE_SECONDS = 180.0
+
+
 def _lua_has_server_job(payload: dict[str, Any]) -> bool:
     place_id = str(payload.get("observed_place_id") or payload.get("place_id") or "").strip()
     job_id = str(payload.get("observed_job_id") or payload.get("job_id") or "").strip()
@@ -383,7 +388,7 @@ def _record_lua_activity(acc: Any, event_name: str, now: float) -> None:
             # client takes seconds to bind. Until arrival, the missing pid
             # is expected — not a crash (no fault rejoin) and not a
             # rotation target (no cycle kill mid-teleport).
-            acc.teleport_suppress_until = now + 180.0
+            acc.teleport_suppress_until = now + TELEPORT_HANDOFF_GRACE_SECONDS
         acc.sync_runtime(f"lua:{event_name}")
 
 

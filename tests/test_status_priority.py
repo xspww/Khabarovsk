@@ -323,9 +323,7 @@ def _run_test_cookie_preview(body):
         async def json(self):
             return dict(body)
 
-    return asyncio.new_event_loop().run_until_complete(
-        _preview_handler()(FakeRequest())
-    )
+    return asyncio.run(_preview_handler()(FakeRequest()))
 
 
 class PreviewApiTests(unittest.TestCase):

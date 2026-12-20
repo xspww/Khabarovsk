@@ -461,9 +461,21 @@ function wireGamePlace(api) {
   if (place) place.addEventListener("input", () => handleGamePlaceInput(api));
   const privateServer = api.$("game-private");
   if (privateServer) {
-    privateServer.addEventListener("input", () => api.markDirty("game"));
+    privateServer.addEventListener("input", () => {
+      api.markDirty("game");
+      api.clearVipCheck();
+    });
     privateServer.addEventListener("blur", () => handleGamePrivateBlur(api));
   }
+  bindClick(api, "game-vip-check", api.checkVipLink);
+  const checkButton = api.$("game-vip-check");
+  if (checkButton) {
+    checkButton.addEventListener("mousedown", keepPrivateInputFocus);
+  }
+}
+
+function keepPrivateInputFocus(event) {
+  event.preventDefault();
 }
 
 function applyTagToEditor(editor, openTag, closeTag, placeholder = "") {

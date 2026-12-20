@@ -348,7 +348,11 @@
     let cpuSub = byId("res-cpu-sub");
     let ramSub = byId("res-ram-sub");
     let virtSub = byId("res-virt-sub");
-    if (cpuSub) cpuSub.textContent = data.cpu_threads + " threads";
+    if (cpuSub)
+      cpuSub.textContent =
+        window.CronusLanguage?.text?.("res.threads", data.cpu_threads + " threads", {
+          n: data.cpu_threads,
+        }) ?? data.cpu_threads + " threads";
     if (ramSub) ramSub.textContent = data.ram_used_gb + " / " + data.ram_total_gb + " GB";
     if (virtSub) virtSub.textContent = data.virt_used_gb + " / " + data.virt_total_gb + " GB";
     setStale(cards, false);

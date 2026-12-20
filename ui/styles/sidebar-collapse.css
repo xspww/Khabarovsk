@@ -120,7 +120,7 @@
 }
 
 .is-sidebar-collapsed #nav .nav-root,
-.is-sidebar-collapsed .nav-group-head {
+.is-sidebar-collapsed #nav .nav-group-head {
   width: 44px;
   height: 44px;
   padding: 0;

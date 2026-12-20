@@ -137,7 +137,12 @@ function renderGridPicker(e) {
   const label = e("window-grid-label"),
     count = e("window-grid-count");
   if (label) label.textContent = `${metrics.cols} × ${metrics.rows}`;
-  if (count) count.textContent = `${metrics.cols * metrics.rows} windows`;
+  if (count) {
+    const total = metrics.cols * metrics.rows;
+    count.textContent =
+      window.CronusLanguage?.text?.("grid.windows", `${total} windows`, { n: total }) ??
+      `${total} windows`;
+  }
 }
 const GAME_FIELDS = [
   "game-private",

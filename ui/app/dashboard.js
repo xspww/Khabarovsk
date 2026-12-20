@@ -19,7 +19,7 @@ import {
   applySolarStaticIcons,
   solarIcon,
 } from "../components/icons.js?v=icons-1";
-import { bindDashboardEvents } from "../events/bindings.js?v=grid-18";
+import { bindDashboardEvents } from "../events/bindings.js?v=grid-19";
 import {
   renderSettingsPanel,
   renderPerformancePanel,
@@ -44,7 +44,7 @@ import {
   rearrangeWindowSizePanel,
   saveCpuLimiterPanel,
   setReveal,
-} from "../panels/settingsPanels.js?v=grid-24";
+} from "../panels/settingsPanels.js?v=grid-25";
 import {
   renderRamCleanupPanel,
   saveRamCleanupPanel,
@@ -55,7 +55,7 @@ import {
   revertVirtualMemoryPanel,
   cleanNowRamCleanup,
   decorateNotices,
-} from "../panels/ramExtra.js?v=ram-6";
+} from "../panels/ramExtra.js?v=ram-7";
 const $ = (e) => document.getElementById(e);
 let STATUS = {},
   ACCOUNTS = [],
@@ -202,7 +202,8 @@ function renderRunningClock() {
     ? RUNNING_CLOCK_BASE_SECONDS +
       Math.floor((Date.now() - RUNNING_CLOCK_BASE_MS) / 1e3)
     : 0;
-  e.textContent = `Running: ${shortDuration(t)}`;
+  const time = shortDuration(t);
+  e.textContent = tr("running.uptime", `Running: ${time}`, { time: time });
   e.title = e.textContent;
 }
 function statusRevisionRegressed(revision) {
@@ -250,6 +251,13 @@ function valueOf(e) {
 }
 function checked(e) {
   return !!$(e)?.checked;
+}
+const tr = (key, fallback, params) =>
+  window.CronusLanguage?.text?.(key, fallback, params) ?? fallback;
+function accountsDetectedText(n) {
+  return n === 1
+    ? tr("accounts.detectedOne", "1 account detected", { n: n })
+    : tr("accounts.detected", `${n} accounts detected`, { n: n });
 }
 function gameModeValue() {
   const t = $("game-mode-toggle");
@@ -1550,8 +1558,16 @@ async function toggleFinishedAccounts() {
   }
   const l =
     n.length === 1
-      ? `Mark <b>1 account</b> Finished? Roblox closes and the account is skipped until you Unfinish.`
-      : `Mark <b>${n.length} accounts</b> Finished? Roblox closes and they are skipped until you Unfinish.`;
+      ? tr(
+          "finish.markOne",
+          "Mark <b>1 account</b> Finished? Roblox closes and the account is skipped until you Unfinish.",
+          { n: n.length },
+        )
+      : tr(
+          "finish.markMany",
+          `Mark <b>${n.length} accounts</b> Finished? Roblox closes and they are skipped until you Unfinish.`,
+          { n: n.length },
+        );
   (modal(
     "Mark Finished",
     `<div style="color:#8d9099;font-size:13px;line-height:1.5">${l}</div>`,
@@ -1905,7 +1921,7 @@ const MAP_STAT_ICONS = {
 function appendMapStat(list, value, label, icon) {
   if (!Number.isFinite(Number(value)) || Number(value) < 0) return;
   list.push(
-    `<span class="map-stat">${icon}${esc(compactCount(value))} ${label}</span>`,
+    `<span class="map-stat">${icon}<span>${esc(compactCount(value))}</span> ${label}</span>`,
   );
 }
 function appendMapFavoriteStat(list, value) {
@@ -1916,7 +1932,9 @@ function appendMapFavoriteStat(list, value) {
 }
 function appendMapMaxPlayersStat(list, value) {
   if (!Number.isFinite(Number(value)) || Number(value) <= 0) return;
-  list.push(`<span class="map-stat">${esc(String(value))} per server</span>`);
+  list.push(
+    `<span class="map-stat"><span>${esc(String(value))}</span> per server</span>`,
+  );
 }
 function mapStatsHtml(info) {
   const stats = [];
@@ -1932,7 +1950,7 @@ function mapCardMarkup(placeId, info) {
   const genreHtml = genre
     ? `<span class="map-genre">${esc(genre)}</span>`
     : "";
-  const byline = by ? `by ${esc(by)}` : "Roblox experience";
+  const byline = by ? `by <span>${esc(by)}</span>` : "Roblox experience";
   return `<img class="map-thumb" src="${esc(info.image_url || "")}" alt="" onerror="this.style.visibility=\'hidden\'"><div class="map-copy"><div class="map-name">${esc(info.name || "Place " + placeId)}</div><div class="map-byline"><span>${byline}</span>${genreHtml}</div>${mapStatsHtml(info)}</div>`;
 }
 function renderGameMap(e = "", t = null, a = "") {
@@ -1969,6 +1987,85 @@ async function gamePlaceInfo(e) {
     return ((GAME_PLACE_CACHE[t] = a), a);
   } catch (e) {
     return null;
+  }
+}
+let vipCheckSeq = 0;
+function setVipCheckButton(state) {
+  const button = $("game-vip-check");
+  if (!button) return;
+  button.disabled = state === "checking";
+  button.setAttribute("aria-busy", state === "checking" ? "true" : "false");
+  button.textContent = state === "checking" ? "Checking..." : "Check VIP";
+}
+function setVipCheckStatus(text, state) {
+  const node = $("game-vip-check-status");
+  if (!node) return;
+  node.hidden = !text;
+  node.textContent = text;
+  node.dataset.state = state;
+}
+function clearVipCheck() {
+  vipCheckSeq += 1;
+  setVipCheckButton("idle");
+  setVipCheckStatus("", "idle");
+}
+function vipCheckMessage(result) {
+  if (result.resolve_error) {
+    return `${tr("vip.resolveFailed", "Access code resolve failed")}: ${result.resolve_error}`;
+  }
+  const byReason = {
+    empty: ["vip.empty", "Enter a private server URL"],
+    share_link: [
+      "vip.shareLink",
+      "Roblox share link - open it in Roblox or paste the full private server link",
+    ],
+    no_place: [
+      "vip.noPlace",
+      "No Place ID in this link - paste the full private server link",
+    ],
+    no_code: [
+      "vip.noCode",
+      "No link code - this link joins a PUBLIC server, not a private one",
+    ],
+  };
+  if (result.reason === "ok") {
+    return result.vip_resolved
+      ? tr("vip.validResolved", "VIP link valid and access code resolved")
+      : tr("vip.valid", "VIP link valid");
+  }
+  const entry = byReason[result.reason];
+  return entry
+    ? tr(entry[0], entry[1])
+    : tr("vip.invalid", "VIP link invalid");
+}
+async function checkVipLink() {
+  const url = valueOf("game-private");
+  if (!url) {
+    toast("Enter a private server URL first", "warning");
+    return;
+  }
+  const seq = ++vipCheckSeq;
+  const username = selectedUser || ACCOUNTS[0]?.username || "";
+  setVipCheckButton("checking");
+  setVipCheckStatus("Checking link...", "checking");
+  try {
+    const result = await api("/game/vip-check", "POST", {
+      vip_url: url,
+      username: username,
+      place_id: valueOf("game-place"),
+    });
+    if (seq !== vipCheckSeq || url !== valueOf("game-private")) return;
+    const message = vipCheckMessage(result);
+    const kind = result.ok ? "ok" : result.reason === "share_link" ? "info" : "warn";
+    setVipCheckStatus(message, kind);
+    toast(message, result.ok ? "success" : result.reason === "share_link" ? "info" : "warning");
+  } catch (err) {
+    if (seq !== vipCheckSeq || url !== valueOf("game-private")) return;
+    const message = err.message || "Check failed";
+    setVipCheckStatus(message, "error");
+    toast(message, "error");
+  } finally {
+    if (seq === vipCheckSeq) setVipCheckButton("idle");
   }
 }
 let _statusHoverPop = null;
@@ -2792,7 +2889,7 @@ function openManualMulti() {
       .split(/\r?\n/)
       .map((e) => e.trim())
       .filter((e) => e && e.includes(":") && !e.startsWith(":")).length;
-    cnt && (cnt.textContent = `${n} account${n === 1 ? "" : "s"} detected`);
+    cnt && (cnt.textContent = accountsDetectedText(n));
     if (btn) {
       btn.disabled = n === 0;
       btn.classList.toggle("active", n > 0);
@@ -2874,7 +2971,13 @@ async function finishManualProgress(s) {
     await manualSnapshot();
   } catch (_) {}
   if (s.state === "done")
-    toast(`Manual Login finished (${s.done || 0}/${s.total || 0} imported)`);
+    toast(
+    tr(
+      "manualLogin.done",
+      `Manual Login finished (${s.done || 0}/${s.total || 0} imported)`,
+      { done: s.done || 0, total: s.total || 0 },
+    ),
+  );
   else if (s.state === "error") toast(s.note || "Manual login failed");
 }
 async function pollManualProgress(sid) {
@@ -2975,8 +3078,7 @@ function cookiePreviewLabel(result, hint) {
 }
 let _cookieSeq = 0;
 function syncCookieDetectedChrome(countLabel, addBtn, count) {
-  if (countLabel)
-    countLabel.textContent = `${count} account${count === 1 ? "" : "s"} detected`;
+  if (countLabel) countLabel.textContent = accountsDetectedText(count);
   if (addBtn) {
     addBtn.disabled = count === 0;
     addBtn.classList.toggle("active", count > 0);
@@ -3046,7 +3148,7 @@ function openCookie() {
     "user1:pass1:_|WARNING...\nuser2:pass2:_|WARNING...\n_|WARNING:-cookie-only-...";
   modal(
     "Import Cookies",
-    `<div class="cookie-import-container"><div class="cookie-hint-banner">Accepts <strong>user:pass:cookie</strong> or <strong>cookie only</strong> (one per line). Cookie-only works, but you cannot match a dead cookie to a username. Add a <strong>username:</strong> prefix so that the ban check can run. A dead cookie pasted as <strong>user:pass:cookie</strong> also runs a live login check (Locked / Recovery / Captcha / Wrong password).</div><div class="cookie-textarea-wrap"><textarea id="cookie-lines" class="cookie-textarea" placeholder="${esc(p)}"></textarea></div><div class="cookie-detected-section"><div class="cookie-detected-label">DETECTED</div><div id="cookie-detected-list" class="cookie-detected-list"><div class="cookie-detected-empty">No accounts detected yet</div></div></div><div class="cookie-meta-row"><span id="cookie-detected-count" class="cookie-detected-count">0 accounts detected</span></div></div>`,
+    `<div class="cookie-import-container"><div class="cookie-hint-banner">Enter <strong>user:pass:cookie</strong> or <strong>cookie only</strong> (one per line).</div><div class="cookie-textarea-wrap"><textarea id="cookie-lines" class="cookie-textarea" placeholder="${esc(p)}"></textarea></div><div class="cookie-detected-section"><div class="cookie-detected-label">DETECTED</div><div id="cookie-detected-list" class="cookie-detected-list"><div class="cookie-detected-empty">No accounts detected yet</div></div></div><div class="cookie-meta-row"><span id="cookie-detected-count" class="cookie-detected-count">0 accounts detected</span></div></div>`,
     '<div class="cookie-modal-actions"><button type="button" class="cookie-btn-back" id="cookie-cancel">Back</button><button type="button" class="cookie-btn-submit" id="cookie-add" disabled>Add Accounts</button></div>',
   );
   const ta = $("cookie-lines");
@@ -3162,6 +3264,8 @@ function connectStream() {
     renderGameMap: renderGameMap,
     loadGamePlace: loadGamePlace,
     placeFromPrivate: placeFromPrivate,
+    checkVipLink: checkVipLink,
+    clearVipCheck: clearVipCheck,
     deleteAccount: deleteAccount,
     deleteSelectedAccounts: deleteSelectedAccounts,
     toggleFinishedAccounts: toggleFinishedAccounts,

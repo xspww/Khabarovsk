@@ -12,10 +12,15 @@ import webbrowser
 from typing import Any
 
 from fastapi import HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 
 from core import banned_block_reason, cookie_identity_block_reason, cookie_invalid_block_reason, suspended_block_reason
 from domain._util import first_text as _first_text
-from domain.roblox_private_servers import resolve_vip_access_code
+from domain.roblox_private_servers import (
+    check_vip_link,
+    resolve_vip_access_code,
+    shared_direct_vip_link,
+)
 from infra import net_tls
 from services.account_hybrid import ACCOUNT_STORE, audit_event
 from services.account_reload import emit_reload_cookie_events
@@ -1103,33 +1108,57 @@ def _api_kill_duplicate(
     return result
 
 
-async def _api_test_vip(username: str, request: Request) -> dict[str, Any]:
+VIP_CHECK_MESSAGES = {
+    "empty": "Enter a private server URL",
+    "share_link": "Roblox share link - open it in Roblox or paste the full private server link",
+    "no_place": "No Place ID in this link - paste the full private server link",
+    "no_code": "No link code - this link joins a PUBLIC server, not a private one",
+    "ok": "VIP link valid",
+}
+
+
+def _mask_vip_code(code: str) -> str:
+    return f"{code[:6]}...{code[-4:]}" if len(code) > 10 else "***"
+
+
+async def _api_check_vip_link(request: Request) -> dict[str, Any]:
     body = await request.json()
-    vip_url = body.get("vip_url", "")
-    if not vip_url:
-        raise HTTPException(400, "vip_url required")
-    place_id, link_code = parse_vip_link(vip_url)
-    if not place_id:
-        return {"ok": False, "msg": "Cannot parse place_id"}
-    if not link_code:
-        return {
-            "ok": False,
-            "msg": "No linkCode found - this link will join a PUBLIC server, not VIP!",
-        }
-    resolved: dict[str, Any] = {}
-    record = _find_account_record(username, include_cookie=True)
-    if record and record.get("cookie"):
-        resolved = resolve_vip_access_code(str(record.get("cookie") or ""), vip_url)
-    return {
-        "ok": True,
-        "place_id": place_id,
-        "link_code": f"{link_code[:6]}...{link_code[-4:]}",
-        "vip_resolved": bool(resolved.get("ok")) if resolved else False,
-        "access_code_present": bool(resolved.get("access_code")) if resolved else False,
-        "url": f"roblox://experiences/start?placeId={place_id}&linkCode=***",
-        "msg": "VIP link valid"
-        + (" and accessCode resolved" if resolved.get("ok") else ""),
+    vip_url = str(body.get("vip_url") or "").strip()
+    username = str(body.get("username") or "").strip()
+    fallback_place = str(body.get("place_id") or "").strip()
+    check = check_vip_link(vip_url, fallback_place)
+    result: dict[str, Any] = {
+        "ok": check.ok,
+        "reason": check.reason,
+        "msg": VIP_CHECK_MESSAGES[check.reason],
+        "vip_resolved": False,
+        "access_code_present": False,
     }
+    if check.place_id:
+        result["place_id"] = check.place_id
+    code = check.link_code or check.access_code
+    if code:
+        result["link_code"] = _mask_vip_code(code)
+    record = _find_account_record(username, include_cookie=True) if username else None
+    invite = shared_direct_vip_link(vip_url, check.place_id)
+    if record and record.get("cookie") and check.ok and invite:
+        resolved = await run_in_threadpool(
+            resolve_vip_access_code,
+            str(record.get("cookie") or ""),
+            invite,
+        )
+        result["vip_resolved"] = bool(resolved.get("ok"))
+        result["access_code_present"] = bool(resolved.get("access_code"))
+        if resolved.get("ok"):
+            result["msg"] = f"{result['msg']} and access code resolved"
+        else:
+            result["ok"] = False
+            result["resolve_error"] = str(resolved.get("msg") or "unknown error")
+            result["msg"] = (
+                "VIP link looks valid, but access code resolve failed: "
+                f"{result['resolve_error']}"
+            )
+    return result
 
 
 def _api_game_place(place_id: str) -> dict[str, Any]:
@@ -1654,9 +1683,9 @@ def _register_account_actions(app, ctx: ApiContext) -> None:
     def api_kill_duplicate(username: str, request: Request):
         return _api_kill_duplicate(ctx, username, request)
 
-    @app.post("/api/account/{username}/test-vip")
-    async def api_test_vip(username: str, request: Request):
-        return await _api_test_vip(username, request)
+    @app.post("/api/game/vip-check")
+    async def api_game_vip_check(request: Request):
+        return await _api_check_vip_link(request)
 
     @app.get("/api/game/place/{place_id}")
     def api_game_place(place_id: str):

@@ -20,6 +20,9 @@ Run `python -m unittest discover -s tests`. CI runs `compileall` and then this c
 | `test_process_backend_wiring.py` | Binder seam: every bound name resolves (AST + import). | `services/process_backend.py`. |
 | `test_recovery_seam.py` | Recovery seam narrowness (router works through 7 actions). | `runtime/recovery_seam.py`, `runtime/recovery_signal_router.py`. |
 | `test_vip_links.py` | VIP link helpers (per-place filter, shared-direct). | `domain/roblox_private_servers.py`. |
+| `test_vip_link_check.py` | VIP link check verdicts (empty, no place, no code, valid link/access code, place fallback). | `domain/roblox_private_servers.py`. |
+| `test_shared_vip_launch.py` | Shared VIP plan prefers the pasted room, falls back to owned-server creation when its code cannot be resolved, and launches Roblox share links through the client deep link. | `services/roblox_launcher.py`. |
+| `test_ui_i18n.py` | Every static English string in the dashboard markup is translated in Thai or explicitly allowlisted. | `ui/index.html`, `ui/runtime/language.js`. |
 | `test_private_server_preflight.py` | Auto-created links never enter the configuration file. The created server is stored on its owner so launch can reuse the join data. | `services/private_server_preflight.py`. |
 | `test_game_switch.py` | Live game switching. It compares targets and rejoins or stops accounts on assignment edits, configuration edits, or game edits. | `services/game_switch.py`, `api_routes/games_routes.py`, `api_routes/config_routes.py`. |
 | `test_farm_runtime_reset.py` | Farm stop/Finished runtime reset ordering (kill → reset → bump revision). | `runtime/farm.py`. |

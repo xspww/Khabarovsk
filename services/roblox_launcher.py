@@ -22,6 +22,7 @@ from domain.roblox_private_servers import (
     private_servers_enabled_for_universe,
     remembered_vip_unavailable,
     resolve_vip_access_code,
+    share_link_uri,
     shared_direct_vip_link,
     universe_id_for_place,
     vip_unavailable_permanently,
@@ -264,18 +265,35 @@ class HybridLauncher:
         inputs = _launch_inputs(data, target)
         plan = inputs.plan
         _apply_http_job_id(plan)
-        auto_private = inputs.auto_private
-        if _apply_shared_direct(plan, inputs.shared_direct):
-            auto_private = False
-        if auto_private:
-            error = cls._plan_auto_private(
-                plan, data, target, identity, username, client, cookie, inputs.links, inputs.global_vip_link
+        if inputs.share_uri:
+            plan.share_uri = inputs.share_uri
+            return plan, None
+        shared_applied = _apply_shared_direct(plan, inputs.shared_direct)
+        error = cls._resolve_plan_vip(plan, cookie) if shared_applied else None
+        if error and inputs.auto_private:
+            from core import flog_kv
+
+            flog_kv(
+                "LAUNCH",
+                "shared_vip_fallback_to_auto",
+                "warning",
+                account=username,
+                place_id=plan.place_id,
+                reason=str(error.get("msg") or ""),
             )
-        else:
-            if not plan.vip_link:
-                plan.vip_link = _first_link(inputs.links) or inputs.global_vip_link
+            plan.vip_link = ""
+            plan.vip_resolution = {}
+            plan.vip_resolved = False
+            shared_applied = False
             error = None
-        if not error:
+        if not shared_applied and not error:
+            if inputs.auto_private:
+                error = cls._plan_auto_private(
+                    plan, data, target, identity, username, client, cookie, inputs.links, inputs.global_vip_link
+                )
+            elif not plan.vip_link:
+                plan.vip_link = _first_link(inputs.links) or inputs.global_vip_link
+        if not error and not shared_applied:
             error = cls._resolve_plan_vip(plan, cookie)
         if error:
             return plan, error
@@ -463,6 +481,21 @@ class HybridLauncher:
         close_result: dict[str, Any],
         multi_roblox: bool,
     ) -> dict[str, Any]:
+        if plan.share_uri:
+            open_roblox_uri(plan.share_uri)
+            _store_launch_record(data, plan, browser_tracker_id)
+            return _launch_payload(
+                plan,
+                identity,
+                browser_tracker_id,
+                guard_ok,
+                guard_detail,
+                close_result,
+                multi_roblox,
+                "share",
+                True,
+                plan.share_uri,
+            )
         ok, ticket = client.get_auth_ticket()
         if not ok:
             return {"ok": False, "msg": ticket}
@@ -505,6 +538,8 @@ def _launch_payload(
     uri: str,
 ) -> dict[str, Any]:
     guard = {"ok": guard_ok, "detail": guard_detail} if multi_roblox else {"ok": False, "detail": "disabled"}
+    preview = re.sub(r"(gameinfo:)[^+]+", r"\1[REDACTED]", uri)
+    preview = re.sub(r"([?&]code=)[^&]+", r"\1[REDACTED]", preview)
     return {
         "ok": True,
         "mode": mode,
@@ -516,7 +551,7 @@ def _launch_payload(
         "cookie_user_id": identity.get("cookie_user_id", ""),
         "vip_resolved": plan.vip_resolved,
         **_vip_hash_payload(plan.vip_resolution),
-        "launch_uri_preview": re.sub(r"(gameinfo:)[^+]+", r"\1[REDACTED]", uri),
+        "launch_uri_preview": preview,
         "attempted_vip": attempted_vip,
         "auto_private_server": bool(plan.auto_private_enabled),
         "private_server_public_fallback": plan.private_fallback_reason,
@@ -561,6 +596,7 @@ class _LaunchPlan:
     place_id: str = ""
     job_id: str = ""
     vip_link: str = ""
+    share_uri: str = ""
     follow_user_id: str = ""
     vip_resolved: bool = False
     vip_resolution: dict[str, Any] = field(default_factory=dict)
@@ -578,6 +614,7 @@ class _LaunchInputs:
     global_vip_link: str
     auto_private: bool
     shared_direct: str
+    share_uri: str
 
 
 def _pick(target: dict[str, Any], data: dict[str, Any], key: str) -> str:
@@ -604,11 +641,16 @@ def _launch_inputs(data: dict[str, Any], target: dict[str, Any]) -> _LaunchInput
             data.get("auto_create_private_server_enabled", False),
         )
     )
+    share_uri = ""
+    for candidate in [explicit_vip_link, *links, global_vip_link]:
+        share_uri = share_link_uri(candidate)
+        if share_uri:
+            break
     if not auto_private and not explicit_vip_link:
         links = []
         global_vip_link = ""
     shared_direct = _pick(target, data, "shared_direct_vip")
-    return _LaunchInputs(plan, links, global_vip_link, auto_private, shared_direct)
+    return _LaunchInputs(plan, links, global_vip_link, auto_private, shared_direct, share_uri)
 
 
 def _apply_http_job_id(plan: _LaunchPlan) -> None:

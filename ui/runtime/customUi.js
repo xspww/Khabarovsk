@@ -3,6 +3,8 @@
 "use strict";
 {
   // NOTE: nav/guard icons are inline SVG (icons.js + currentColor) — no image files.
+  const langText = (key, fallback, params) =>
+    window.CronusLanguage?.text?.(key, fallback, params) ?? fallback;
 
   // ── Window grid picker ────────────────────────────────────────────
   const applyGridSelection = (cells, columns, rows) => {
@@ -27,7 +29,8 @@
   const syncGridPicker = (select, cells, summary) => {
     const { columns, rows } = readGridSize(select);
     applyGridSelection(cells, columns, rows);
-    summary.textContent = `${columns} x ${rows} (${columns * rows} windows)`;
+    const total = columns * rows;
+    summary.textContent = `${columns} x ${rows} (${langText("grid.windows", `${total} windows`, { n: total })})`;
   };
 
   const ensureGridOption = (select, value, label) => {
@@ -425,7 +428,9 @@
         ?.classList.toggle("is-checked", input.checked),
     );
     if (!confirmBtn) return;
-    confirmBtn.textContent = n ? `Close Selected (${n})` : "Close Selected";
+    confirmBtn.textContent = n
+      ? langText("close.selectedCount", `Close Selected (${n})`, { n })
+      : langText("close.selected", "Close Selected");
     confirmBtn.disabled = !n;
   };
 

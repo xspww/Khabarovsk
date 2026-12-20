@@ -6,6 +6,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import dataclass
 from typing import Any
 
 from domain._util import _safe_hash
@@ -129,6 +130,75 @@ def parse_vip_components(value: str) -> dict[str, str]:
         "link_code": str(link_code or ""),
         "access_code": str(access_code or ""),
     }
+
+
+@dataclass(frozen=True)
+class VipLinkCheck:
+    ok: bool
+    reason: str
+    place_id: str
+    link_code: str
+    access_code: str
+
+
+def _is_share_link(value: str) -> bool:
+    """True for Roblox's opaque share links, which only the Roblox client resolves."""
+    try:
+        parsed = urllib.parse.urlparse(str(value or "").strip())
+    except Exception:
+        return False
+    if not parsed.netloc.lower().endswith("roblox.com"):
+        return False
+    return parsed.path.rstrip("/").lower() in ("/share", "/share-links")
+
+
+def share_link_uri(value: str) -> str:
+    """Deep link the Roblox client resolves for a share link, else ""."""
+    text = str(value or "").strip()
+    if not _is_share_link(text):
+        return ""
+    try:
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(text).query)
+    except Exception:
+        return ""
+    code = str((qs.get("code") or [""])[0] or "").strip()
+    if not code:
+        return ""
+    link_type = str((qs.get("type") or ["Server"])[0] or "Server").strip()
+    return (
+        "roblox://navigation/share_links"
+        f"?code={urllib.parse.quote(code, safe='')}"
+        f"&type={urllib.parse.quote(link_type, safe='')}&v=v2"
+    )
+
+
+def check_vip_link(value: str, fallback_place_id: str = "") -> VipLinkCheck:
+    """Classify a VIP link without network or account I/O.
+
+    ``fallback_place_id`` lets a code-only link borrow the configured
+    Place ID. The link still supplies the code.
+    """
+    parts = parse_vip_components(value)
+    place_id = parts["place_id"] or str(fallback_place_id or "").strip()
+    link_code = parts["link_code"]
+    access_code = parts["access_code"]
+    if not str(value or "").strip():
+        reason = "empty"
+    elif _is_share_link(value):
+        reason = "share_link"
+    elif not place_id:
+        reason = "no_place"
+    elif not (link_code or access_code):
+        reason = "no_code"
+    else:
+        reason = "ok"
+    return VipLinkCheck(
+        ok=reason == "ok",
+        reason=reason,
+        place_id=place_id,
+        link_code=link_code,
+        access_code=access_code,
+    )
 
 
 def parse_vip_access_code_html(html: str) -> dict[str, str]:

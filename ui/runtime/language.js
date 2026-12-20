@@ -46,7 +46,30 @@
         "visibility.title": "Visibility",
         "visibility.hint": "Show or hide game windows",
         "visibility.hide": "Hide Roblox windows",
-        "visibility.hideHint": "Hidden from screen and taskbar, still listed as Roblox in Task Manager."
+        "visibility.hideHint": "Hidden from screen and taskbar, still listed as Roblox in Task Manager.",
+        "running.uptime": "Running: {time}",
+        "res.threads": "{n} threads",
+        "grid.windows": "{n} windows",
+        "close.selected": "Close Selected",
+        "close.selectedCount": "Close Selected ({n})",
+        "accounts.detected": "{n} accounts detected",
+        "accounts.detectedOne": "{n} account detected",
+        "finish.markOne": "Mark <b>{n} account</b> Finished? Roblox closes and the account is skipped until you Unfinish.",
+        "finish.markMany": "Mark <b>{n} accounts</b> Finished? Roblox closes and they are skipped until you Unfinish.",
+        "vm.available": "Up to {gb} GB available on the system drive",
+        "vm.customSize": "Custom {gb} GB",
+        "vm.customUnmanaged": "Custom (Windows reports unmanaged)",
+        "vm.usable": "Up to {gb} GB usable (keeps 5 GB headroom)",
+        "vm.freeOnC": "{gb} GB free on C:",
+        "manualLogin.done": "Manual Login finished ({done}/{total} imported)",
+        "vip.empty": "Enter a private server URL",
+        "vip.shareLink": "Roblox share link - launches through the Roblox app (room cannot be verified)",
+        "vip.noPlace": "No Place ID in this link - paste the full private server link",
+        "vip.noCode": "No link code - this link joins a PUBLIC server, not a private one",
+        "vip.valid": "VIP link valid",
+        "vip.validResolved": "VIP link valid and access code resolved",
+        "vip.resolveFailed": "Access code resolve failed",
+        "vip.invalid": "VIP link invalid"
       })
     }),
     th: Object.freeze({
@@ -91,7 +114,30 @@
         "visibility.title": "การแสดงหน้าต่าง",
         "visibility.hint": "แสดงหรือซ่อนหน้าต่างเกม",
         "visibility.hide": "ซ่อนหน้าต่าง Roblox",
-        "visibility.hideHint": "ซ่อนจากหน้าจอและทาสก์บาร์ แต่ยังเห็นชื่อ Roblox ใน Task Manager อยู่"
+        "visibility.hideHint": "ซ่อนจากหน้าจอและทาสก์บาร์ แต่ยังเห็นชื่อ Roblox ใน Task Manager อยู่",
+        "running.uptime": "กำลังทำงาน: {time}",
+        "res.threads": "{n} เธรด",
+        "grid.windows": "{n} หน้าต่าง",
+        "close.selected": "ปิดที่เลือก",
+        "close.selectedCount": "ปิดที่เลือก ({n})",
+        "accounts.detected": "ตรวจพบบัญชี {n}",
+        "accounts.detectedOne": "ตรวจพบบัญชี {n}",
+        "finish.markOne": "ทำเครื่องหมาย <b>{n} บัญชี</b> เป็นเสร็จแล้ว? Roblox จะปิดบัญชีนี้และข้ามไปจนกว่าจะเลิกทำเครื่องหมาย",
+        "finish.markMany": "ทำเครื่องหมาย <b>{n} บัญชี</b> เป็นเสร็จแล้ว? Roblox จะปิดบัญชีเหล่านี้และข้ามไปจนกว่าจะเลิกทำเครื่องหมาย",
+        "vm.available": "พื้นที่ว่างบนไดรฟ์ระบบสูงสุด {gb} GB",
+        "vm.customSize": "กำหนดเอง {gb} GB",
+        "vm.customUnmanaged": "กำหนดเอง (Windows รายงานว่าไม่ได้จัดการ)",
+        "vm.usable": "ใช้ได้สูงสุด {gb} GB (เหลือที่ว่าง 5 GB)",
+        "vm.freeOnC": "ว่างบน C: {gb} GB",
+        "manualLogin.done": "เข้าสู่ระบบแบบกำหนดเองเสร็จแล้ว (นำเข้า {done}/{total})",
+        "vip.empty": "ใส่ URL เซิร์ฟเวอร์ส่วนตัว",
+        "vip.shareLink": "ลิงก์แชร์ของ Roblox - จะเปิดผ่านแอป Roblox (ตรวจสอบห้องไม่ได้)",
+        "vip.noPlace": "ลิงก์นี้ไม่มี Place ID - วางลิงก์เซิร์ฟเวอร์ส่วนตัวแบบเต็ม",
+        "vip.noCode": "ลิงก์นี้ไม่มีโค้ด - จะเข้าเซิร์ฟเวอร์สาธารณะ ไม่ใช่เซิร์ฟเวอร์ส่วนตัว",
+        "vip.valid": "ลิงก์ VIP ใช้ได้",
+        "vip.validResolved": "ลิงก์ VIP ใช้ได้และถอดรหัส access code แล้ว",
+        "vip.resolveFailed": "ถอดรหัส access code ไม่สำเร็จ",
+        "vip.invalid": "ลิงก์ VIP ใช้ไม่ได้"
       })
     })
   });
@@ -141,6 +187,7 @@
     "Which place accounts join.": "บัญชีแต่ละตัวจะเข้า place ไหน",
     "Enter Place ID": "ใส่ Place ID",
     "Place ID": "Place ID",
+    "Place ID...": "Place ID...",
     "Roblox Place ID to join.": "Place ID ของเกม Roblox ที่จะเข้าร่วม",
     "Game Mode": "โหมดเกม",
     "Shared": "ใช้ร่วมกัน",
@@ -156,6 +203,12 @@
     "Keep other accounts open": "ปล่อยบัญชีอื่นไว้",
     "Block Same Server": "กันเซิร์ฟเวอร์เดียวกัน",
     "This setting prevents accounts from sharing one JobId. The app moves extra accounts to another server.": "ตั้งค่านี้กันไม่ให้บัญชีใช้ JobId เดียวกัน แอปจะย้ายบัญชีที่ซ้ำไปเซิร์ฟเวอร์อื่น",
+    "Shared: every account joins the Place ID above. Per-account: assign games from the pool on the Accounts page - unassigned accounts don't launch.": "ใช้ร่วมกัน: ทุกบัญชีเข้า Place ID ด้านบน แยกตามบัญชี: กำหนดเกมให้บัญชีจากคลังในหน้าบัญชี บัญชีที่ยังไม่กำหนดจะไม่เริ่ม",
+    "Check VIP": "ตรวจ VIP",
+    "Check whether this VIP link is valid": "ตรวจว่าลิงก์ VIP นี้ใช้ได้หรือไม่",
+    "Checking...": "กำลังตรวจ...",
+    "Checking link...": "กำลังตรวจลิงก์...",
+    "Enter a private server URL first": "ใส่ URL เซิร์ฟเวอร์ส่วนตัวก่อน",
     "FPS, RAM and CPU limits": "จำกัด FPS, RAM และ CPU",
     "FPS Limiter": "ตัวจำกัด FPS",
     "Reduce CPU/GPU usage": "ลดการใช้ CPU/GPU",
@@ -332,6 +385,134 @@
     "Heads up": "โปรดทราบ",
     "Executor settings saved": "บันทึกการตั้งค่า executor แล้ว",
     "Compatibility check complete": "เช็คความเข้ากันได้เสร็จแล้ว",
+    "Game": "เกม",
+    "Queue": "คิว",
+    "Progress": "ความคืบหน้า",
+    "Add Accounts": "เพิ่มบัญชี",
+    "Mark Finished": "ทำเครื่องหมายเสร็จแล้ว",
+    "Delete Account": "ลบบัญชี",
+    "Delete accounts": "ลบบัญชี",
+    "Removes this account and cookie": "ลบบัญชีนี้และ cookie",
+    "Close Roblox": "ปิด Roblox",
+    "Close Roblox only": "ปิดเฉพาะ Roblox",
+    "Close All Roblox": "ปิด Roblox ทั้งหมด",
+    "Closes every Roblox window, Cronus stays running": "ปิดหน้าต่าง Roblox ทั้งหมด Cronus ยังทำงานต่อ",
+    "No running Roblox clients.": "ไม่มีไคลเอนต์ Roblox ที่ทำงานอยู่",
+    "Select the running Roblox clients to close.": "เลือกไคลเอนต์ Roblox ที่ทำงานอยู่เพื่อปิด",
+    "Could not load running clients.": "โหลดไคลเอนต์ที่ทำงานอยู่ไม่ได้",
+    "Loading running clients…": "กำลังโหลดไคลเอนต์ที่ทำงานอยู่…",
+    "Select All": "เลือกทั้งหมด",
+    "Sign in via a popup browser. 2FA, captcha, passkey - all you.": "เข้าสู่ระบบผ่านหน้าต่างเบราว์เซอร์ที่เด้งขึ้นมา 2FA, captcha และ passkey ให้คุณกรอกเอง",
+    "Paste user:pass:cookie or cookie-only lines.": "วางบรรทัด user:pass:cookie หรือ cookie อย่างเดียว",
+    "Manual Login - Single": "เข้าสู่ระบบแบบกำหนดเอง - เดี่ยว",
+    "Manual Login - Multi": "เข้าสู่ระบบแบบกำหนดเอง - หลายบัญชี",
+    "Username (optional)": "ชื่อผู้ใช้ (ไม่บังคับ)",
+    "Password (optional, never stored)": "รหัสผ่าน (ไม่บังคับ ไม่ถูกบันทึก)",
+    "Start": "เริ่ม",
+    "user:pass per line": "user:pass บรรทัดละบัญชี",
+    "DETECTED": "ตรวจพบ",
+    "No accounts detected yet": "ยังไม่พบบัญชี",
+    "Accepts": "รับ",
+    "cookie only": "เฉพาะ cookie",
+    "or": "หรือ",
+    "(one per line).": "(บรรทัดละหนึ่งรายการ)",
+    "Enter": "ใส่",
+    "One account. Enter optional credentials, sign in once.": "หนึ่งบัญชี ใส่ข้อมูลเข้าสู่ระบบถ้าต้องการ แล้วเข้าสู่ระบบครั้งเดียว",
+    "Paste user:pass per line. Popups open one after another.": "วาง user:pass บรรทัดละบัญชี หน้าต่างจะเปิดทีละอัน",
+    "Credentials are": "ข้อมูลเข้าสู่ระบบ",
+    "optional": "ไม่บังคับ",
+    "- they only prefill the popup.": "- ใช้เติมในหน้าต่างที่เด้งขึ้นมาเท่านั้น",
+    "2FA, captcha and passkey": "2FA, captcha และ passkey",
+    "are completed by you, then the cookie is captured automatically.": "ให้คุณกรอกเอง จากนั้นระบบจะเก็บ cookie ให้อัตโนมัติ",
+    "Add description": "เพิ่มคำอธิบาย",
+    "No accounts match the current filter": "ไม่มีบัญชีที่ตรงกับตัวกรอง",
+    "No accounts yet": "ยังไม่มีบัญชี",
+    "No accounts": "ไม่มีบัญชี",
+    "This action deletes %LOCALAPPDATA%\\Roblox\\GlobalBasicSettings_13.xml. Roblox creates the default settings file on the next launch.": "การกระทำนี้จะลบ %LOCALAPPDATA%\\Roblox\\GlobalBasicSettings_13.xml Roblox จะสร้างไฟล์ตั้งค่าเริ่มต้นใหม่ตอนเปิดครั้งถัดไป",
+    "Up to -- GB available on the system drive": "พื้นที่ว่างบนไดรฟ์ระบบสูงสุด -- GB",
+    "roblox username": "ชื่อผู้ใช้ Roblox",
+    "password": "รหัสผ่าน",
+    "Opening popup browser...": "กำลังเปิดหน้าต่างเบราว์เซอร์...",
+    "Copying loader...": "กำลังคัดลอกตัวโหลด...",
+    "Loading Lua...": "กำลังโหลด Lua...",
+    "Loading versions...": "กำลังโหลดเวอร์ชัน...",
+    "No versions found. Use Manage to repair or reinstall Roblox.": "ไม่พบเวอร์ชัน ใช้ Manage เพื่อซ่อมหรือติดตั้ง Roblox ใหม่",
+    "Click trash again to delete": "กดถังขยะอีกครั้งเพื่อลบ",
+    "Marked Finished": "ทำเครื่องหมายเสร็จแล้ว",
+    "Roblox closed": "ปิด Roblox แล้ว",
+    "Skipped to next account": "ข้ามไปบัญชีถัดไป",
+    "Back to normal": "กลับสู่ปกติ",
+    "Unknown action": "ไม่รู้จักคำสั่ง",
+    "Cronus Manager saved": "บันทึกจัดการ Cronus แล้ว",
+    "Lua Manager saved": "บันทึกจัดการ Lua แล้ว",
+    "RAM Cleanup saved": "บันทึกทำความสะอาด RAM แล้ว",
+    "Reboot required": "ต้องรีสตาร์ทเครื่อง",
+    "Settings applied. Reboot Windows to apply the setting.": "ใช้ค่าแล้ว รีสตาร์ท Windows เพื่อให้มีผล",
+    "Reverted to System Managed. Reboot Windows to apply the setting.": "กลับไปใช้ค่าที่ระบบจัดการแล้ว รีสตาร์ท Windows เพื่อให้มีผล",
+    "Virtual memory staged. Press Apply.": "เตรียมหน่วยความจำเสมือนแล้ว กด Apply",
+    "Later": "ภายหลัง",
+    "OK": "ตกลง",
+    "Update": "อัปเดต",
+    "Retry update check": "ลองตรวจอัปเดตใหม่",
+    "(No game)": "(ไม่มีเกม)",
+    "Current Version:": "เวอร์ชันปัจจุบัน:",
+    "No cookies entered": "ยังไม่ได้ใส่ cookie",
+    "No games yet. Add a Place ID above.": "ยังไม่มีเกม เพิ่ม Place ID ด้านบน",
+    "No launch target. Start stays blocked until you assign a game.": "ยังไม่มีเป้าหมายการเริ่ม START จะถูกบล็อกจนกว่าจะกำหนดเกม",
+    "You use Shared game mode. Switch Game Mode to Per-account to assign games.": "คุณใช้โหมด Shared เปลี่ยนเป็น Per-account เพื่อกำหนดเกม",
+    "Set game": "ตั้งเกม",
+    "Game added": "เพิ่มเกมแล้ว",
+    "Game deleted": "ลบเกมแล้ว",
+    "Skip": "ข้าม",
+    "Old": "เก่า",
+    "Last": "ล่าสุด",
+    "Select Executor": "เลือก executor",
+    "Minimize": "ย่อหน้าต่าง",
+    "Maximize": "ขยายหน้าต่าง",
+    "Close": "ปิด",
+    "Toggle sidebar": "ย่อ/ขยายแถบด้านข้าง",
+    "Resource monitor": "ตัวตรวจทรัพยากร",
+    "Toggle resource monitor": "เปิด/ปิดตัวตรวจทรัพยากร",
+    "Search accounts": "ค้นหาบัญชี",
+    "Search accounts...": "ค้นหาบัญชี...",
+    "Selected accounts": "บัญชีที่เลือก",
+    "Resume selected CAPTCHA accounts": "ดำเนินการต่อบัญชี CAPTCHA ที่เลือก",
+    "Clear a Banned or Suspended mark": "ลบเครื่องหมายแบนหรือระงับ",
+    "Clear selection": "ล้างการเลือก",
+    "Drag to reorder": "ลากเพื่อจัดลำดับ",
+    "Collapse": "ย่อ",
+    "Collapse Game": "ย่อเกม",
+    "Private server URL": "URL เซิร์ฟเวอร์ส่วนตัว",
+    "Collapse Performance": "ย่อประสิทธิภาพ",
+    "Collapse Graphics": "ย่อกราฟิก",
+    "Quality level slider": "แถบเลื่อนระดับคุณภาพ",
+    "Collapse Volume": "ย่อเสียง",
+    "Volume level slider": "แถบเลื่อนระดับเสียง",
+    "Collapse Roblox Settings": "ย่อการตั้งค่า Roblox",
+    "Collapse RAM Limit": "ย่อขีดจำกัด RAM",
+    "Custom MB": "MB กำหนดเอง",
+    "Collapse RAM Cleanup": "ย่อทำความสะอาด RAM",
+    "Collapse Virtual Memory": "ย่อหน่วยความจำเสมือน",
+    "Back to system managed": "กลับไปให้ระบบจัดการ",
+    "Collapse Windows": "ย่อหน้าต่าง",
+    "Collapse Queue": "ย่อคิว",
+    "Collapse Automation": "ย่อระบบอัตโนมัติ",
+    "seconds": "วินาที",
+    "windows": "หน้าต่าง",
+    "Collapse Roblox Install": "ย่อติดตั้ง Roblox",
+    "Collapse Roblox Executor": "ย่อ executor ของ Roblox",
+    "Select Executor first": "เลือก executor ก่อน",
+    "Collapse Cronus Manager": "ย่อจัดการ Cronus",
+    "Collapse Dashboard Privacy": "ย่อความเป็นส่วนตัวบนแดชบอร์ด",
+    "Collapse Discord Rich Presence": "ย่อ Discord Rich Presence",
+    "Collapse Lua": "ย่อ Lua",
+    "Copy loader": "คัดลอกตัวโหลด",
+    "playing": "กำลังเล่น",
+    "visits": "เข้าชม",
+    "per server": "ต่อเซิร์ฟเวอร์",
+    "by": "โดย",
+    "Roblox experience": "ประสบการณ์จาก Roblox",
+    "Exploits Manager": "จัดการ Exploits",
   });
 
   var current = REGISTRY[DEFAULT_CODE];
@@ -364,14 +545,28 @@
     return current;
   }
 
-  function t(key) {
+  function format(template, params) {
+    if (!params) return template;
+    return String(template).replace(/\{(\w+)\}/g, function (match, name) {
+      return Object.prototype.hasOwnProperty.call(params, name)
+        ? String(params[name])
+        : match;
+    });
+  }
+
+  function t(key, params) {
+    var template = key;
     if (Object.prototype.hasOwnProperty.call(current.strings, key)) {
-      return current.strings[key];
+      template = current.strings[key];
+    } else if (Object.prototype.hasOwnProperty.call(REGISTRY[DEFAULT_CODE].strings, key)) {
+      template = REGISTRY[DEFAULT_CODE].strings[key];
     }
-    if (Object.prototype.hasOwnProperty.call(REGISTRY[DEFAULT_CODE].strings, key)) {
-      return REGISTRY[DEFAULT_CODE].strings[key];
-    }
-    return key;
+    return format(template, params);
+  }
+
+  function text(key, fallback, params) {
+    var value = t(key, params);
+    return value && value !== key ? value : fallback;
   }
 
   function set(code) {
@@ -549,7 +744,8 @@
   window.CronusLanguage = Object.freeze({
     get: get,
     set: set,
-    t: t
+    t: t,
+    text: text
   });
 
   if (document.readyState === "loading") {

@@ -1,6 +1,9 @@
 /* RAM Cleanup + Virtual Memory panels (MemReduct port, GPLv3 — see THIRD_PARTY_NOTICES).
  * Follows settingsPanels.js conventions: render/save/reset.
  */
+const langText = (key, fallback, params) =>
+  window.CronusLanguage?.text?.(key, fallback, params) ?? fallback;
+
 function num(v, fb) {
   const n = Number(v);
   return Number.isFinite(n) ? n : fb;
@@ -243,9 +246,14 @@ export async function cleanNowRamCleanup(e) {
 
 function vmCurrentText(vm, current) {
   if (current.mode === "custom" && current.size_gb != null)
-    return `Custom ${current.size_gb} GB`;
+    return langText("vm.customSize", `Custom ${current.size_gb} GB`, {
+      gb: current.size_gb,
+    });
   if (vm.managed_by_windows === false)
-    return "Custom (Windows reports unmanaged)";
+    return langText(
+      "vm.customUnmanaged",
+      "Custom (Windows reports unmanaged)",
+    );
   return "Managed by Windows";
 }
 
@@ -257,8 +265,9 @@ function vmMaxUsable(vm) {
 }
 
 function vmSizeHint(vm) {
+  const max = vmMaxUsable(vm);
   return vm.free_gb != null
-    ? `Up to ${vmMaxUsable(vm)} GB usable (keeps 5 GB headroom)`
+    ? langText("vm.usable", `Up to ${max} GB usable (keeps 5 GB headroom)`, { gb: max })
     : "Up to -- GB available on the system drive";
 }
 
@@ -268,7 +277,10 @@ function renderVmHeader($, vm) {
   if (curEl) curEl.textContent = vmCurrentText(vm, current);
   const freeEl = $("vm-free");
   if (freeEl) {
-    freeEl.textContent = vm.free_gb != null ? `${vm.free_gb} GB free on C:` : "";
+    freeEl.textContent =
+      vm.free_gb != null
+        ? langText("vm.freeOnC", `${vm.free_gb} GB free on C:`, { gb: vm.free_gb })
+        : "";
   }
   const hint = $("vm-size-hint");
   if (hint) hint.textContent = vmSizeHint(vm);

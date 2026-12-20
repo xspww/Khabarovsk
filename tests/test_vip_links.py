@@ -11,7 +11,7 @@ PLACE_A = "111"
 PLACE_B = "222"
 LINK_A = f"https://www.roblox.com/games/{PLACE_A}?privateServerLinkCode=AAA"
 LINK_B = f"https://www.roblox.com/games/{PLACE_B}?privateServerLinkCode=BBB"
-PLACELESS = "https://www.roblox.com/games?privateServerLinkCode=ZZZ"
+PLACELESS = "https://www.roblox.com/share?code=ZZZ&type=Server"
 
 
 class TestVipLinksForPlace(unittest.TestCase):
@@ -39,8 +39,14 @@ class TestSharedDirectVipLink(unittest.TestCase):
     def test_mismatched_place_rejected(self):
         self.assertEqual(shared_direct_vip_link(LINK_A, PLACE_B), "")
 
-    def test_incomplete_link_rejected(self):
+    def test_code_only_link_rejected(self):
         self.assertEqual(shared_direct_vip_link(PLACELESS, PLACE_A), "")
+
+    def test_incomplete_link_rejected(self):
+        self.assertEqual(
+            shared_direct_vip_link(f"https://www.roblox.com/games/{PLACE_A}", PLACE_A),
+            "",
+        )
         self.assertEqual(shared_direct_vip_link("", PLACE_A), "")
         self.assertEqual(shared_direct_vip_link("not-a-link", PLACE_A), "")
 

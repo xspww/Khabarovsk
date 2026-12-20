@@ -157,6 +157,24 @@
   height: 17px;
 }
 
+.is-sidebar-collapsed #nav .nav-dashboard-row > *,
+.is-sidebar-collapsed .nav-group-head {
+  position: relative;
+}
+
+.is-sidebar-collapsed #nav .nav-dashboard-row > *::after,
+.is-sidebar-collapsed #nav > .nav-group:not(:last-child) .nav-group-head::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #353945 35%, #353945 65%, transparent);
+  pointer-events: none;
+}
+
 /* --- Hover flyout ------------------------------------------------------- */
 
 .sidebar-flyout {

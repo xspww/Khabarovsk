@@ -108,8 +108,10 @@ class MachineSupervisor:
         try:
             import psutil
 
+            from services.system_metrics import cpu_percent
+
             return {
-                "cpu_percent": float(psutil.cpu_percent(interval=0.0) or 0.0),
+                "cpu_percent": float(cpu_percent()),
                 "memory_percent": float(psutil.virtual_memory().percent or 0.0),
             }
         except Exception:

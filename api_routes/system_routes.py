@@ -16,6 +16,7 @@ from services import startup_manager
 from services.account_hybrid import audit_event
 from services.app_version_check import check_app_update
 from services.roblox_multibox import release_multi_roblox_guard
+from services.system_metrics import cpu_percent
 
 from .auth import require_api_token
 from .context import ApiContext
@@ -408,7 +409,7 @@ def _api_system_resources() -> dict[str, Any]:
         gb = float(1024**3)
         return {
             "ok": True,
-            "cpu_percent": round(float(psutil.cpu_percent(interval=None)), 1),
+            "cpu_percent": round(cpu_percent(), 1),
             "cpu_threads": int(os.cpu_count() or 0),
             "ram_percent": round(float(vm.percent), 1),
             "ram_used_gb": round(float(vm.used) / gb, 1),

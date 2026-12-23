@@ -24,6 +24,10 @@
   position: relative;
   z-index: 30;
 }
+.queue-card.card-menu-open .queue-rows,
+.queue-card.card-menu-open .queue-card-body{
+  overflow: visible;
+}
 
 .custom-select-button{
   width: 100%;

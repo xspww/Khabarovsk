@@ -957,15 +957,15 @@ tbody tr.active,tbody tr:hover {
 
 /* ── Cards — 3-layer contrast Header / Body / Input (global) ── */
 .queue-card {
-  background:#0e1117!important;
-  border:1px solid #232733!important;
-  border-radius:10px!important;
-  overflow:hidden!important
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:visible!important
 }
 .queue-card-head {
-  background:#1a1f2b!important;
-  border-bottom:1px solid #252a36!important;
-  padding:13px 18px 11px!important
+  background:transparent!important;
+  border-bottom:0!important;
+  padding:0 2px 10px!important
 }
 .queue-card-title {
   color:#f2f3f5!important
@@ -977,7 +977,7 @@ tbody tr.active,tbody tr:hover {
   background:#0e1117!important
 }
 .queue-row {
-  padding:10px 18px!important
+  padding:12px 18px!important
 }
 .queue-row-copy strong {
   color:#f2f3f5!important

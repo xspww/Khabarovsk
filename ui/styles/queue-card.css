@@ -1,18 +1,33 @@
 .queue-card{
-  margin: 10px 0 16px;
-  border: 1px solid #1d1f26;
-  border-radius: 10px;
-  background: #111218;
-  overflow: hidden;
+  margin: 0 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
 }
 
 .queue-card-head{
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 18px 11px;
-  border-bottom: 1px solid rgba(140, 144, 156, .08);
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 0 2px 10px;
+  border-bottom: 0;
+}
+
+/* Section icon in front of the header text. */
+.queue-card-head::before{
+  content: "";
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 1px solid #262a33;
+  border-radius: 8px;
+  background-color: #14161c;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='10' r='2' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Ccircle cx='2' cy='2' r='2' transform='matrix(1 0 0 -1 14 16)' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Cpath d='M8 14V19' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 10V5' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M8 5V6' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 19V18' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-position: center;
+  background-size: 16px 16px;
+  background-repeat: no-repeat;
 }
 
 .queue-card-drag{
@@ -22,11 +37,9 @@
 .queue-card-title{
   flex: 1;
   min-width: 0;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 700;
   color: #f2f3f5;
-  text-transform: uppercase;
-  letter-spacing: .05em;
 }
 
 .queue-card-title .hint{
@@ -34,77 +47,40 @@
   text-transform: none;
   letter-spacing: 0;
   font-weight: 400;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
-  color: #6c7079;
-}
-
-.queue-collapse-btn{
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: #6c7079;
-  cursor: pointer;
-  padding: 0;
-  outline: 0;
-  margin-top: 1px;
-}
-
-.queue-collapse-btn:hover{
-  color: #f2f3f5;
-  background: transparent;
-}
-
-.queue-collapse-btn .caret{
-  width: 7.5px;
-  height: 7.5px;
-  border-right: 1.8px solid currentColor;
-  border-bottom: 1.8px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform .18s ease;
-  margin-bottom: 3px;
-}
-
-.queue-card.collapsed .queue-collapse-btn .caret{
-  transform: rotate(-135deg);
-  margin-top: 3px;
-  margin-bottom: 0;
-}
-
-.queue-card.collapsed .queue-rows,
-.queue-card.collapsed .queue-card-body{
-  display: none;
+  color: #8d9099;
 }
 
 .queue-rows{
   display: grid;
-  padding: 5px 0 12px;
-  gap: 2px;
+  padding: 0;
+  gap: 0;
+  border: 1px solid #232733;
+  border-radius: 10px;
+  background: #0e1117;
+  overflow: hidden;
 }
 
-.queue-row{
+.queue-row,
+.queue-row.queue-row-stack{
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  padding: 7px 18px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 12px 18px;
   border-bottom: 0;
 }
 
-.queue-row.queue-row-stack{
-  display: flex;
+/* Map / game-pool rows keep the full width for their own content. */
+.queue-row.queue-row-fill{
   flex-direction: column;
   align-items: stretch;
-  gap: 4px;
-  padding: 7px 18px;
 }
 
-/* ── Inset dividers between rows (never touch card edges) ── */
+/* ── Hairline dividers between rows (edge to edge) ── */
 .queue-card .queue-row{
   position: relative;
 }
@@ -112,16 +88,37 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 18px;
-  right: 18px;
-  border-top: 1px solid rgba(140, 144, 156, .12);
+  left: 0;
+  right: 0;
+  border-top: 1px solid rgba(140, 144, 156, .10);
 }
 .queue-card .queue-row:first-child::before{
   display: none;
 }
 
+/* Adjustment fields that belong to the row above (e.g. Interval under a
+   toggle): indent them and draw the tree guide line back to the heading.
+   Rows that are main rows themselves (they carry their own toggle) stay put. */
+.queue-row:has(.toggle-row) ~ .queue-row-stack:has(.queue-row-input):not(:has(.toggle-row)){
+  position: relative;
+}
+.queue-row:has(.toggle-row) ~ .queue-row-stack:has(.queue-row-input):not(:has(.toggle-row)) > .queue-row-copy{
+  padding-left: 20px;
+}
+.queue-row:has(.toggle-row) ~ .queue-row-stack:has(.queue-row-input):not(:has(.toggle-row))::after{
+  content: "";
+  position: absolute;
+  left: 27px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: #31343f;
+}
+
 .queue-row-copy{
   min-width: 0;
+  flex: 1 1 240px;
   display: grid;
   gap: 2px;
 }
@@ -137,14 +134,17 @@
   font-size: 11.5px;
   font-weight: 400;
   line-height: 1.4;
-  color: #656972;
+  color: #7a7f8a;
   margin-bottom: 2px;
 }
 
 .queue-row-input{
-  width: 100%;
+  flex: 0 1 320px;
+  width: auto;
+  min-width: 160px;
   max-width: 440px;
-  margin-top: 2px;
+  margin-left: auto;
+  margin-top: 0;
 }
 
 .queue-row-input .input,
@@ -163,16 +163,74 @@
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 
+/* Number field + its unit share one bordered control: [ 60 s ] */
+.dual-input{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 140px;
+  max-width: 100%;
+  height: 33px;
+  margin-left: auto;
+  padding: 0 10px;
+  background: #070a0f;
+  border: 1px solid #232733;
+  border-radius: 7px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.dual-input:focus-within{
+  border-color: #6366f1;
+  box-shadow: 0 0 0 1px #6366f1, 0 0 0 3px rgba(99, 102, 241, .15);
+}
+.dual-input .input{
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: none !important;
+  height: 100%;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: right;
+}
+.dual-input .input:focus,
+.dual-input .input:focus-visible{
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+.dual-input .hint{
+  flex: 0 0 auto;
+  margin: 0;
+  color: #8d9099;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .queue-row-input .input:focus,
 .input:focus{
   border-color: #6366f1;
   box-shadow: 0 0 0 1px #6366f1, 0 0 0 3px rgba(99, 102, 241, .15);
 }
 
+/* Numeric fields stay compact and right-aligned like the reference. */
+.queue-row-input > .input[type=number]{
+  display: block;
+  max-width: 180px;
+  margin-left: auto;
+}
+
 .queue-card-body{
   padding: 14px 18px;
   display: grid;
   gap: 10px;
+  border: 1px solid #232733;
+  border-radius: 10px;
+  background: #0e1117;
+  overflow: hidden;
 }
 
 .queue-card-actions{
@@ -182,16 +240,120 @@
   flex: 0 0 auto;
 }
 
-.toggle-field-row{
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* ── Toggle row with a dependent control: the control gets its own line ── */
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input){
   flex-wrap: wrap;
-  margin-top: 2px;
+}
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input) > .queue-row-copy{
+  order: 1;
+}
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input) > .toggle-row{
+  order: 2;
+}
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input) > .queue-row-input{
+  order: 3;
+  flex: 1 1 100%;
+  max-width: none;
+  margin-top: 4px;
+  padding-left: 20px;
+  border-left: 2px solid #31343f;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  gap: 6px 16px;
+}
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input) > .queue-row-input > label{
+  flex: 1 1 auto;
+  margin: 0;
+  color: #8d9099;
+  font-size: 12px;
+  font-weight: 600;
+}
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input) > .queue-row-input > .input,
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input) > .queue-row-input > select,
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input) > .queue-row-input > div{
+  flex: 0 1 240px;
+  margin-left: auto;
+  min-width: 0;
+}
+.queue-row:has(> .toggle-row, > .queue-row-copy .toggle-row):has(> .queue-row-input) > .queue-row-input > .volume-level-row{
+  flex: 1 1 320px;
+}
+
+/* Nested sub-rows (Popup Detector, CPU Limiter) follow the same guide. */
+#popup-disconnected-controls .queue-row-stack,
+#cpu-controls .queue-row-stack{
+  position: relative;
+}
+#popup-disconnected-controls .queue-row-stack > .queue-row-copy,
+#cpu-controls .queue-row-stack > .queue-row-copy{
+  padding-left: 20px;
+}
+#popup-disconnected-controls .queue-row-stack::after,
+#cpu-controls .queue-row-stack::after{
+  content: "";
+  position: absolute;
+  left: 27px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: #31343f;
+}
+#popup-disconnected-controls .queue-row:first-child::before{
+  display: block;
 }
 
 .queue-row .toggle-row{
   margin-top: 4px;
+}
+
+/* Volume level: full-width slider row, still usable while not muted. */
+.queue-row > .queue-row-input.volume-level-row{
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+/* Toggles placed directly in a row's copy sit at the right edge of the row,
+   vertically centered (matches the reference card layout). */
+.queue-row-copy:has(> .toggle-row){
+  position: relative;
+  padding-right: 64px;
+  min-height: 24px;
+}
+.queue-row-copy:has(> .toggle-row) > .toggle-row{
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+
+/* ── Pill toggle switch ── */
+.toggle-row input[type=checkbox]{
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid #2b2e37;
+  background: #22252c;
+  box-shadow: none;
+}
+.toggle-row input[type=checkbox]::after{
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #8b909c;
+}
+.toggle-row input[type=checkbox]:checked{
+  background: #6366f1;
+  border-color: #7174ff;
+}
+.toggle-row input[type=checkbox]:checked::after{
+  transform: translateX(16px);
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
 }
 
 .queue-row-fill > .queue-row-copy{
@@ -257,45 +419,90 @@
   box-shadow: 0 0 0 1px rgba(99,102,241,.22),0 2px 10px rgba(0,0,0,.35);
 }
 
-/* ── Game pool inside Game card (screenshot layout) ── */
+/* FPS cap: preset chips + numeric field on one line. */
+#fps-limit-field{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+#fps-presets{
+  flex: 0 0 auto;
+}
+#fps-presets button{
+  min-width: 34px;
+  padding: 6px 10px;
+}
+
+/* ── Compact controls: keep fields small and dense ── */
+.queue-rows .input,
+.queue-rows select.input,
+.queue-rows .btn{
+  min-height: 29px;
+  height: 29px;
+  font-size: 12px;
+}
+.queue-rows .input{
+  padding: 0 9px;
+}
+.dual-input{
+  height: 29px;
+  width: 128px;
+}
+.seg-toggle{
+  padding: 2px;
+}
+.seg-toggle button{
+  font-size: 11.5px;
+  padding: 4px 9px;
+}
+#fps-presets button{
+  min-width: 30px;
+  padding: 4px 7px;
+}
+.volume-level-row input[type=number]{
+  width: 46px;
+  flex-basis: 46px;
+}
+.toggle-row input[type=checkbox]{
+  width: 34px;
+  height: 20px;
+}
+.toggle-row input[type=checkbox]::after{
+  width: 14px;
+  height: 14px;
+}
+.toggle-row input[type=checkbox]:checked::after{
+  transform: translateX(14px);
+}
+
+/* ── Game pool card ── */
 #game-pool-row > .queue-row-copy.game-pool-copy{
   width: 100%;
 }
 #game-pool-box{
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  padding: 2px 0 0;
   display: grid;
   gap: 12px;
-}
-#game-pool-head{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-#game-pool-title{
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .06em;
-  color: #8d9099;
 }
 #game-pool-add{
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 0 1 auto;
-  margin-left: auto;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
 }
 #game-pool-input{
-  width: 200px;
-  max-width: 40vw;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
 }
 #game-pool-add-btn{
   white-space: nowrap;
-  height: 33px;
+  height: 29px;
 }
 #game-pool-list{
   display: grid;
@@ -303,9 +510,19 @@
   gap: 10px;
 }
 .game-pool-empty{
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 26px 12px;
+  text-align: center;
   font-size: 12.5px;
-  color: #787774;
-  padding: 4px 2px;
+  color: #8d9099;
+  grid-column: 1 / -1;
+}
+.game-pool-empty strong{
+  color: #f2f3f5;
+  font-size: 13px;
+  font-weight: 700;
 }
 .game-pool-item{
   display: flex;
@@ -417,13 +634,29 @@ body[data-game-mode="shared"] #accounts-table .game-cell{cursor:default}
 #cronus-games-card{
   display: none !important;
 }
-body[data-game-mode="shared"] #game-pool-row{
-  display: none !important;
-}
-/* ── Gated rows: always visible, dimmed + non-interactive when off (no layout jump) ── */
-.gated-off{opacity:.45}
+/* ── Gated rows: always visible, muted + non-interactive when off (no layout jump) ── */
+.gated-off{opacity:.6}
 .gated-off .custom-select{pointer-events:none}
 .gated-off input,.gated-off select,.gated-off textarea{pointer-events:none}
+/* A disabled field keeps the input look: one gentle dim, not a double fade. */
+.gated-off .input:disabled,
+.gated-off select:disabled,
+.gated-off input:disabled,
+.gated-off textarea:disabled{
+  opacity:1;
+  color:#8d9099;
+  -webkit-text-fill-color:#8d9099;
+}
+/* The whole row mutes together while its field is gated off. */
+.queue-row:has(.gated-off) > .queue-row-copy{
+  opacity:.6;
+  transition:opacity .15s ease;
+}
+/* RAM Cleanup sub-fields mute with their master toggle. */
+#ram-cleanup-card .queue-row:has(#ram-cleanup-enabled:not(:checked)) ~ .queue-row-stack{
+  opacity:.6;
+  transition:opacity .15s ease;
+}
 
 /* Layout-shift fix: keep Enabled/Disabled label same width so sibling input never moves */
 .toggle-row span{
@@ -432,13 +665,6 @@ body[data-game-mode="shared"] #game-pool-row{
   justify-content: flex-start;
   text-align: left;
   white-space: nowrap;
-}
-.toggle-field-row{
-  align-items: center;
-  column-gap: 10px;
-}
-.toggle-field-row .toggle-row{
-  flex: 0 0 auto;
 }
 #autoclose-controls{
   flex: 0 1 auto;
@@ -449,24 +675,13 @@ body[data-game-mode="shared"] #game-pool-row{
   max-width: 40vw;
 }
 
-/* ── Popup Detector sub-fields (Check Every / Windows Per Scan): stacked with breathing room ── */
+/* ── Popup Detector sub-rows: one setting per row, guided like the rest ── */
 #popup-disconnected-controls{
   display: grid;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 0;
 }
 #popup-disconnected-controls[hidden]{
   display: none;
-}
-#popup-disconnected-controls label{
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #8d9099;
-  letter-spacing: .02em;
-  line-height: 1.35;
-}
-#popup-disconnected-controls label:not(:first-child){
-  margin-top: 8px;
 }
 
 /* ── Executor path: input + Browse need breathing room (was stacked with no gap) ── */
@@ -481,7 +696,7 @@ body[data-game-mode="shared"] #game-pool-row{
 }
 .executor-path-controls .btn{
   flex: 0 0 auto;
-  height: 33px;
+  height: 29px;
   white-space: nowrap;
 }
 .queue-row-stack .executor-path-controls{

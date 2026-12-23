@@ -204,17 +204,6 @@ function renderQueueSection(e, config, dirty) {
   fillQueueFields(e, config);
   fillPopupFields(e, config);
 }
-function syncQueueCardCollapse() {
-  document.querySelectorAll(".queue-card").forEach((card) => {
-    const key = "rg_collapsed_" + (card.id || "card");
-    const collapsed = "1" === localStorage.getItem(key);
-    card.classList.toggle("collapsed", collapsed);
-    const body = card.querySelector(".queue-rows,.queue-card-body");
-    if (body) body.hidden = collapsed;
-    const button = card.querySelector(".queue-collapse-btn");
-    if (button) button.setAttribute("aria-expanded", String(!collapsed));
-  });
-}
 export function renderSettingsPanel(e) {
   const { $, CONFIG, dirty, updateSaveState } = e;
   if (!CONFIG) return;
@@ -225,7 +214,6 @@ export function renderSettingsPanel(e) {
     $("popup-disconnected-controls"),
     !!$("popup-disconnected-enabled").checked,
   );
-  syncQueueCardCollapse();
   updateSaveState("game");
   updateSaveState("queue");
 }

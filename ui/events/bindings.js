@@ -202,6 +202,22 @@ function wireGameMode(api, doc) {
   });
 }
 
+function syncFpsPresets(api) {
+  const input = api.$("fps-limit");
+  const value = input ? String(input.value).trim() : "";
+  document.querySelectorAll("#fps-presets button").forEach((button) => {
+    button.classList.toggle("active", (button.dataset.fps || "") === value);
+  });
+}
+
+function applyFpsPreset(api, button) {
+  const input = api.$("fps-limit");
+  if (!input) return;
+  input.value = String(button.dataset.fps || "");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  syncFpsPresets(api);
+}
+
 function wirePerformanceSettings(api) {
   bindChange(
     api,
@@ -209,6 +225,15 @@ function wirePerformanceSettings(api) {
     markAndRender(api, "performance", "renderPerformance"),
   );
   bindInput(api, "fps-limit", markSection(api, "performance"));
+  document.querySelectorAll("#fps-presets button").forEach((button) => {
+    button.onclick = () => applyFpsPreset(api, button);
+  });
+  const fpsInput = api.$("fps-limit");
+  if (fpsInput && !fpsInput.dataset.presetsWired) {
+    fpsInput.dataset.presetsWired = "1";
+    fpsInput.addEventListener("input", () => syncFpsPresets(api));
+  }
+  syncFpsPresets(api);
 }
 
 function wireRamSettings(api) {
@@ -392,23 +417,7 @@ function wireCpuLimiterSettings(api) {
   }
 }
 
-function toggleQueueCard(button) {
-  const card = button.closest(".queue-card");
-  if (!card) return;
-  const collapsed = !card.classList.contains("collapsed");
-  card.classList.toggle("collapsed", collapsed);
-  const body = card.querySelector(".queue-rows,.queue-card-body");
-  if (body) body.hidden = collapsed;
-  button.setAttribute("aria-expanded", String(!collapsed));
-  try {
-    const key = "rg_collapsed_" + (card.id || "card");
-    localStorage.setItem(key, collapsed ? "1" : "0");
-  } catch (_) {
-    /* intentional: storage may be unavailable */
-  }
-}
-
-function wireQueueSettings(api, doc) {
+function wireQueueSettings(api) {
   bindChange(
     api,
     "queue-autoclose-enabled",
@@ -424,9 +433,6 @@ function wireQueueSettings(api, doc) {
   bindInput(api, "popup-scan-max-parallel", markSection(api, "queue"));
   bindInput(api, "queue-max", markSection(api, "queue"));
   bindInput(api, "queue-delay", markSection(api, "queue"));
-  doc.querySelectorAll(".queue-collapse-btn").forEach((button) => {
-    button.onclick = () => toggleQueueCard(button);
-  });
 }
 
 function handleGamePlaceInput(api) {
@@ -644,7 +650,7 @@ export function bindDashboardEvents(e) {
   wireGraphicsSettings(e);
   wireWindowSizeSettings(e);
   wireCpuLimiterSettings(e);
-  wireQueueSettings(e, doc);
+  wireQueueSettings(e);
   wireGamePlace(e);
   wireAccountsTable(e, doc);
 }

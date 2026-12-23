@@ -19,7 +19,7 @@ import {
   applySolarStaticIcons,
   solarIcon,
 } from "../components/icons.js?v=icons-1";
-import { bindDashboardEvents } from "../events/bindings.js?v=grid-19";
+import { bindDashboardEvents } from "../events/bindings.js?v=grid-21";
 import {
   renderSettingsPanel,
   renderPerformancePanel,
@@ -44,7 +44,7 @@ import {
   rearrangeWindowSizePanel,
   saveCpuLimiterPanel,
   setReveal,
-} from "../panels/settingsPanels.js?v=grid-25";
+} from "../panels/settingsPanels.js?v=grid-26";
 import {
   renderRamCleanupPanel,
   saveRamCleanupPanel,

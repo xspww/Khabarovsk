@@ -111,7 +111,6 @@
 
   const setGateControls = (card, disabled) => {
     card.querySelectorAll("input,select,textarea,button").forEach((el) => {
-      if (el.classList && el.classList.contains("queue-collapse-btn")) return;
       el.disabled = disabled;
     });
   };

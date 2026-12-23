@@ -175,23 +175,17 @@ function setGameMode(mode, preview = false) {
   applyGameMode();
 }
 
-function setHidden(node, hidden) {
-  if (node) node.hidden = hidden;
-}
-
-// Shared mode: the pool is ignored, so its UI goes away entirely —
-// pool row inside the Game card hidden, bulk button removed, row picker locked.
+// Shared mode: the pool stays editable (it is its own card now), but the
+// bulk-assign button and the per-row game picker only apply per account.
 function applyGameMode() {
   try {
     document.body.dataset.gameMode = GAME_MODE;
   } catch (_) {}
   if (GAME_MODE !== "per_account") {
     closePop();
-    setHidden(document.querySelector("#game-pool-row"), true);
     document.querySelector("#cronus-bulk-game")?.remove();
     return;
   }
-  setHidden(document.querySelector("#game-pool-row"), false);
   ensureBulkBar();
 }
 
@@ -285,14 +279,13 @@ function ensurePoolStyles() {
   const st = document.createElement("style");
   st.id = "game-pool-styles";
   st.textContent = [
-    "#game-pool-box{border:1px solid #23252d;border-radius:12px;background:#14151a;padding:16px;display:grid;gap:12px}",
-    "#game-pool-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}",
-    "#game-pool-title{font-size:11px;font-weight:800;letter-spacing:.06em;color:#8d9099}",
-    "#game-pool-add{display:flex;align-items:center;gap:8px;margin-left:auto}",
-    "#game-pool-input{width:200px;max-width:40vw}",
+    "#game-pool-box{display:grid;gap:12px}",
+    "#game-pool-add{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}",
+    "#game-pool-input{flex:1 1 auto;width:auto;min-width:0;max-width:100%}",
     "#game-pool-add-btn{white-space:nowrap;height:33px}",
     "#game-pool-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}",
-    ".game-pool-empty{font-size:12.5px;color:#787774}",
+    ".game-pool-empty{display:grid;gap:4px;justify-items:center;padding:26px 12px;text-align:center;color:#8d9099;font-size:12.5px}",
+    ".game-pool-empty strong{color:#f2f3f5;font-size:13px}",
     ".game-pool-item{display:flex;align-items:center;gap:12px;border:1px solid #23252d;border-radius:10px;background:#101116;padding:10px 12px}",
     ".game-pool-thumb{width:48px;height:48px;flex:none;border-radius:8px;overflow:hidden;background:#0b0c10;border:1px solid #22242b;display:grid;place-items:center;font-weight:800;color:#787774}",
     ".game-pool-thumb img{width:100%;height:100%;object-fit:cover;display:block}",
@@ -399,7 +392,8 @@ function renderPoolItems(list) {
 function renderEmptyPool(list) {
   const empty = document.createElement("div");
   empty.className = "game-pool-empty";
-  empty.textContent = "No games yet. Add a Place ID above.";
+  empty.innerHTML =
+    "<strong>No games yet</strong><span>Add a place ID or game link below.</span>";
   list.appendChild(empty);
   refreshAssignCounts();
 }

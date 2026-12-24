@@ -55,20 +55,6 @@ function wireNavigation(api, doc) {
   doc.querySelectorAll("#nav button[data-view]").forEach((button) => {
     button.onclick = () => api.setView(button.dataset.view);
   });
-  doc.querySelectorAll("[data-nav-toggle]").forEach((button) => {
-    const group = button.closest(".nav-group");
-    if (!group) return;
-    button.setAttribute(
-      "aria-expanded",
-      String(!group.classList.contains("collapsed")),
-    );
-    button.onclick = () => {
-      const collapsed = group.classList.contains("collapsed");
-      group.classList.toggle("collapsed", !collapsed);
-      group.classList.toggle("expanded", collapsed);
-      button.setAttribute("aria-expanded", String(collapsed));
-    };
-  });
 }
 
 function wireGlobalChange(api, doc) {
@@ -91,6 +77,7 @@ function wireHeaderButtons(api) {
   bindClick(api, "unban-toggle-btn", api.unbanMarkSelected);
   bindClick(api, "resume-selected-btn", api.resumeSelected);
   bindClick(api, "clear-selection-btn", api.clearSelection);
+  bindClick(api, "select-all-btn", api.selectAllAccounts);
   bindClick(api, "close-all-roblox-btn", api.closeAllRoblox);
   bindClick(api, "modal-close", api.closeModal);
   const search = api.$("account-search");
@@ -618,6 +605,43 @@ function handleAccountsTableKeydown(api, event) {
   }
 }
 
+function wireAccountsToolbar(api, doc) {
+  bindClick(api, "accounts-blur-btn", () => api.toggleAccountsBlur?.());
+  bindClick(api, "accounts-overlay-btn", () => api.toggleAccountsOverlay?.());
+  bindClick(api, "accounts-columns-btn", () => api.toggleAccountsColumnsMenu?.());
+  bindClick(api, "accounts-col-reset-btn", api.resetColWidths);
+  doc.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const colToggle = target.closest("[data-col-toggle]");
+    if (colToggle && doc.getElementById("accounts-columns-menu")?.contains(colToggle)) {
+      api.toggleAccountColumn?.(colToggle.dataset.colToggle);
+      return;
+    }
+    if (!target.closest(".accounts-columns-wrap"))
+      api.closeAccountsColumnsMenu?.();
+  });
+  doc.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      api.closeAccountsColumnsMenu?.();
+      return;
+    }
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (String(event.key || "").toLowerCase() !== "f") return;
+    if (!doc.querySelector("#view-accounts.active")) return;
+    const target = event.target;
+    if (
+      target &&
+      target.id !== "account-search" &&
+      (target.isContentEditable ||
+        /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ""))
+    )
+      return;
+    event.preventDefault();
+    api.focusAccountsSearch?.();
+  });
+}
+
 function wireAccountsTable(api, doc) {
   const table = api.$("accounts-table");
   if (!table) return;
@@ -640,6 +664,7 @@ export function bindDashboardEvents(e) {
   wireNavigation(e, doc);
   wireGlobalChange(e, doc);
   wireHeaderButtons(e);
+  wireAccountsToolbar(e, doc);
   wireSettingsButtons(e);
   wireGameSettings(e);
   wireCronusToggles(e);

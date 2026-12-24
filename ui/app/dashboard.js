@@ -8,18 +8,19 @@ import {
   isCaptcha,
   isLocked,
   isSuspended,
+  needsAttention,
   counts as countAccounts,
   filterAccounts,
   label as bucketLabel,
   rowStatusLabel,
-} from "../runtime/accountStatus.js?v=status-1";
-import { renderAccountRows } from "../components/accountsTable.js?v=js-verify5";
+} from "../runtime/accountStatus.js?v=status-2";
+import { renderAccountRows } from "../components/accountsTable.js?v=accounts-5";
 import { createFeedback } from "../components/feedback.js?v=grid-11";
 import {
   applySolarStaticIcons,
   solarIcon,
-} from "../components/icons.js?v=icons-1";
-import { bindDashboardEvents } from "../events/bindings.js?v=grid-21";
+} from "../components/icons.js?v=icons-2";
+import { bindDashboardEvents } from "../events/bindings.js?v=grid-26";
 import {
   renderSettingsPanel,
   renderPerformancePanel,
@@ -138,14 +139,13 @@ const WINDOW_SIZE_PRESETS = {
     "1600x900": [1600, 900],
     "1920x1080": [1920, 1080],
   },
-  ACCOUNT_FILTERS = ["all", "online", "queued"],
-  CONDITIONAL_ACCOUNT_FILTERS = [
-    "banned",
-    "suspended",
-    "invalid",
-    "captcha",
-    "locked",
-    "recovery",
+  ACCOUNT_FILTERS = [
+    "all",
+    "attention",
+    "online",
+    "queued",
+    "idled",
+    "finished",
   ],
   LIMITER_VIEWS = ["performance", "cpu-limiter", "graphics"],
   RAM_VIEW_VIEWS = ["ram", "ram-cleanup", "virtual-memory"],
@@ -203,7 +203,7 @@ function renderRunningClock() {
       Math.floor((Date.now() - RUNNING_CLOCK_BASE_MS) / 1e3)
     : 0;
   const time = shortDuration(t);
-  e.textContent = tr("running.uptime", `Running: ${time}`, { time: time });
+  e.textContent = time;
   e.title = e.textContent;
 }
 function statusRevisionRegressed(revision) {
@@ -741,7 +741,9 @@ function filtered() {
     t =
       "all" === ACCOUNT_FILTER
         ? e
-        : e.filter((e) => bucket(e.a) === ACCOUNT_FILTER);
+        : "attention" === ACCOUNT_FILTER
+          ? e.filter((e) => needsAttention(e.a))
+          : e.filter((e) => bucket(e.a) === ACCOUNT_FILTER);
   return (
     "queued" === ACCOUNT_FILTER &&
       t.sort((e, t) => {
@@ -1226,14 +1228,11 @@ function renderTop() {
   const e = counts(),
     t = !!STATUS.running;
   (($("nav-accounts-count").textContent = e.all),
+    ($("nav-accounts-count").style.display = e.all ? "" : "none"),
     ($("h-online").textContent = e.online),
-    ($("h-queued").textContent = e.queued),
-    ($("h-finished").textContent = e.finished),
-    ($("h-captcha").textContent = e.captcha),
-    ($("h-banned").textContent = e.banned),
-    ($("h-suspended").textContent = e.suspended),
-    ($("h-locked").textContent = e.locked),
-    ($("h-invalid").textContent = e.invalid),
+    ($("h-total").textContent = e.all),
+    ($("h-online-bar").style.width =
+      (e.all ? Math.round((e.online / e.all) * 100) : 0) + "%"),
     renderAccountFilters(e),
     syncRunningClock(),
     ($("guard-btn").innerHTML = t
@@ -1245,11 +1244,8 @@ function renderTop() {
     ($("guard-btn").disabled =
       commandBusy || (!STATUS.can_start && !STATUS.can_stop)));
 }
-function visibleAccountFilters(e = counts()) {
-  return [
-    ...ACCOUNT_FILTERS,
-    ...CONDITIONAL_ACCOUNT_FILTERS.filter((t) => (e[t] || 0) > 0),
-  ];
+function visibleAccountFilters() {
+  return ACCOUNT_FILTERS;
 }
 function ignoreRequestError() {
   /* intentional: no-op */
@@ -1265,67 +1261,148 @@ function resetColWidths() {
   const table = document.querySelector(".accounts-table-card table");
   if (table) {
     table.style.tableLayout = "";
+    table.style.width = "";
+    table.style.minWidth = "";
     table.querySelectorAll("thead th").forEach((th) => {
-      th.style.width = "";
+      th.style.removeProperty("width");
     });
   }
   renderAccountFilters();
+  closeAccountsColumnsMenu();
+  syncAccountsToolbar();
 }
-const FILTER_RESET_ICON = solarIcon("rotateRight", "btn-icon");
-
-function accountFilterButtonHtml(filter, total, extra) {
-  const active = ACCOUNT_FILTER === filter;
-  return `<button type="button" class="account-filter${extra ? " is-extra" : ""}${active ? " active" : ""}" data-account-filter="${esc(filter)}" aria-pressed="${active ? "true" : "false"}"><span>${esc(bucketLabel(filter))}</span><span class="filter-count">${esc(total)}</span></button>`;
+let accountsBlurBusy = false,
+  accountsOverlayBusy = false;
+function accountsOverlayEnabled() {
+  try {
+    if (WINDOW_SIZE && typeof WINDOW_SIZE.hide_enabled === "boolean")
+      return WINDOW_SIZE.hide_enabled;
+  } catch (_) {}
+  return !!CONFIG.roblox_window_hide_enabled;
 }
-
-let _filterOverflowObserver = null;
-function syncAccountFilterOverflow() {
-  const extra = document.querySelector("#account-filters .filter-extra");
-  if (!extra) {
-    if (_filterOverflowObserver) _filterOverflowObserver.disconnect();
-    return;
+async function toggleAccountsBlur() {
+  if (accountsBlurBusy) return;
+  accountsBlurBusy = true;
+  const next = !privacyBlurOn();
+  const checkbox = $("cronus-privacy-blur");
+  const previousChecked = checkbox
+    ? !!checkbox.checked
+    : !!CONFIG.privacy_blur_usernames;
+  const previous = !!CONFIG.privacy_blur_usernames;
+  if (checkbox) checkbox.checked = next;
+  CONFIG = { ...CONFIG, privacy_blur_usernames: next };
+  try {
+    renderAccountsTable();
+  } catch (_) {}
+  syncAccountsToolbar();
+  try {
+    await api("/config", "POST", { privacy_blur_usernames: next });
+    if (!settingsChanged("cronus")) clearDirty("cronus");
+    else updateSaveState("cronus");
+    try {
+      await manualSnapshot();
+    } catch (_) {}
+  } catch (err) {
+    if (checkbox) checkbox.checked = previousChecked;
+    CONFIG = { ...CONFIG, privacy_blur_usernames: previous };
+    try {
+      renderAccountsTable();
+    } catch (_) {}
+    toast(err?.message || "Save failed");
+  } finally {
+    accountsBlurBusy = false;
+    syncAccountsToolbar();
   }
-  const overflow = extra.scrollWidth - extra.clientWidth;
-  extra.classList.toggle("is-scrollable", overflow > 1);
-  extra.classList.toggle(
-    "is-at-end",
-    overflow > 1 && extra.scrollLeft >= overflow - 1,
-  );
 }
-function watchAccountFilterOverflow() {
-  const extra = document.querySelector("#account-filters .filter-extra");
-  if (extra) {
-    extra.addEventListener("scroll", syncAccountFilterOverflow, {
-      passive: true,
-    });
-  }
-  if (typeof ResizeObserver !== "undefined") {
-    _filterOverflowObserver ??= new ResizeObserver(
-      syncAccountFilterOverflow,
+async function toggleAccountsOverlay() {
+  if (accountsOverlayBusy) return;
+  accountsOverlayBusy = true;
+  const enable = !accountsOverlayEnabled();
+  syncAccountsToolbar();
+  try {
+    const payload = await api(
+      enable ? "/performance/window-hide" : "/performance/window-show",
+      "POST",
+      {},
     );
-    _filterOverflowObserver.disconnect();
-    if (extra) _filterOverflowObserver.observe(extra);
+    const on =
+      typeof payload?.hide_enabled === "boolean"
+        ? payload.hide_enabled
+        : enable;
+    CONFIG = { ...CONFIG, roblox_window_hide_enabled: on };
+    WINDOW_SIZE = { ...(WINDOW_SIZE || {}), hide_enabled: on };
+    const checkbox = $("window-hide-enabled");
+    if (checkbox) checkbox.checked = on;
+    if (!settingsChanged("window-size")) clearDirty("window-size");
+    else updateSaveState("window-size");
+    if (payload?.msg) toast(payload.msg);
+  } catch (err) {
+    toast(err?.message || "Window toggle failed");
+  } finally {
+    accountsOverlayBusy = false;
+    syncAccountsToolbar();
   }
-  syncAccountFilterOverflow();
 }
-
+function setAccountsColumnsMenu(open) {
+  const menu = $("accounts-columns-menu");
+  if (!menu) return;
+  const next = typeof open === "boolean" ? open : !!menu.hidden;
+  menu.hidden = !next;
+  syncAccountsToolbar();
+}
+function toggleAccountsColumnsMenu() {
+  setAccountsColumnsMenu();
+}
+function closeAccountsColumnsMenu() {
+  const menu = $("accounts-columns-menu");
+  if (menu && !menu.hidden) setAccountsColumnsMenu(false);
+}
+function focusAccountsSearch() {
+  const input = $("account-search");
+  if (!input) return;
+  input.focus();
+  try {
+    input.select();
+  } catch (_) {}
+}
+function syncAccountsToolbar() {
+  try {
+    const blurBtn = $("accounts-blur-btn");
+    if (blurBtn) {
+      const on = privacyBlurOn();
+      blurBtn.classList.toggle("is-active", on);
+      blurBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    const overlayBtn = $("accounts-overlay-btn");
+    if (overlayBtn) {
+      const on = accountsOverlayEnabled();
+      overlayBtn.classList.toggle("is-active", on);
+      overlayBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      overlayBtn.disabled = accountsOverlayBusy;
+    }
+    const columnsBtn = $("accounts-columns-btn");
+    if (columnsBtn) {
+      const menu = $("accounts-columns-menu");
+      const open = !!(menu && !menu.hidden);
+      columnsBtn.classList.toggle("is-active", open);
+      columnsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    const resetBtn = $("accounts-col-reset-btn");
+    if (resetBtn)
+      resetBtn.disabled = Object.keys(_colWidths).length === 0;
+    applyAccountColumnVisibility();
+  } catch (_) {}
+}
+function accountFilterButtonHtml(filter, total) {
+  const active = ACCOUNT_FILTER === filter;
+  return `<button type="button" class="account-filter${active ? " active" : ""}" data-account-filter="${esc(filter)}" aria-pressed="${active ? "true" : "false"}"><span>${esc(bucketLabel(filter))}</span><span class="filter-count">${esc(total)}</span></button>`;
+}
 function renderAccountFilters(e = counts()) {
   const t = $("account-filters");
   if (!t) return;
-  if (!visibleAccountFilters(e).includes(ACCOUNT_FILTER)) ACCOUNT_FILTER = "all";
-  const extras = CONDITIONAL_ACCOUNT_FILTERS.filter((f) => (e[f] || 0) > 0);
-  const hasReset = Object.keys(_colWidths).length > 0;
-  t.innerHTML =
-    `<div class="filter-seg" role="group" aria-label="Account status filters">${ACCOUNT_FILTERS.map((f) => accountFilterButtonHtml(f, e[f] ?? 0, false)).join("")}</div>` +
-    (extras.length
-      ? `<span class="filter-divider" aria-hidden="true"></span><div class="filter-extra">${extras.map((f) => accountFilterButtonHtml(f, e[f] ?? 0, true)).join("")}</div>`
-      : "") +
-    (hasReset
-      ? `<button type="button" class="account-filter col-reset" data-col-reset="1" title="Reset column widths" aria-label="Reset column widths">${FILTER_RESET_ICON}</button>`
-      : "");
-  const rb = t.querySelector("[data-col-reset]");
-  if (rb) rb.onclick = resetColWidths;
-  watchAccountFilterOverflow();
+  if (!ACCOUNT_FILTERS.includes(ACCOUNT_FILTER)) ACCOUNT_FILTER = "all";
+  t.innerHTML = `<div class="filter-seg" role="group" aria-label="Account status filters">${ACCOUNT_FILTERS.map((f) => accountFilterButtonHtml(f, e[f] ?? 0)).join("")}</div>`;
+  syncAccountsToolbar();
 }
 function setAccountFilter(e) {
   const t = visibleAccountFilters();
@@ -1437,7 +1514,9 @@ function updateFinishedBtn() {
   const n = [...selectedUsers];
   const f = n.length > 0 && n.every(isFinishedUser);
   b.hidden = 0 === n.length;
-  if (c) c.textContent = f ? "Unfinish" : "Finished";
+  if (c) c.textContent = f ? "Unfinish" : "Finish";
+  const fc = $("finish-selected-count");
+  if (fc) fc.textContent = String(n.length);
 }
 const BANNED_IMPORT_STATUSES = ["banned", "suspended"];
 const BANNED_REASON_MARKERS = [
@@ -1506,6 +1585,22 @@ function clearSelectedUsers() {
   document
     .querySelectorAll("#accounts-table tr.selected")
     .forEach((row) => row.classList.remove("selected"));
+  updateSelectionUi();
+  renderAccountsTable();
+}
+function selectAllAccounts() {
+  const rows = filtered();
+  if (!rows.length) return;
+  let changed = false;
+  rows.forEach((a) => {
+    const k = String(a?.username || "");
+    if (k && !selectedUsers.has(k)) {
+      selectedUsers.add(k);
+      changed = true;
+    }
+  });
+  if (!changed) return;
+  saveSelectedUsers();
   updateSelectionUi();
   renderAccountsTable();
 }
@@ -1595,8 +1690,8 @@ async function toggleFinishedAccounts() {
     }));
 }
 const _colWidthsKey = "rg_col_widths";
-const _MINCOLW = { 0: 44, 1: 110, 2: 140, 3: 170, 4: 150 };
-const _COLW_ALLOW = ["col1", "col2", "col3"];
+const _MINCOLW = { 0: 32, 1: 110, 2: 140, 3: 170, 4: 150 };
+const _COLW_ALLOW = ["col0", "col1", "col2", "col3", "col4"];
 let _colWidths = {};
 function sanitizeColWidths(raw) {
   const out = {};
@@ -1617,6 +1712,53 @@ try {
   );
 } catch {
   _colWidths = {};
+}
+const ACCOUNT_COLUMNS = ["num", "status", "username", "game", "description"];
+const _colVisibilityKey = "cronus_accounts_hidden_cols";
+function loadHiddenAccountCols() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(_colVisibilityKey) || "[]");
+    return new Set(
+      Array.isArray(raw) ? raw.filter((c) => ACCOUNT_COLUMNS.includes(c)) : [],
+    );
+  } catch (_) {
+    return new Set();
+  }
+}
+let _hiddenAccountCols = loadHiddenAccountCols();
+function applyAccountColumnVisibility() {
+  const card = document.querySelector(".accounts-table-card");
+  if (!card) return;
+  const visible = ACCOUNT_COLUMNS.length - _hiddenAccountCols.size;
+  card.querySelectorAll("thead th[data-col]").forEach((th) => {
+    th.hidden = _hiddenAccountCols.has(th.dataset.col);
+  });
+  card.querySelectorAll("tbody td[data-col]").forEach((cell) => {
+    cell.hidden = _hiddenAccountCols.has(cell.dataset.col);
+  });
+  applyColWidths();
+  const emptyCell = card.querySelector(".accounts-empty-row td");
+  if (emptyCell) emptyCell.colSpan = visible;
+  const count = $("accounts-columns-count");
+  if (count) count.textContent = `${visible}/${ACCOUNT_COLUMNS.length}`;
+  document.querySelectorAll("[data-col-toggle]").forEach((btn) => {
+    const on = !_hiddenAccountCols.has(btn.dataset.colToggle);
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function toggleAccountColumn(col) {
+  if (!ACCOUNT_COLUMNS.includes(col)) return;
+  if (_hiddenAccountCols.has(col)) _hiddenAccountCols.delete(col);
+  else if (ACCOUNT_COLUMNS.length - _hiddenAccountCols.size > 1)
+    _hiddenAccountCols.add(col);
+  try {
+    localStorage.setItem(
+      _colVisibilityKey,
+      JSON.stringify([..._hiddenAccountCols]),
+    );
+  } catch (_) {}
+  applyAccountColumnVisibility();
 }
 let _isResizing = false;
 let _colWidthsSaveTimer = 0;
@@ -1670,61 +1812,118 @@ function pullColWidthsFromConfig() {
     }
   } catch {}
 }
+function setColWidthPx(th, px) {
+  th.style.setProperty("width", Math.round(px) + "px", "important");
+}
+function fitColumnWidths(widths, mins, avail) {
+  const out = widths.map((w, i) => Math.max(mins[i] || 80, Math.min(520, w)));
+  let total = out.reduce((a, b) => a + b, 0);
+  if (total > avail) {
+    for (let pass = 0; pass < 4 && total > avail; pass++) {
+      const excess = total - avail;
+      const shrinkable = out.reduce(
+        (sum, w, i) => sum + Math.max(0, w - (mins[i] || 80)),
+        0,
+      );
+      if (!shrinkable) break;
+      for (let i = 0; i < out.length; i++) {
+        const room = out[i] - (mins[i] || 80);
+        out[i] -= room * (excess / shrinkable);
+      }
+      total = out.reduce((a, b) => a + b, 0);
+    }
+  } else if (total < avail) {
+    const room = out.reduce((sum, w) => sum + Math.max(0, 520 - w), 0);
+    if (room > 0) {
+      const add = avail - total;
+      for (let i = 0; i < out.length; i++) {
+        out[i] += Math.max(0, 520 - out[i]) * (add / room);
+      }
+    }
+  }
+  return out;
+}
 function applyColWidths() {
   const table = document.querySelector(".accounts-table-card table");
   if (!table) return;
-  const ths = table.querySelectorAll("thead th");
-  const has = Object.keys(_colWidths).length > 0;
-  table.style.tableLayout = has ? "fixed" : "";
-  ths.forEach((th, i) => {
-    const k = "col" + i;
-    if (i === ths.length - 1 || i === 0) {
-      delete _colWidths[k];
-      th.style.width = "";
-      return;
-    }
-    const v = _colWidths[k];
-    if (v)
-      th.style.width = Math.max(_MINCOLW[i] || 80, Math.min(520, v)) + "px";
+  const wrap = table.closest(".table-wrap");
+  const avail = wrap ? wrap.clientWidth : table.clientWidth;
+  if (!avail) return;
+  const ths = [...table.querySelectorAll("thead th[data-col]")].filter(
+    (th) => !th.hidden,
+  );
+  if (!ths.length) return;
+  const widths = ths.map((th) => {
+    const k = "col" + ACCOUNT_COLUMNS.indexOf(th.dataset.col);
+    return _colWidths[k] || th.getBoundingClientRect().width || avail / ths.length;
   });
-}
-function applyColumnWidth(table, th, key, width) {
-  th.style.width = width + "px";
+  const mins = ths.map(
+    (th) => _MINCOLW[ACCOUNT_COLUMNS.indexOf(th.dataset.col)] || 80,
+  );
+  fitColumnWidths(widths, mins, avail).forEach((px, idx) => {
+    setColWidthPx(ths[idx], px);
+    _colWidths["col" + ACCOUNT_COLUMNS.indexOf(ths[idx].dataset.col)] =
+      Math.round(px);
+  });
   table.style.tableLayout = "fixed";
-  _colWidths[key] = width;
+  table.style.width = "";
 }
 function beginColumnResize(table, th, i, handle, event) {
   event.preventDefault();
   _isResizing = !0;
-  const key = "col" + i;
+  const visible = [...table.querySelectorAll("thead th[data-col]")].filter(
+    (t) => !t.hidden,
+  );
+  const leftIdx = visible.indexOf(th);
+  const rightTh = visible[leftIdx + 1];
+  if (!rightTh) {
+    _isResizing = !1;
+    return;
+  }
+  const rightIdx = ACCOUNT_COLUMNS.indexOf(rightTh.dataset.col);
+  const startW = visible.map((t) => t.getBoundingClientRect().width);
+  const startLeft = startW[leftIdx];
+  const startRight = startW[leftIdx + 1];
+  const minLeft = _MINCOLW[i] || 80;
+  const minRight = _MINCOLW[rightIdx] || 80;
+  const wrap = table.closest(".table-wrap");
+  const avail = wrap ? wrap.clientWidth : table.clientWidth;
+  const otherW = startW.reduce((a, b) => a + b, 0) - startLeft - startRight;
+  visible.forEach((t, idx) => {
+    setColWidthPx(t, startW[idx]);
+    _colWidths["col" + ACCOUNT_COLUMNS.indexOf(t.dataset.col)] = Math.round(startW[idx]);
+  });
+  let finalLeft = startLeft;
+  let finalRight = startRight;
   const startX = event.clientX;
-  const startW = th.offsetWidth;
   const onMove = (moveEvent) => {
-    const width = Math.max(
-      _MINCOLW[i] || 80,
-      Math.min(520, startW + (moveEvent.clientX - startX)),
+    const delta = moveEvent.clientX - startX;
+    const maxLeft = Math.min(
+      520,
+      startLeft + Math.max(0, startRight - minRight),
+      avail - otherW - minRight,
     );
-    applyColumnWidth(table, th, key, width);
+    finalLeft = Math.max(minLeft, Math.min(maxLeft, startLeft + delta));
+    finalRight = startRight - (finalLeft - startLeft);
+    setColWidthPx(th, finalLeft);
+    setColWidthPx(rightTh, finalRight);
   };
   const onUp = () => {
     document.removeEventListener("mousemove", onMove);
     document.removeEventListener("mouseup", onUp);
+    window.removeEventListener("blur", onUp);
     handle.classList.remove("dragging");
     _isResizing = !1;
+    _colWidths["col" + i] = Math.round(finalLeft);
+    _colWidths["col" + rightIdx] = Math.round(finalRight);
     persistColWidths();
     applyColWidths();
     renderAccountFilters();
   };
   document.addEventListener("mousemove", onMove);
   document.addEventListener("mouseup", onUp);
+  window.addEventListener("blur", onUp);
   handle.classList.add("dragging");
-}
-function resetColumnWidth(table, th, i) {
-  delete _colWidths["col" + i];
-  th.style.width = "";
-  if (!Object.keys(_colWidths).length) table.style.tableLayout = "";
-  persistColWidths();
-  renderAccountFilters();
 }
 function wireColumnResizer(table, th, i) {
   th.style.position = "relative";
@@ -1738,7 +1937,7 @@ function wireColumnResizer(table, th, i) {
   handle.addEventListener("dblclick", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    resetColumnWidth(table, th, i);
+    resetColWidths();
   });
 }
 function initColumnResizers() {
@@ -1747,11 +1946,15 @@ function initColumnResizers() {
   const ths = table.querySelectorAll("thead th");
   applyColWidths();
   ths.forEach((th, i) => {
-    if (i === ths.length - 1 || i === 0) return;
+    if (i === ths.length - 1) return;
     if (th.querySelector(".col-resizer")) return;
     wireColumnResizer(table, th, i);
   });
 }
+window.addEventListener("resize", () => {
+  applyColWidths();
+  requestAnimationFrame(() => applyColWidths());
+});
 function privacyBlurOn() {
   try {
     const el = $("cronus-privacy-blur");
@@ -1880,7 +2083,10 @@ function renderAccountsTable() {
     gameHtmlFor: gameHtmlFor,
     privacyBlur: privacyBlurOn(),
     displayNameFor: privacyDisplayName,
+    emptyKind: ACCOUNTS.length ? "filter" : "none",
   });
+  applyAccountColumnVisibility();
+  syncAccountsToolbar();
   updateSelectionUi();
   initColumnResizers();
   if (EDITING_DESC_USER) {
@@ -2206,7 +2412,9 @@ function renderGraphics(e) {
   return (e && (GRAPHICS = e), renderGraphicsPanel(panelCtx()));
 }
 function renderWindowSize(e) {
-  return (e && (WINDOW_SIZE = e), renderWindowSizePanel(panelCtx()));
+  const result = (e && (WINDOW_SIZE = e), renderWindowSizePanel(panelCtx()));
+  syncAccountsToolbar();
+  return result;
 }
 function pickWindowSizeGrid(e, t) {
   const a = $("window-grid-cols"),
@@ -3213,11 +3421,19 @@ function connectStream() {
     toggleGuard: toggleGuard,
     onGuardPress: onGuardPress,
     openAdd: openAdd,
+    openCookie: openCookie,
     reloadCookies: reloadCookies,
     closeAllRoblox: closeAllRoblox,
     closeModal: closeModal,
     renderAccountsTable: renderAccountsTable,
     setAccountFilter: setAccountFilter,
+    resetColWidths: resetColWidths,
+    toggleAccountsBlur: toggleAccountsBlur,
+    toggleAccountsOverlay: toggleAccountsOverlay,
+    toggleAccountsColumnsMenu: toggleAccountsColumnsMenu,
+    toggleAccountColumn: toggleAccountColumn,
+    closeAccountsColumnsMenu: closeAccountsColumnsMenu,
+    focusAccountsSearch: focusAccountsSearch,
     resetGameSettings: resetGameSettings,
     saveGame: saveGame,
     resetLimiterSettings: resetLimiterSettings,
@@ -3285,6 +3501,7 @@ function connectStream() {
       saveSelectedUsers();
       updateSelectionUi();
     },
+    selectAllAccounts: selectAllAccounts,
     clearSelection: clearSelectedUsers,
     saveDescription: saveDescription,
     startEditDescription: (e) => {

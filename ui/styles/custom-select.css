@@ -37,24 +37,24 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 12px;
-  border: 1px solid #22242b;
+  border: 1px solid var(--border-input);
   border-radius: 8px;
   background: #111218;
-  color: #f2f3f5;
+  color: var(--text);
   font: 700 13px var(--font);
   text-align: left;
   outline: 0;
 }
 
 .custom-select-button:hover,.custom-select.is-open .custom-select-button{
-  border-color: #32343d;
-  background: #16171c;
-  color: #ffffff;
+  border-color: var(--border-hover);
+  background: var(--panel2);
+  color: var(--text-bright);
 }
 
 .custom-select-button:focus-visible{
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, .18);
+  border-color: var(--accent);
+  box-shadow:none;
 }
 
 .custom-select-label{
@@ -68,8 +68,8 @@
   width: 7px;
   height: 7px;
   flex: 0 0 7px;
-  border-right: 1.5px solid #696d76;
-  border-bottom: 1.5px solid #696d76;
+  border-right: 1.5px solid var(--text-dim);
+  border-bottom: 1.5px solid var(--text-dim);
   transform: rotate(45deg) translateY(-2px);
   transition: transform .14s ease;
 }
@@ -87,12 +87,12 @@
   padding: 6px;
   display: none;
   overflow: auto;
-  border: 1px solid #232529;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #14151a;
+  background: var(--panel);
   box-shadow: 0 18px 38px rgba(0, 0, 0, .55);
   scrollbar-width: thin;
-  scrollbar-color: #282a31 #14151a;
+  scrollbar-color: var(--scrollbar) var(--panel);
 }
 
 .custom-select.is-open .custom-select-menu{
@@ -105,12 +105,12 @@
 }
 
 .custom-select-menu::-webkit-scrollbar-track{
-  background: #14151a;
+  background: var(--panel);
 }
 
 .custom-select-menu::-webkit-scrollbar-thumb{
-  background: #282a31;
-  border: 3px solid #14151a;
+  background: var(--scrollbar);
+  border: 3px solid var(--panel);
   border-radius: 999px;
 }
 
@@ -122,14 +122,14 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #8d9099;
+  color: var(--sub);
   font: 600 13px var(--font);
   text-align: left;
 }
 
 .custom-select-option:hover,.custom-select-option.is-selected{
-  background: #1a1b21;
-  color: #ffffff;
+  background: var(--surface-hover);
+  color: var(--text-bright);
 }
 
 .custom-select-option.is-selected::after{
@@ -139,8 +139,8 @@
   top: 8px;
   width: 5px;
   height: 9px;
-  border-right: 1.7px solid #818cf8;
-  border-bottom: 1.7px solid #818cf8;
+  border-right: 1.7px solid var(--accent-strong);
+  border-bottom: 1.7px solid var(--accent-strong);
   transform: rotate(45deg);
 }
 

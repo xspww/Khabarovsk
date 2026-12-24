@@ -36,7 +36,7 @@ ALLOWED = {
     "Cronus Launcher - __CRONUS_APP_VERSION__",
     "- __CRONUS_APP_VERSION__",
     # Runtime-owned placeholders, rewritten by JS.
-    "Running: 0s",
+    "0s",
     "-- threads",
     "-- / -- GB",
     "24 windows",

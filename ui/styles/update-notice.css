@@ -12,7 +12,7 @@
   border-radius: 8px;
   border: 1px solid #43456e;
   background: rgba(99, 102, 241, 0.16);
-  color: #a5b4fc;
+  color: var(--accent-text);
   font: 700 11px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -29,7 +29,7 @@
 }
 .cronus-update-btn:hover {
   background: rgba(99, 102, 241, 0.26);
-  border-color: #4a4c6e;
+  border-color: var(--accent-line);
   color: #c7d2fe;
 }
 .cronus-update-btn:disabled {
@@ -51,7 +51,7 @@
 }
 @keyframes cronus-update-pulse {
   0%, 100% { border-color: #43456e; }
-  50% { border-color: #6366f1; }
+  50% { border-color: var(--accent); }
 }
 /* Downloading: indigo fill tracks --p with a shimmer sweep. */
 .cronus-update-btn.is-downloading {

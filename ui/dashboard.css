@@ -1,13 +1,14 @@
-@import url("./styles/base-layout.css?v=base-layout-1");
-@import url("./styles/controls-tables.css?v=controls-tables-1");
-@import url("./styles/cards-modals-responsive.css?v=grid-10");
-@import url("./styles/theme-overrides.css?v=theme-overrides-4");
-@import url("./styles/accounts-dashboard.css?v=grid-25");
-@import url("./styles/reference-sidebar.css?v=reference-sidebar-6");
-@import url("./styles/sidebar-collapse.css?v=sidebar-collapse-5");
-@import url("./styles/custom-select.css?v=grid-8");
-@import url("./styles/queue-card.css?v=grid-47");
-@import url("./styles/update-notice.css?v=2");
+@import url("./styles/base-layout.css?v=base-layout-2");
+@import url("./styles/controls-tables.css?v=controls-tables-3");
+@import url("./styles/cards-modals-responsive.css?v=grid-12");
+@import url("./styles/theme-overrides.css?v=theme-overrides-10");
+@import url("./styles/accounts-dashboard.css?v=grid-46");
+@import url("./styles/reference-sidebar.css?v=reference-sidebar-14");
+@import url("./styles/sidebar-collapse.css?v=sidebar-collapse-6");
+@import url("./styles/custom-select.css?v=grid-10");
+@import url("./styles/queue-card.css?v=grid-52");
+@import url("./styles/update-notice.css?v=3");
+@import url("./styles/nav-flat.css?v=10");
 
 /* Overlay scrollbars: sidebar nav + main. Native scrollbars take zero
    space (no gutter, no layout shift); hoverScrollbar.js draws a floating
@@ -162,7 +163,7 @@ html, body {
 .manual-progress-list.show-bar::-webkit-scrollbar-thumb,
 .selected-close-list.show-bar::-webkit-scrollbar-thumb,
 .account-filters.show-bar::-webkit-scrollbar-thumb {
-  background: #282a31;
+  background: var(--scrollbar);
   border: 3px solid transparent;
   border-radius: 999px;
   background-clip: padding-box;

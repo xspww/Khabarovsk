@@ -33,6 +33,10 @@
 | `styles/titlebar.css` | เลย์เอาต์/สี/ปุ่มของ title bar เว็บ (ซ่อนใน browser fallback) | `titlebar.js`, `index.html` |
 | `fonts/` | เว็บฟอนต์ `woff2` (ต้นฉบับ: `assets/fonts/` + `OFL.txt`) |  |
 
+### โทเคนสี
+
+ชุดสีทั้งหมดอยู่ในที่เดียว: block `:root` ของ `styles/base-layout.css` (พื้นผิว, เส้นขอบ, ข้อความ, accent, สถานะ, chrome) CSS ของ component ใช้ `var(--token)` แทนสีดิบ ส่วน `styles/theme-overrides.css` มีไว้ override component เท่านั้น ไม่ประกาศโทเคนซ้ำ
+
 ### สรุป
 
 ฟรอนต์แดชบอร์ดเป็น ESM + CSS ล้วน ไม่มี build step เสิร์ฟที่ `/` กับ `/ui/` พร้อม header `no-store` ข้อมูลทั้งหมดมาจาก `api_routes/*` ผ่าน `runtime/api.js`

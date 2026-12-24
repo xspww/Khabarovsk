@@ -510,12 +510,12 @@ def _normalize_ui_widths(updates: dict[str, Any]) -> None:
     raw_widths = updates["ui_col_widths"]
     clean_widths = {}
     if isinstance(raw_widths, dict):
-        for key in ("col1", "col2", "col3"):
+        for key in ("col0", "col1", "col2", "col3", "col4"):
             try:
                 val = int(float(raw_widths.get(key)))
             except Exception:
                 continue
-            clean_widths[key] = max(44, min(520, val))
+            clean_widths[key] = max(32, min(520, val))
     updates["ui_col_widths"] = clean_widths
 
 

@@ -303,6 +303,7 @@ function idleBucket(e, n, t) {
 }
 const BUCKET_LABELS = {
   all: "All",
+  attention: "Needs Attention",
   online: "Online",
   queued: "Queued",
   invalid: "Invalid",
@@ -317,6 +318,20 @@ const BUCKET_LABELS = {
   cooldown: "Cooldown",
   network: "Disconnected",
 };
+const ATTENTION_BUCKETS = new Set([
+  "banned",
+  "suspended",
+  "locked",
+  "recovery",
+  "captcha",
+  "invalid",
+  "blocked",
+  "cooldown",
+  "network",
+]);
+export function needsAttention(e) {
+  return ATTENTION_BUCKETS.has(bucket(e));
+}
 
 export function label(e) {
   return BUCKET_LABELS[e] || "Queued";
@@ -324,6 +339,7 @@ export function label(e) {
 export function counts(e) {
   const n = {
     all: e.length,
+    attention: 0,
     online: 0,
     queued: 0,
     invalid: 0,
@@ -339,7 +355,9 @@ export function counts(e) {
     network: 0,
   };
   e.forEach((account) => {
-    n[bucket(account)]++;
+    const b = bucket(account);
+    n[b]++;
+    if (ATTENTION_BUCKETS.has(b)) n.attention++;
   });
   return n;
 }

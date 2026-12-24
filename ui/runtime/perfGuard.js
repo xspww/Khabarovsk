@@ -196,11 +196,8 @@
     mo.observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
 
-  // ── Resource monitor ──────────────────────────────────────────────
+  // ── Resource monitor (sidebar) ───────────────────────────────────
   // Static mode: no animation anywhere. New data redraws instantly.
-
-  const RES_COLORS = { cpu: "#8b93f8", ram: "#22c55e", virt: "#60a5fa" };
-  const RES_MAX_POINTS = 60;
 
   function byId(id) { return document.getElementById(id); }
 
@@ -210,157 +207,31 @@
     return Math.max(0, Math.min(100, v));
   }
 
-  function shouldPoll(cards) {
-    return !cards.hidden && !document.hidden && !!document.querySelector("#view-accounts.active");
+  function setText(id, value) {
+    let el = byId(id);
+    if (el) el.textContent = value;
   }
 
-  function setStale(cards, value) { cards.classList.toggle("is-stale", !!value); }
-
-  function pushSample(history, key, value) {
-    let values = history[key];
-    let v = clampPct(value);
-    if (!values.length) {
-      // Seed two identical points so a flat line shows on first sample.
-      values.push(v, v);
-      return;
-    }
-    values.push(v);
-    while (values.length > RES_MAX_POINTS) values.shift();
+  function setBar(id, pct) {
+    let bar = byId(id);
+    if (bar) bar.style.width = clampPct(pct) + "%";
   }
 
-  function layoutPoints(values, width, height) {
-    let n = values.length;
-    let pts = new Array(n);
-    let span = height - 10;
-    for (let i = 0; i < n; i++) {
-      let x = n <= 1 ? width - 2 : (i / (n - 1)) * (width - 4) + 2;
-      let y = height - 4 - clampPct(values[i]) / 100 * span;
-      pts[i] = [x, y];
-    }
-    return pts;
-  }
-
-  function strokeSmooth(context, pts) {
-    let n = pts.length;
-    context.moveTo(pts[0][0], pts[0][1]);
-    if (n === 2) {
-      context.lineTo(pts[1][0], pts[1][1]);
-      return;
-    }
-    for (let i = 0; i < n - 1; i++) {
-      let p0 = pts[Math.max(0, i - 1)];
-      let p1 = pts[i];
-      let p2 = pts[i + 1];
-      let p3 = pts[Math.min(n - 1, i + 2)];
-      let c1x = p1[0] + (p2[0] - p0[0]) / 6;
-      let c1y = p1[1] + (p2[1] - p0[1]) / 6;
-      let c2x = p2[0] - (p3[0] - p1[0]) / 6;
-      let c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      context.bezierCurveTo(c1x, c1y, c2x, c2y, p2[0], p2[1]);
-    }
-  }
-
-  function hexToRgba(hex, alpha) {
-    try {
-      let r = parseInt(hex.slice(1, 3), 16);
-      let g = parseInt(hex.slice(3, 5), 16);
-      let b = parseInt(hex.slice(5, 7), 16);
-      return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
-    } catch (e) { return hex; }
-  }
-
-  function fillSpark(context, pts, height, color) {
-    // Soft area fill under the line (product look, no blink).
-    try {
-      context.beginPath();
-      strokeSmooth(context, pts);
-      context.lineTo(pts[pts.length - 1][0], height + 2);
-      context.lineTo(pts[0][0], height + 2);
-      context.closePath();
-      let grad = context.createLinearGradient(0, 0, 0, height);
-      grad.addColorStop(0, hexToRgba(color, 0.22));
-      grad.addColorStop(1, hexToRgba(color, 0));
-      context.fillStyle = grad;
-      context.fill();
-    } catch (e) {}
-  }
-
-  function drawSpark(history, id, key) {
-    let canvas = byId(id);
-    if (!canvas) return;
-    let values = history[key];
-    let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-    let width = canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 200;
-    let height = 36;
-    let pixelWidth = Math.round(width * dpr);
-    let pixelHeight = Math.round(height * dpr);
-    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-      canvas.width = pixelWidth;
-      canvas.height = pixelHeight;
-    }
-    let context = canvas.getContext("2d");
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    context.clearRect(0, 0, width, height);
-    if (values.length < 2) return;
-    let pts = layoutPoints(values, width, height);
-    let color = RES_COLORS[key];
-    fillSpark(context, pts, height, color);
-    // Main line — redrawn instantly on each update.
-    context.beginPath();
-    strokeSmooth(context, pts);
-    context.strokeStyle = color;
-    context.lineWidth = 1.8;
-    context.lineJoin = "round";
-    context.lineCap = "round";
-    context.stroke();
-  }
-
-  function drawAll(history) {
-    drawSpark(history, "res-cpu-spark", "cpu");
-    drawSpark(history, "res-ram-spark", "ram");
-    drawSpark(history, "res-virt-spark", "virt");
-  }
-
-  // No animation loop — static redraw on data only.
-  function setBar(barId, pct) {
-    let bar = byId(barId);
-    if (!isFinite(pct)) pct = 0;
-    let clamped = Math.max(0, Math.min(100, pct));
-    if (bar) bar.style.width = clamped + "%";
-  }
-
-  function renderResources(cards, history, data) {
+  function renderResources(host, data) {
     let cpu = clampPct(data.cpu_percent);
     let ram = clampPct(data.ram_percent);
     let virtual = clampPct(data.virt_percent);
-    pushSample(history, "cpu", cpu);
-    pushSample(history, "ram", ram);
-    pushSample(history, "virt", virtual);
-    let cpuPct = byId("res-cpu-pct");
-    let ramPct = byId("res-ram-pct");
-    let virtPct = byId("res-virt-pct");
-    if (cpuPct) cpuPct.textContent = Math.round(cpu) + "%";
-    if (ramPct) ramPct.textContent = Math.round(ram) + "%";
-    if (virtPct) virtPct.textContent = Math.round(virtual) + "%";
+    setText("res-cpu-pct", Math.round(cpu) + "%");
+    setText("res-ram-pct", Math.round(ram) + "%");
+    setText("res-virt-pct", Math.round(virtual) + "%");
     setBar("res-cpu-bar", cpu);
     setBar("res-ram-bar", ram);
     setBar("res-virt-bar", virtual);
-    let cpuSub = byId("res-cpu-sub");
-    let ramSub = byId("res-ram-sub");
-    let virtSub = byId("res-virt-sub");
-    if (cpuSub)
-      cpuSub.textContent =
-        window.CronusLanguage?.text?.("res.threads", data.cpu_threads + " threads", {
-          n: data.cpu_threads,
-        }) ?? data.cpu_threads + " threads";
-    if (ramSub) ramSub.textContent = data.ram_used_gb + " / " + data.ram_total_gb + " GB";
-    if (virtSub) virtSub.textContent = data.virt_used_gb + " / " + data.virt_total_gb + " GB";
-    setStale(cards, false);
-    drawAll(history);
+    host.classList.remove("is-stale");
   }
 
-  function pollResources(cards, history, state) {
-    if (state.inFlight || !shouldPoll(cards)) return;
+  function pollResources(host, state) {
+    if (state.inFlight || document.hidden) return;
     state.inFlight = true;
     fetch("/api/system/resources")
       .then(function (response) {
@@ -368,38 +239,27 @@
         return response.json();
       })
       .then(function (data) {
-        if (data && data.ok !== false) renderResources(cards, history, data);
-        else setStale(cards, true);
+        if (data && data.ok !== false) renderResources(host, data);
+        else host.classList.add("is-stale");
       })
-      .catch(function () { setStale(cards, true); })
-      .finally(function () { state.inFlight = false; });
-  }
-
-  function applyResources(cards, toggle, visible, history, state) {
-    cards.hidden = !visible;
-    toggle.classList.toggle("active", visible);
-    toggle.setAttribute("aria-pressed", String(visible));
-    try { localStorage.setItem("rg_res_cards", visible ? "1" : "0"); } catch (e) {}
-    if (visible) setTimeout(function () { pollResources(cards, history, state); }, 50);
+      .catch(function () {
+        host.classList.add("is-stale");
+      })
+      .finally(function () {
+        state.inFlight = false;
+      });
   }
 
   function initResourceMonitor() {
-    let cards = document.getElementById("res-cards");
-    let toggle = document.getElementById("res-cards-toggle");
-    if (!cards || !toggle || toggle.dataset.resMonitorWired === "1") return;
-    toggle.dataset.resMonitorWired = "1";
-    let history = { cpu: [], ram: [], virt: [] };
+    let host = byId("side-resources");
+    if (!host || host.dataset.resMonitorWired === "1") return;
+    host.dataset.resMonitorWired = "1";
     let state = { inFlight: false };
-    applyResources(cards, toggle, localStorage.getItem("rg_res_cards") !== "0", history, state);
-    toggle.addEventListener("click", function () {
-      applyResources(cards, toggle, cards.hidden, history, state);
+    pollResources(host, state);
+    setInterval(function () { pollResources(host, state); }, 2000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) pollResources(host, state);
     });
-    setInterval(function () {
-      if (shouldPoll(cards)) pollResources(cards, history, state);
-    }, 2000);
-    window.addEventListener("resize", function () { drawAll(history); });
-    // First paint so cards never look dead.
-    drawAll(history);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initResourceMonitor);
   else initResourceMonitor();

@@ -58,9 +58,7 @@
   });
 
   function labelOf(button) {
-    const label =
-      button.querySelector(".nav-text") ||
-      button.querySelector("span:not(.nav-group-icon):not(.nav-caret)");
+    const label = button.querySelector(".nav-text");
     return label ? label.textContent.trim() : "";
   }
 
@@ -88,29 +86,6 @@
     title.textContent = labelOf(button);
     element.appendChild(title);
 
-    const group = button.closest(".nav-group");
-    const branch = group ? group.querySelector(".nav-branch") : null;
-    if (branch) {
-      const list = document.createElement("div");
-      list.className = "side-flyout-branch";
-      branch.querySelectorAll("button[data-view]").forEach(function (child) {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "side-flyout-item";
-        item.setAttribute("role", "menuitem");
-        if (child.classList.contains("active")) item.classList.add("active");
-        const text = child.querySelector(".nav-text") || child;
-        item.textContent = text.textContent.trim();
-        item.addEventListener("click", function (event) {
-          event.stopPropagation();
-          child.click();
-          hideFlyout();
-        });
-        list.appendChild(item);
-      });
-      element.appendChild(list);
-    }
-
     element.addEventListener("mouseenter", clearHide);
     element.addEventListener("mouseleave", scheduleHide);
     document.body.appendChild(element);
@@ -121,7 +96,7 @@
 
   nav.addEventListener("mouseover", function (event) {
     if (!collapsed) return;
-    const button = event.target.closest(".nav-root, .nav-group-head");
+    const button = event.target.closest(".nav-item");
     if (!button) return;
     clearHide();
     if (button === activeButton) return;

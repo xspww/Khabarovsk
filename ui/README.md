@@ -33,6 +33,10 @@ The file `desktop/ui_dashboard.py` serves this folder at `/` and `/ui/`. The ser
 | `styles/titlebar.css` | Custom web title bar layout/colors/buttons (hidden in browser fallback). | `titlebar.js`, `index.html`. |
 | `fonts/` | `woff2` webfonts (sources: `assets/fonts/` + `OFL.txt`). |  |
 
+### Color tokens
+
+The palette lives in one place: the `:root` block of `styles/base-layout.css` (surfaces, borders, text, accent, status, chrome). Component CSS uses `var(--token)` instead of raw colors; `styles/theme-overrides.css` only overrides components and never re-declares tokens.
+
 ### Summary
 
 This folder holds the dashboard frontend as plain ESM and CSS. There is no build step. The server serves the UI at `/` and `/ui/` with `no-store` headers. All data comes from `api_routes/*` through `runtime/api.js`.

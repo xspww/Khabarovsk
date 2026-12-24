@@ -136,11 +136,11 @@ function accountRowHtml(account, index, ctx) {
       : account.username === ctx.selectedUser;
   const name = resolveRowName(account, ctx.privacyBlur, ctx.displayNameFor);
   return `<tr class="${selected ? "selected" : ""}${isEditing ? " editing-desc" : ""}" data-user="${ctx.esc(account.username)}">
-      <td class="num"><span class="row-index">${index + 1}</span><span class="row-select" aria-hidden="true"></span></td>
-      <td><span class="status ${ctx.esc(tick)}">${ctx.esc(statusLabel)}</span></td>
-      <td><div class="user-simple"><span class="${name.nameCls}" title="${ctx.esc(name.nameTitle)}">${ctx.esc(name.shownName)}</span></div></td>
-      <td class="game-cell">${gameCell}</td>
-      <td class="desc-cell">${descCell}</td>
+      <td class="num" data-col="num"><span class="row-index">${index + 1}</span><span class="row-select" aria-hidden="true"></span></td>
+      <td data-col="status"><span class="status ${ctx.esc(tick)}">${ctx.esc(statusLabel)}</span></td>
+      <td data-col="username"><div class="user-simple"><span class="${name.nameCls}" title="${ctx.esc(name.nameTitle)}">${ctx.esc(name.shownName)}</span></div></td>
+      <td class="game-cell" data-col="game">${gameCell}</td>
+      <td class="desc-cell" data-col="description">${descCell}</td>
     </tr>`;
 }
 
@@ -156,10 +156,14 @@ export function renderAccountRows({
   esc,
   gameHtmlFor,
   privacyBlur = false,
-  displayNameFor = null
+  displayNameFor = null,
+  emptyKind = "filter"
 }) {
   if (!rows.length) {
-    return '<tr><td colspan="5" style="height:100px;text-align:center;color:var(--muted)">No accounts match the current filter</td></tr>';
+    if (emptyKind === "none") {
+      return '<tr class="accounts-empty-row"><td colspan="5"><div class="accounts-empty accounts-empty-none"><svg class="accounts-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7 1.9 0 3.6.75 4.9 1.95"/><path d="M18 7v6M15 10h6"/></svg><div class="accounts-empty-title">No accounts yet</div></div></td></tr>';
+    }
+    return '<tr class="accounts-empty-row"><td colspan="5"><div class="accounts-empty accounts-empty-filter"><div class="accounts-empty-title">No accounts match the current filter</div></div></td></tr>';
   }
 
   return rows

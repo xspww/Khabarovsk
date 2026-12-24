@@ -19,7 +19,7 @@ import { createFeedback } from "../components/feedback.js?v=grid-11";
 import {
   applySolarStaticIcons,
   solarIcon,
-} from "../components/icons.js?v=icons-2";
+} from "../components/icons.js?v=icons-3";
 import { bindDashboardEvents } from "../events/bindings.js?v=grid-26";
 import {
   renderSettingsPanel,
@@ -1235,14 +1235,18 @@ function renderTop() {
       (e.all ? Math.round((e.online / e.all) * 100) : 0) + "%"),
     renderAccountFilters(e),
     syncRunningClock(),
-    ($("guard-btn").innerHTML = t
-      ? `${solarIcon("stopCircle", "guard-icon stop")}<span>STOP</span>`
-      : `${solarIcon("play", "guard-icon start")}<span>START</span>`),
-    ($("guard-btn").className = t
-      ? "btn danger guard-action"
-      : "btn good guard-action"),
-    ($("guard-btn").disabled =
-      commandBusy || (!STATUS.can_start && !STATUS.can_stop)));
+    (() => {
+      const btn = $("guard-btn");
+      if (!btn) return;
+      btn.innerHTML =
+        `<span class="guard-power">${solarIcon("powerOutline", "guard-icon")}</span>` +
+        `<span class="guard-copy"><span class="guard-title">${esc(tr("Launcher", "Launcher"))}</span>` +
+        `<span class="guard-state">${esc(t ? tr("Active", "Active") : tr("Paused", "Paused"))}</span></span>` +
+        '<span class="guard-switch" aria-hidden="true"><i></i></span>';
+      btn.className = t ? "guard-action is-running" : "guard-action";
+      btn.setAttribute("aria-pressed", t ? "true" : "false");
+      btn.disabled = commandBusy || (!STATUS.can_start && !STATUS.can_stop);
+    })());
 }
 function visibleAccountFilters() {
   return ACCOUNT_FILTERS;

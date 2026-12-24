@@ -34,7 +34,7 @@ ALLOWED = {
     "Language",
     # Version placeholders.
     "Cronus Launcher - __CRONUS_APP_VERSION__",
-    "- __CRONUS_APP_VERSION__",
+    "__CRONUS_APP_VERSION__",
     # Runtime-owned placeholders, rewritten by JS.
     "0s",
     "-- threads",

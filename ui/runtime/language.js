@@ -152,6 +152,8 @@
     "START": "เริ่ม",
     "STOP": "หยุด",
     "Launcher": "Launcher",
+    "Active": "ทำงานอยู่",
+    "Paused": "หยุดชั่วคราว",
     "Performance": "ประสิทธิภาพ",
     "General": "ทั่วไป",
     "Tools": "เครื่องมือ",

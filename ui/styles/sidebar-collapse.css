@@ -87,6 +87,7 @@
 
 .is-sidebar-collapsed .side-launch .guard-action {
   width: 44px;
+  max-width: none;
   min-width: 0;
   height: 44px;
   padding: 0;
@@ -94,8 +95,13 @@
   border-radius: 12px;
 }
 
-.is-sidebar-collapsed .side-launch .guard-action span {
+.is-sidebar-collapsed .side-launch .guard-action .guard-copy,
+.is-sidebar-collapsed .side-launch .guard-action .guard-switch {
   display: none;
+}
+
+.is-sidebar-collapsed .side-launch .guard-power {
+  width: 100%;
 }
 
 .is-sidebar-collapsed .side-launch .guard-icon {

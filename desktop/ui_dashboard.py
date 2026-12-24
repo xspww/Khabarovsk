@@ -5,7 +5,7 @@ from infra.app_paths import resource_path
 _STATIC_SCRIPTS = (
     '<script src="/ui/runtime/zoomLock.js?v=2"></script>'
     '<script src="/ui/runtime/perfGuard.js?v=11"></script>'
-    '<script src="/ui/runtime/language.js?v=lang-18"></script>'
+    '<script src="/ui/runtime/language.js?v=lang-19"></script>'
     '<script src="/ui/runtime/robloxSettingsCard.js?v=2"></script>'
     '<script src="/ui/runtime/executorCompatibility.js?v=exec-3"></script>'
     '<script type="module" src="/ui/runtime/gamesManager.js?v=21"></script>'

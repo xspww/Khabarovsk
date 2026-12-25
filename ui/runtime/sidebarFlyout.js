@@ -1,5 +1,5 @@
-/* Sidebar compact mode: one button collapses the rail to its logo + icons,
-   and hovering an icon opens a flyout with the label and its sub-items. */
+/* Sidebar compact mode: one button collapses the rail to icons,
+   and hovering an icon shows a compact label tooltip. */
 "use strict";
 
 (function () {
@@ -79,15 +79,13 @@
 
     const element = document.createElement("div");
     element.className = "sidebar-flyout";
-    element.setAttribute("role", "menu");
+    element.setAttribute("role", "tooltip");
 
     const title = document.createElement("div");
     title.className = "side-flyout-title";
     title.textContent = labelOf(button);
     element.appendChild(title);
 
-    element.addEventListener("mouseenter", clearHide);
-    element.addEventListener("mouseleave", scheduleHide);
     document.body.appendChild(element);
     flyout = element;
     activeButton = button;

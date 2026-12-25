@@ -1229,10 +1229,13 @@ function renderTop() {
     t = !!STATUS.running;
   (($("nav-accounts-count").textContent = e.all),
     ($("nav-accounts-count").style.display = e.all ? "" : "none"),
+    ($("nav-accounts-count").classList.toggle("has-attention", e.attention > 0)),
     ($("h-online").textContent = e.online),
     ($("h-total").textContent = e.all),
-    ($("h-online-bar").style.width =
-      (e.all ? Math.round((e.online / e.all) * 100) : 0) + "%"),
+    ($("h-online-bar").style.setProperty(
+      "--online-fill",
+      (e.all ? Math.round((e.online / e.all) * 100) : 0) + "%"
+    )),
     renderAccountFilters(e),
     syncRunningClock(),
     (() => {

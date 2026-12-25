@@ -110,67 +110,38 @@
   color: #e5e7eb;
 }
 
-.side-collapse-btn {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+/* #nav lifts specificity above `.nav button` so the toggle stays a centered
+   square instead of inheriting the 36px padded button box and accent hover. */
+#nav .side-collapse-btn {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   color: #6c7079;
+  outline: none;
   cursor: pointer;
 }
 
-.side-collapse-btn:hover {
+#nav .side-collapse-btn svg {
+  width: 14px;
+  height: 14px;
+  color: inherit;
+  fill: currentColor;
+  opacity: 1;
+}
+
+/* Hover only — matching `.nav-item:hover`, never `:focus` so clicking
+   does not leave the button highlighted until the window is clicked again. */
+#nav .side-collapse-btn:hover {
+  background: var(--surface-nav);
   color: var(--text);
 }
 
-.side-collapse-btn svg {
-  width: 14px;
-  height: 14px;
-}
-
-/* --- Collapsed rail: icons only ---------------------------------------- */
-
-.is-sidebar-collapsed #nav.nav {
-  align-items: center;
-  gap: 8px;
-}
-
-.is-sidebar-collapsed .nav-section {
-  width: 100%;
-  justify-items: center;
-  gap: 4px;
-}
-
-.is-sidebar-collapsed .nav-section-head {
-  width: 100%;
-  justify-content: center;
-  padding: 0;
-}
-
-.is-sidebar-collapsed .nav-section-label {
-  display: none;
-}
-
-.is-sidebar-collapsed .nav-item {
-  width: 36px;
-  min-height: 36px;
-  justify-content: center;
-  padding: 0;
-  border-radius: 9px;
-}
-
-.is-sidebar-collapsed .nav-item .nav-text,
-.is-sidebar-collapsed .nav-item .nav-badge {
-  display: none;
-}
-
-.is-sidebar-collapsed .nav-item > svg {
-  width: 20px;
-  height: 20px;
-  flex-basis: 20px;
+#nav .side-collapse-btn:hover svg {
+  color: #c9ccd4;
 }

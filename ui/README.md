@@ -27,9 +27,9 @@ The file `desktop/ui_dashboard.py` serves this folder at `/` and `/ui/`. The ser
 | `runtime/updateNotice.js` | Update toast. | `services/app_version_check.py`, `services/app_updater.py`. |
 | `runtime/customUi.js` | Misc UI extracted from `ui_dashboard.py`. |  |
 | `runtime/hoverScrollbar.js`, `runtime/zoomLock.js` | Scroll/zoom polish. |  |
-| `runtime/sidebarFlyout.js` | Collapse the sidebar to logo + icons; hover flyout shows the hidden sub-items. | `styles/sidebar-collapse.css`. |
+| `runtime/sidebarFlyout.js` | Collapse the sidebar to an icon rail; hover shows a compact label tooltip. | `styles/sidebar-collapse.css`. |
 | `styles/*.css` (13) | Split theme: `base-layout`, `navigation`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive`, etc. |  |
-| `styles/sidebar-collapse.css` | Brand row, collapsed icon rail, hover flyout + connector lines. | `runtime/sidebarFlyout.js`. |
+| `styles/sidebar-collapse.css` | Collapsed icon rail, account-count pill, vertical Session card, compact hover label. | `runtime/sidebarFlyout.js`. |
 | `styles/titlebar.css` | Custom web title bar layout/colors/buttons (hidden in browser fallback). | `titlebar.js`, `index.html`. |
 | `fonts/` | `woff2` webfonts (sources: `assets/fonts/` + `OFL.txt`). |  |
 

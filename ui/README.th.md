@@ -27,9 +27,9 @@
 | `runtime/updateNotice.js` | toast อัปเดต | `services/app_version_check.py`, `services/app_updater.py` |
 | `runtime/customUi.js` | UI เบ็ดเตล็ดแยกจาก `ui_dashboard.py` |  |
 | `runtime/hoverScrollbar.js`, `runtime/zoomLock.js` | เก็บงาน scroll/zoom |  |
-| `runtime/sidebarFlyout.js` | ย่อ sidebar ให้เหลือโลโก้ + ไอคอน; ชี้แล้วเด้งรายการย่อยผ่าน flyout | `styles/sidebar-collapse.css` |
+| `runtime/sidebarFlyout.js` | ย่อ sidebar เป็นแถบไอคอน; ชี้แล้วโชว์ชื่อแบบกระชับ | `styles/sidebar-collapse.css` |
 | `styles/*.css` (13) | ธีมแยกส่วน: `base-layout`, `navigation`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive` ฯลฯ |  |
-| `styles/sidebar-collapse.css` | แถบโลโก้, rail แบบย่อ, flyout + เส้นเชื่อมรายการ | `runtime/sidebarFlyout.js` |
+| `styles/sidebar-collapse.css` | แถบไอคอนแบบย่อ, ป้ายจำนวนบัญชี, การ์ด Session แนวตั้ง, ป้ายชื่อตอนชี้ | `runtime/sidebarFlyout.js` |
 | `styles/titlebar.css` | เลย์เอาต์/สี/ปุ่มของ title bar เว็บ (ซ่อนใน browser fallback) | `titlebar.js`, `index.html` |
 | `fonts/` | เว็บฟอนต์ `woff2` (ต้นฉบับ: `assets/fonts/` + `OFL.txt`) |  |
 

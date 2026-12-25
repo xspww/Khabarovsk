@@ -10,7 +10,7 @@ from typing import Any, NamedTuple
 
 from core import flog_kv
 from desktop.console_icon import APP_ICON_FILE
-from domain.theme import color as theme_color
+from domain.theme import DEFAULT_THEME, color as theme_color, set_theme, theme_ids
 from infra.app_paths import APP_DATA_DIR, APP_NAME, APP_ROOT_DIR, CACHE_DIR, resource_path
 
 # Evergreen WebView2 bootstrapper (~2MB downloader, Microsoft official).
@@ -320,9 +320,6 @@ def _shell_qss(border: bool) -> str:
     )
 
 
-_SHELL_QSS_NORMAL = _shell_qss(border=True)
-_SHELL_QSS_MAXIMIZED = _shell_qss(border=False)
-
 _WM_NCLBUTTONDOWN = 0x00A1
 _HTCAPTION = 2
 
@@ -479,9 +476,43 @@ def _eval_page_js(view: Any, script: str) -> None:
         "intentional: ignore exception"
 
 
+def _apply_shell_theme(window: Any, container: Any, view: Any, theme_id: str) -> bool:
+    """Apply a theme id to the Qt shell and the Python palette."""
+    try:
+        set_theme(str(theme_id))
+    except ValueError:
+        return False
+    bg = theme_color("shell_bg")
+    try:
+        window.setStyleSheet(f"QMainWindow {{ background: {bg}; }}")
+    except Exception:
+        "intentional: ignore exception"
+    try:
+        container.setStyleSheet(_shell_qss(not bool(window.isMaximized())))
+    except Exception:
+        "intentional: ignore exception"
+    try:
+        view.setStyleSheet(f"#CronusWebView {{ background: {bg}; border: 0; }}")
+    except Exception:
+        "intentional: ignore exception"
+    return True
+
+
+def _saved_theme() -> str:
+    try:
+        from config.store import ConfigManager
+
+        saved = str(ConfigManager().get("theme", DEFAULT_THEME) or DEFAULT_THEME)
+        if saved in theme_ids():
+            return saved
+    except Exception as exc:
+        flog_kv("MAIN", "desktop_theme_load_failed", "debug", error=str(exc))
+    return DEFAULT_THEME
+
+
 def _sync_chrome(window: Any, container: Any, view: Any, maximized: bool) -> None:
     try:
-        container.setStyleSheet(_SHELL_QSS_MAXIMIZED if maximized else _SHELL_QSS_NORMAL)
+        container.setStyleSheet(_shell_qss(not maximized))
     except Exception:
         "intentional: ignore exception"
     _apply_windows_rounded_corners(window, maximized=maximized)
@@ -533,13 +564,17 @@ def _build_main_window(
     def _window_action(action: str) -> bool:
         return _dispatch_window_action(window, action)
 
+    def _set_theme(theme_id: str) -> bool:
+        # `container` is created below before any JS bridge call can arrive.
+        return _apply_shell_theme(window, container, view, str(theme_id))
+
     # Opaque WebView2 view: no translucency, no alpha compositing.
     # This is the main RAM/CPU win vs the old transparent QWebEngineView.
     # The HTML title bar drives frameless window ops through js_apis.
     view = qt.QtWebView2Widget(
         parent=window,
         url=str(url or ""),
-        js_apis={"windowAction": _window_action},
+        js_apis={"windowAction": _window_action, "setTheme": _set_theme},
     )
     view.setObjectName("CronusWebView")
     view.setStyleSheet(f"#CronusWebView {{ background: {theme_color('shell_bg')}; border: 0; }}")
@@ -548,7 +583,7 @@ def _build_main_window(
     container.setAttribute(qt.Qt.WidgetAttribute.WA_StyledBackground, True)
     # Single outer edge: Qt draws the 1px border, square corners.
     # The web `.app` is flat (no border / radius / inset ring).
-    container.setStyleSheet(_SHELL_QSS_NORMAL)
+    container.setStyleSheet(_shell_qss(border=True))
     return window, view, container
 
 
@@ -724,6 +759,7 @@ class DesktopWindow:
     ) -> bool:
         # Must run before any widget construction: see _resolve_stdlib_executors.
         _resolve_stdlib_executors()
+        set_theme(_saved_theme())
         runtime_version = _ensure_webview2_runtime()
         if not runtime_version:
             # Clean machine where the user declined / is offline / install

@@ -153,22 +153,22 @@
     if (document.getElementById("cronus-updating-overlay")) return;
     try {
       let st = document.createElement("style");
-      st.textContent = "#cronus-updating-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(11,12,16,.94);animation:cronus-ov-in .25s ease}"
+      st.textContent = "#cronus-updating-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--scrim);animation:cronus-ov-in .25s ease}"
         + "@keyframes cronus-ov-in{from{opacity:0}to{opacity:1}}"
-        + "#cronus-updating-overlay .cronus-updating-box{width:min(420px,calc(100vw - 48px));background:#0f1117;border:1px solid rgba(99,102,241,.35);border-radius:14px;padding:28px 30px;animation:cronus-box-in .35s cubic-bezier(.16,1,.3,1)}"
+        + "#cronus-updating-overlay .cronus-updating-box{width:min(420px,calc(100vw - 48px));background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;padding:28px 30px;animation:cronus-box-in .35s cubic-bezier(.16,1,.3,1)}"
         + "@keyframes cronus-box-in{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}"
-        + "#cronus-updating-overlay .cronus-updating-prompt{font-family:var(--mono,monospace);font-size:12px;color:#6366f1;margin-bottom:10px}"
-        + "#cronus-updating-overlay .cronus-updating-title{font-size:17px;font-weight:800;color:#f2f3f5;letter-spacing:-.01em}"
-        + "#cronus-updating-overlay .cronus-updating-track{position:relative;height:8px;border-radius:99px;background:#23252d;margin-top:18px;overflow:hidden}"
-        + "#cronus-updating-overlay .cronus-updating-fill{height:100%;width:0%;border-radius:99px;background:#6366f1;transition:width .4s ease;overflow:hidden;position:relative}"
-        + "#cronus-updating-overlay .cronus-updating-fill:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.35) 50%,transparent 80%);animation:cronus-shimmer 1.4s linear infinite}"
+        + "#cronus-updating-overlay .cronus-updating-prompt{font-family:var(--mono,monospace);font-size:12px;color:var(--accent-strong);margin-bottom:10px}"
+        + "#cronus-updating-overlay .cronus-updating-title{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em}"
+        + "#cronus-updating-overlay .cronus-updating-track{position:relative;height:8px;border-radius:99px;background:var(--overlay-deep);margin-top:18px;overflow:hidden}"
+        + "#cronus-updating-overlay .cronus-updating-fill{height:100%;width:0%;border-radius:99px;background:var(--accent);transition:width .4s ease;overflow:hidden;position:relative}"
+        + "#cronus-updating-overlay .cronus-updating-fill:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,var(--highlight-border) 50%,transparent 80%);animation:cronus-shimmer 1.4s linear infinite}"
         + "@keyframes cronus-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}"
-        + "#cronus-updating-overlay .cronus-updating-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-family:var(--mono,monospace);font-size:11.5px;color:#8d9099}"
-        + "#cronus-updating-overlay .cronus-updating-dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#6366f1;margin-left:4px;animation:cronus-blink 1.2s infinite}"
+        + "#cronus-updating-overlay .cronus-updating-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-family:var(--mono,monospace);font-size:11.5px;color:var(--sub)}"
+        + "#cronus-updating-overlay .cronus-updating-dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:4px;animation:cronus-blink 1.2s infinite}"
         + "#cronus-updating-overlay .cronus-updating-dots i:nth-child(2){animation-delay:.2s}"
         + "#cronus-updating-overlay .cronus-updating-dots i:nth-child(3){animation-delay:.4s}"
         + "@keyframes cronus-blink{0%,100%{opacity:.25}50%{opacity:1}}"
-        + "#cronus-updating-overlay .cronus-updating-sub{font-size:12px;color:#6c7079;margin-top:12px;line-height:1.6}";
+        + "#cronus-updating-overlay .cronus-updating-sub{font-size:12px;color:var(--text-dim);margin-top:12px;line-height:1.6}";
       document.head.appendChild(st);
       let ov = document.createElement("div");
       ov.id = "cronus-updating-overlay";

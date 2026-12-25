@@ -59,7 +59,7 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: var(--text-soft);
+  color: var(--sub);
   outline: none;
   cursor: pointer;
 }
@@ -72,12 +72,12 @@
 }
 
 .is-sidebar-collapsed #nav .side-collapse-btn:hover {
-  background: var(--surface-nav);
-  color: var(--text-bright);
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
 .is-sidebar-collapsed #nav .side-collapse-btn:hover svg {
-  color: var(--text-bright);
+  color: var(--text);
 }
 
 /* --- Nav icons --------------------------------------------------------- */
@@ -97,17 +97,17 @@
   width: 19px;
   height: 19px;
   flex: 0 0 19px;
-  color: var(--text-soft);
+  color: var(--sub);
   opacity: 1;
 }
 
 .is-sidebar-collapsed .nav-item:hover > svg,
 .is-sidebar-collapsed .nav-item.active > svg {
-  color: var(--text-bright);
+  color: var(--text);
 }
 
 .is-sidebar-collapsed .nav-item.active {
-  background: var(--surface-nav-active);
+  background: var(--surface-hover);
   border-color: transparent;
   box-shadow: none;
 }
@@ -132,8 +132,8 @@
   height: 16px;
   padding: 0 4px;
   border-radius: 5px;
-  background: var(--surface-tint);
-  border: 1px solid var(--accent-deep);
+  background: var(--surface-hover);
+  border: 1px solid var(--accent-line);
   color: var(--text);
   font: 800 9px var(--mono);
   line-height: 1;
@@ -143,9 +143,9 @@
 
 /* Orange only when at least one account needs attention. */
 #nav-accounts-count.has-attention {
-  background: var(--badge-orange-deep) !important;
+  background: var(--badge-orange-bg) !important;
   border-color: var(--badge-orange-text) !important;
-  color: var(--badge-orange-soft) !important;
+  color: var(--badge-orange-text) !important;
 }
 
 /* --- Bare vertical online meter (no box, no session clock) -------------- */
@@ -186,7 +186,7 @@
 .is-sidebar-collapsed .status-online-line {
   display: contents;
   font: 600 9px var(--font);
-  color: var(--text-soft);
+  color: var(--sub);
   white-space: nowrap;
 }
 
@@ -247,7 +247,7 @@
   border-radius: 7px;
   background: var(--surface-raised);
   box-shadow: 0 8px 24px var(--shadow);
-  color: var(--text-bright);
+  color: var(--text);
   font: 600 12px var(--font);
   white-space: nowrap;
   pointer-events: none;

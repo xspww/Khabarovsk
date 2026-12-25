@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const THEMES = ["dark"];
+  const THEMES = ["dark", "light"];
   const DEFAULT_THEME = "dark";
   const STORAGE_KEY = "cronus_theme";
 
@@ -25,7 +25,18 @@
   function apply(themeId, persist) {
     const id = THEMES.includes(themeId) ? themeId : DEFAULT_THEME;
     document.documentElement.setAttribute("data-theme", id);
+    const logo = document.getElementById("cronus-status-icon");
+    if (logo)
+      logo.src =
+        id === "light" ? "/assets/cronus-black.png" : "/assets/cronus-white.png";
     if (persist) safeSet(STORAGE_KEY, id);
+    // Keep the native Qt window shell in sync through the typed qtwebview2 bridge.
+    const api = window.qtwebview2 && window.qtwebview2.api;
+    if (api && typeof api.setTheme === "function") {
+      try {
+        Promise.resolve(api.setTheme(id)).catch(() => {});
+      } catch (_) { /* ignore */ }
+    }
     document.dispatchEvent(new CustomEvent("cronus:themechange", { detail: { theme: id } }));
     return id;
   }

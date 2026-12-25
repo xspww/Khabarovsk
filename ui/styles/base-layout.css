@@ -169,7 +169,7 @@ html.cronus-maximized .app {
   justify-content:space-between;
   gap:12px;
   border-bottom:1px solid var(--border-soft);
-  background:var(--surface-deep)
+  background:var(--bg)
 }
 .page-head .title {
   font-size:14px;
@@ -202,7 +202,7 @@ h1 {
   font-size:12px
 }
 .modal,.panel,.settings-card,.shell,.side-status {
-  background:var(--panel);
+  background:var(--surface-raised);
   border:1px solid var(--border);
   border-radius:8px;
   box-shadow:var(--shadow);

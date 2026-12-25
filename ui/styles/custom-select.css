@@ -37,9 +37,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 12px;
-  border: 1px solid var(--border-input);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: var(--input-bg);
+  background: var(--surface);
   color: var(--text);
   font: 700 13px var(--font);
   text-align: left;
@@ -48,8 +48,8 @@
 
 .custom-select-button:hover,.custom-select.is-open .custom-select-button{
   border-color: var(--border-hover);
-  background: var(--panel2);
-  color: var(--text-bright);
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
 .custom-select-button:focus-visible{
@@ -89,10 +89,10 @@
   overflow: auto;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--surface-raised);
   box-shadow: 0 18px 38px var(--shadow-strong);
   scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar) var(--panel);
+  scrollbar-color: var(--scrollbar) var(--surface-raised);
 }
 
 .custom-select.is-open .custom-select-menu{
@@ -105,12 +105,12 @@
 }
 
 .custom-select-menu::-webkit-scrollbar-track{
-  background: var(--panel);
+  background: var(--surface-raised);
 }
 
 .custom-select-menu::-webkit-scrollbar-thumb{
   background: var(--scrollbar);
-  border: 3px solid var(--panel);
+  border: 3px solid var(--surface-raised);
   border-radius: 999px;
 }
 
@@ -129,7 +129,7 @@
 
 .custom-select-option:hover,.custom-select-option.is-selected{
   background: var(--surface-hover);
-  color: var(--text-bright);
+  color: var(--text);
 }
 
 .custom-select-option.is-selected::after{

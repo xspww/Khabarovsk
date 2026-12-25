@@ -30,7 +30,7 @@
 | `runtime/sidebarFlyout.js` | ย่อ sidebar เป็นแถบไอคอน; ชี้แล้วโชว์ชื่อแบบกระชับ | `styles/sidebar-collapse.css` |
 | `styles/*.css` (12) | ธีมแยกส่วน: `tokens`, `base-layout`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive` ฯลฯ |  |
 | `styles/tokens.css` | แหล่งรวมสีทั้งหมด: `:root` (ธีม dark เริ่มต้น) + บล็อก `[data-theme="..."]` | `runtime/theme.js`, `domain/theme.py` |
-| `runtime/theme.js` | ตัวจัดการธีมกลาง: ตั้ง `data-theme`, จำค่าที่เลือก, ส่ง event `cronus:themechange` | `styles/tokens.css`, `desktop/ui_dashboard.py` |
+| `runtime/theme.js` | ตัวจัดการธีมกลาง: ตั้ง `data-theme`, จำค่าที่เลือก, ซิงก์สีหน้าต่าง Qt ผ่าน `window.qtwebview2.api.setTheme`, ส่ง event `cronus:themechange` | `styles/tokens.css`, `desktop/ui_dashboard.py`, `desktop/webview_window.py` |
 | `styles/sidebar-collapse.css` | แถบไอคอนแบบย่อ, ป้ายจำนวนบัญชี, การ์ด Session แนวตั้ง, ป้ายชื่อตอนชี้ | `runtime/sidebarFlyout.js` |
 | `styles/titlebar.css` | เลย์เอาต์/สี/ปุ่มของ title bar เว็บ (ซ่อนใน browser fallback) | `titlebar.js`, `index.html` |
 | `fonts/` | เว็บฟอนต์ `woff2` (ต้นฉบับ: `assets/fonts/` + `OFL.txt`) |  |
@@ -42,7 +42,8 @@
 วิธีแก้สี: แก้โทเคนใน `styles/tokens.css` และค่าที่ตรงกันใน `domain/theme.py` วิธีเพิ่มธีมใหม่:
 1. เพิ่มบล็อก `[data-theme="my-theme"]` ใน `styles/tokens.css` โดยเขียนทับเฉพาะโทเคนที่ต่างจากเดิม
 2. ลงทะเบียน `"my-theme"` ใน `THEMES` ของ `runtime/theme.js` และ `THEMES` ของ `domain/theme.py`
-3. เปลี่ยนธีมด้วย `window.CronusTheme.set("my-theme")`
+3. เพิ่ม `<option value="my-theme">` ใน select Theme ของ `index.html` (`cronus-theme-card`) พร้อมคำแปลใน `runtime/language.js`
+4. เปลี่ยนธีมใน Cronus Manager → รูปลักษณ์ หรือด้วย `window.CronusTheme.set("my-theme")`
 
 หลังแก้ CSS/JS ต้อง bump `?v=` ตามที่ระบุใน `AGENTS.md`
 

@@ -30,7 +30,7 @@ The file `desktop/ui_dashboard.py` serves this folder at `/` and `/ui/`. The ser
 | `runtime/sidebarFlyout.js` | Collapse the sidebar to an icon rail; hover shows a compact label tooltip. | `styles/sidebar-collapse.css`. |
 | `styles/*.css` (12) | Split theme: `tokens`, `base-layout`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive`, etc. |  |
 | `styles/tokens.css` | Single source of truth for all colors: `:root` dark palette + `[data-theme="..."]` blocks. | `runtime/theme.js`, `domain/theme.py` |
-| `runtime/theme.js` | Central theme controller: applies `data-theme`, persists selection, emits `cronus:themechange`. | `styles/tokens.css`, `desktop/ui_dashboard.py` |
+| `runtime/theme.js` | Central theme controller: applies `data-theme`, persists selection, syncs the Qt shell via `window.qtwebview2.api.setTheme`, emits `cronus:themechange`. | `styles/tokens.css`, `desktop/ui_dashboard.py`, `desktop/webview_window.py` |
 | `styles/sidebar-collapse.css` | Collapsed icon rail, account-count pill, vertical Session card, compact hover label. | `runtime/sidebarFlyout.js`. |
 | `styles/titlebar.css` | Custom web title bar layout/colors/buttons (hidden in browser fallback). | `titlebar.js`, `index.html`. |
 | `fonts/` | `woff2` webfonts (sources: `assets/fonts/` + `OFL.txt`). |  |
@@ -42,7 +42,8 @@ All colors live in one place: `styles/tokens.css` (`:root` = default dark theme,
 To change a color: edit its token in `styles/tokens.css` and matching entry in `domain/theme.py`. To add a theme:
 1. Add a `[data-theme="my-theme"]` block in `styles/tokens.css` overriding only the tokens that differ.
 2. Register `"my-theme"` in `THEMES` in `runtime/theme.js` and `THEMES` in `domain/theme.py`.
-3. Select it with `window.CronusTheme.set("my-theme")`.
+3. Add an `<option value="my-theme">` to the Theme select in `index.html` (`cronus-theme-card`) and its label to `runtime/language.js`.
+4. Select it in Cronus Manager → Appearance, or with `window.CronusTheme.set("my-theme")`.
 
 After editing CSS/JS, bump the corresponding `?v=` cache buster (see `AGENTS.md`).
 

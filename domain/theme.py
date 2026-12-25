@@ -30,9 +30,31 @@ THEMES: dict[str, dict[str, str]] = {
         "hold_patch": "#f0c76f",
         "recovery_idle": "#a1a1aa",
         "waiting_lua": "#38bdf8",
-        # Qt window shell (desktop/webview_window.py)
-        "shell_bg": "#0b0c10",
-        "shell_border": "#20232c",
+        # Qt window shell (desktop/webview_window.py) — matches --bg / --border-strong
+        "shell_bg": "#151515",
+        "shell_border": "#333333",
+    },
+    "light": {
+        # Status colors use darker shades for contrast on light surfaces.
+        "state_idle": "#6b7280",
+        "state_ready": "#2563eb",
+        "state_queued": "#7c3aed",
+        "state_launching": "#b45309",
+        "state_verify": "#b45309",
+        "state_in_game": "#15803d",
+        "state_crash": "#dc2626",
+        "state_failed": "#dc2626",
+        "state_network_lost": "#c2410c",
+        "state_cooldown": "#6b7280",
+        "hold_retry": "#c2410c",
+        "hold_error": "#dc2626",
+        "hold_warn": "#a16207",
+        "hold_patch": "#a16207",
+        "recovery_idle": "#71717a",
+        "waiting_lua": "#0369a1",
+        # Qt window shell (desktop/webview_window.py) — matches --bg / --border-strong
+        "shell_bg": "#f4f4f4",
+        "shell_border": "#d6d6d6",
     },
 }
 
@@ -51,6 +73,7 @@ def current_theme() -> str:
 
 
 def set_theme(theme_id: str) -> str:
+    global _current
     with _LOCK:
         if theme_id not in THEMES:
             raise ValueError(f"unknown theme: {theme_id!r}")

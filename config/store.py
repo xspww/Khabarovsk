@@ -178,6 +178,7 @@ DEFAULTS: dict[str, Any] = {
     "discord_client_id":             "",
     "discord_show_accounts":         True,
     "discord_show_game":             True,
+    "theme":                         "dark",
     "accounts":                 [],
     "runtime_state":            {},
 }

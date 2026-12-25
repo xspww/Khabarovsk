@@ -24,16 +24,34 @@ class ThemePaletteTests(unittest.TestCase):
         self.assertEqual(color("state_idle"), "#6b7280")
         self.assertEqual(color("hold_retry"), "#f97316")
         self.assertEqual(color("waiting_lua"), "#38bdf8")
-        self.assertEqual(color("shell_bg"), "#0b0c10")
+        self.assertEqual(color("shell_bg"), "#151515")
 
     def test_palette_returns_copy(self):
         p = palette()
         p["state_idle"] = "#000000"
         self.assertEqual(color("state_idle"), "#6b7280")
 
+    def test_light_theme_palette(self):
+        set_theme("light")
+        self.assertEqual(current_theme(), "light")
+        self.assertEqual(color("shell_bg"), "#f4f4f4")
+        self.assertEqual(color("shell_border"), "#d6d6d6")
+
     def test_unknown_theme_rejected(self):
         with self.assertRaises(ValueError):
             set_theme("does-not-exist")
+
+    def test_theme_api_normalization(self):
+        from fastapi import HTTPException
+
+        import api_routes.config_routes as routes
+
+        updates = {"theme": "light"}
+        routes._normalize_theme(updates)
+        self.assertEqual(updates["theme"], "light")
+        self.assertEqual(current_theme(), "light")
+        with self.assertRaises(HTTPException):
+            routes._normalize_theme({"theme": "does-not-exist"})
 
     def test_unknown_token_falls_back_to_empty(self):
         self.assertEqual(color("nonexistent_token"), "")

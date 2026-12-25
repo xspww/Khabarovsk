@@ -1,15 +1,15 @@
-@import url("./styles/tokens.css?v=theme-1");
-@import url("./styles/base-layout.css?v=base-layout-3");
-@import url("./styles/controls-tables.css?v=controls-tables-3");
-@import url("./styles/cards-modals-responsive.css?v=grid-12");
-@import url("./styles/theme-overrides.css?v=theme-overrides-10");
-@import url("./styles/accounts-dashboard.css?v=grid-46");
-@import url("./styles/reference-sidebar.css?v=reference-sidebar-20");
-@import url("./styles/sidebar-collapse.css?v=sidebar-collapse-16");
-@import url("./styles/custom-select.css?v=grid-10");
-@import url("./styles/queue-card.css?v=grid-52");
-@import url("./styles/update-notice.css?v=3");
-@import url("./styles/nav-flat.css?v=16");
+@import url("./styles/tokens.css?v=tokens-67");
+@import url("./styles/base-layout.css?v=tokens-67");
+@import url("./styles/controls-tables.css?v=tokens-67");
+@import url("./styles/cards-modals-responsive.css?v=tokens-67");
+@import url("./styles/theme-overrides.css?v=tokens-67");
+@import url("./styles/accounts-dashboard.css?v=tokens-67");
+@import url("./styles/reference-sidebar.css?v=tokens-67");
+@import url("./styles/sidebar-collapse.css?v=tokens-67");
+@import url("./styles/custom-select.css?v=tokens-67");
+@import url("./styles/queue-card.css?v=tokens-67");
+@import url("./styles/update-notice.css?v=tokens-67");
+@import url("./styles/nav-flat.css?v=tokens-67");
 
 /* Overlay scrollbars: sidebar nav + main. Native scrollbars take zero
    space (no gutter, no layout shift); hoverScrollbar.js draws a floating
@@ -47,12 +47,12 @@
   top: 0;
   height: 24px;
   border-radius: 999px;
-  background: var(--scrollbar-edge);
+  background: var(--scrollbar);
   cursor: pointer;
   pointer-events: auto;
 }
 .edge-scroll-thumb:hover {
-  background: var(--scrollbar-edge-hover);
+  background: var(--scrollbar-hover);
 }
 
 /* Uniform weight: hierarchy by size only, never bold. */

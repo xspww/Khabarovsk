@@ -20,7 +20,7 @@ import {
   applySolarStaticIcons,
   solarIcon,
 } from "../components/icons.js?v=icons-3";
-import { bindDashboardEvents } from "../events/bindings.js?v=grid-26";
+import { bindDashboardEvents } from "../events/bindings.js?v=grid-27";
 import {
   renderSettingsPanel,
   renderPerformancePanel,
@@ -494,7 +494,8 @@ function cronusSettingsChanged() {
     checked("cronus-discord-enabled") !== !!CONFIG.discord_presence_enabled ||
     checked("cronus-discord-show-accounts") !==
       (CONFIG.discord_show_accounts !== !1) ||
-    checked("cronus-discord-show-game") !== (CONFIG.discord_show_game !== !1)
+    checked("cronus-discord-show-game") !== (CONFIG.discord_show_game !== !1) ||
+    valueOf("cronus-theme") !== (CONFIG.theme || "dark")
   );
 }
 function performanceSettingsChanged() {
@@ -802,6 +803,22 @@ function applyCronusBootToggles() {
     }
   } catch {}
 }
+let CRONUS_THEME_INIT = false;
+function applyCronusTheme(savedTheme, force = false) {
+  const theme = savedTheme === "light" ? "light" : "dark";
+  const el = $("cronus-theme");
+  if (force || !SETTINGS_DIRTY.cronus) {
+    if (el) el.value = theme;
+    if (
+      window.CronusTheme &&
+      window.CronusTheme.current() !== theme &&
+      (!CRONUS_THEME_INIT || force)
+    ) {
+      window.CronusTheme.set(theme);
+    }
+    CRONUS_THEME_INIT = true;
+  }
+}
 function loadConfiguredGamePlace() {
   const place =
     CONFIG.game_place_id ||
@@ -814,6 +831,7 @@ function loadConfiguredGamePlace() {
 async function loadConfig() {
   CONFIG = await api("/config");
   applyCronusBootToggles();
+  applyCronusTheme(CONFIG.theme);
   try {
     pullColWidthsFromConfig();
   } catch {}
@@ -1024,6 +1042,7 @@ function resetCronusSettings() {
         c.discord_show_accounts !== !1;
     if ($("cronus-discord-show-game"))
       $("cronus-discord-show-game").checked = c.discord_show_game !== !1;
+    applyCronusTheme(c.theme, true);
     renderAccountsTable();
   } catch (_) {}
   updateSaveState("cronus");
@@ -1039,6 +1058,7 @@ async function saveCronusSettings() {
     discord_presence_enabled: checked("cronus-discord-enabled"),
     discord_show_accounts: checked("cronus-discord-show-accounts"),
     discord_show_game: checked("cronus-discord-show-game"),
+    theme: valueOf("cronus-theme") || "dark",
   };
   try {
     await api("/config", "POST", p);
@@ -1046,6 +1066,7 @@ async function saveCronusSettings() {
       await api("/startup/apply", "POST", { enabled: !!p.start_on_boot });
     } catch (_) {}
     CONFIG = { ...CONFIG, ...p };
+    applyCronusTheme(CONFIG.theme, true);
     clearDirty("cronus");
     toast("Cronus Manager saved");
     try {
@@ -1672,7 +1693,7 @@ async function toggleFinishedAccounts() {
         );
   (modal(
     "Mark Finished",
-    `<div style="color:#8d9099;font-size:13px;line-height:1.5">${l}</div>`,
+    `<div style="color:var(--sub);font-size:13px;line-height:1.5">${l}</div>`,
     '<button class="btn ghost" id="fin-sel-cancel">Cancel</button><button class="btn good" id="fin-sel-confirm">Mark Finished</button>',
   ),
     ($("fin-sel-cancel").onclick = closeModal),
@@ -2798,7 +2819,7 @@ async function deleteSelectedAccounts() {
       : `Delete <b>${n.length} accounts</b>? This cannot be undone.`;
   (modal(
     "Delete accounts",
-    `<div style="color:#8d9099;font-size:13px;line-height:1.5">${label}</div>`,
+    `<div style="color:var(--sub);font-size:13px;line-height:1.5">${label}</div>`,
     '<button class="btn ghost" id="del-sel-cancel">Cancel</button><button class="btn danger" id="del-sel-confirm">Delete</button>',
   ),
     ($("del-sel-cancel").onclick = closeModal),

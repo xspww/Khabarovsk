@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img width="1124" height="843" alt="image" src="https://github.com/user-attachments/assets/9372db2c-b3ed-4be6-87c2-6772373664cb" />
+  <img width="1124" height="843" alt="แดชบอร์ด Cronus Launcher พร้อมบัญชีออนไลน์" src="docs/assets/dashboard.png" />
 </p>
 
 ---

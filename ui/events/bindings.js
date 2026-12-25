@@ -160,6 +160,13 @@ function wireCronusToggles(api) {
   bindChange(api, "cronus-discord-enabled", markSection(api, "cronus"));
   bindChange(api, "cronus-discord-show-accounts", markSection(api, "cronus"));
   bindChange(api, "cronus-discord-show-game", markSection(api, "cronus"));
+  bindChange(api, "cronus-theme", () => {
+    api.markDirty("cronus");
+    try {
+      const id = api.$("cronus-theme")?.value || "dark";
+      if (window.CronusTheme) window.CronusTheme.set(id);
+    } catch {}
+  });
 }
 
 function setGameMode(api, doc, button) {

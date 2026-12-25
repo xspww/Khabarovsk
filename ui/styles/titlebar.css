@@ -18,9 +18,9 @@ html.cronus-desktop .cronus-titlebar {
   gap: 6px;
   height: 40px;
   padding: 0 10px 0 12px;
-  background: var(--titlebar-bg);
-  border-bottom: 1px solid var(--titlebar-border);
-  color: var(--text-nav);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  color: var(--sub);
   font-family: var(--font);
   font-size: 12px;
   line-height: 1;
@@ -54,7 +54,7 @@ html.cronus-desktop .cronus-title {
   font-weight: 500 !important;
   line-height: 1;
   white-space: nowrap;
-  color: var(--titlebar-version);
+  color: var(--muted);
 }
 
 html.cronus-desktop .cronus-title .cronus-title-version {
@@ -78,10 +78,10 @@ html.cronus-desktop .cronus-win-btn {
   height: 26px;
   min-width: 34px;
   padding: 0;
-  border: 1px solid var(--border-chrome);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: var(--surface-nav);
-  color: var(--titlebar-btn-close);
+  background: var(--surface-raised);
+  color: var(--text-dim);
   cursor: pointer;
   transition:
     background-color 0.12s ease,
@@ -97,24 +97,24 @@ html.cronus-desktop .cronus-win-btn svg {
 }
 
 html.cronus-desktop .cronus-win-btn:hover {
-  background: var(--titlebar-btn-hover);
-  border-color: var(--titlebar-btn-border);
-  color: var(--text-bright);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
+  color: var(--text);
 }
 
 html.cronus-desktop .cronus-win-btn:active {
-  background: var(--titlebar-border);
+  background: var(--border);
 }
 
 html.cronus-desktop #cronus-win-close:hover {
-  background: var(--danger-bg);
-  border-color: var(--danger-border);
+  background: var(--danger-surface);
+  border-color: var(--border-strong);
   color: var(--danger-text);
 }
 
 html.cronus-desktop #cronus-win-close:active {
-  background: var(--danger-border);
-  border-color: var(--danger-border-hover);
+  background: var(--border-strong);
+  border-color: var(--border-hover);
 }
 
 html.cronus-desktop .cronus-win-btn .cronus-icon-restore {
@@ -144,10 +144,10 @@ html.cronus-desktop .cronus-lang-btn {
   gap: 6px;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid var(--border-chrome);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: var(--surface-nav);
-  color: var(--text-nav);
+  background: var(--surface-raised);
+  color: var(--sub);
   cursor: pointer;
   font-family: var(--font);
   font-size: 11px;
@@ -159,13 +159,13 @@ html.cronus-desktop .cronus-lang-btn {
 }
 
 html.cronus-desktop .cronus-lang-btn:hover {
-  background: var(--titlebar-btn-hover);
-  border-color: var(--titlebar-btn-border);
-  color: var(--text-bright);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
+  color: var(--text);
 }
 
 html.cronus-desktop .cronus-lang-btn:active {
-  background: var(--titlebar-border);
+  background: var(--border);
 }
 
 html.cronus-desktop .cronus-lang-flag {
@@ -202,9 +202,9 @@ html.cronus-desktop .cronus-lang-menu {
   z-index: 200;
   min-width: 132px;
   padding: 0;
-  border: 1px solid var(--border-chrome);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: var(--surface-nav);
+  background: var(--surface-raised);
   box-shadow: 0 8px 24px var(--shadow);
 }
 
@@ -221,7 +221,7 @@ html.cronus-desktop .cronus-lang-option {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--text-nav);
+  color: var(--sub);
   cursor: pointer;
   font-family: var(--font);
   font-size: 12px;
@@ -237,12 +237,12 @@ html.cronus-desktop .cronus-lang-option:last-child {
 }
 
 html.cronus-desktop .cronus-lang-option:hover {
-  background: var(--titlebar-btn-hover);
-  color: var(--text-bright);
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
 html.cronus-desktop .cronus-lang-option.is-selected {
-  color: var(--text-bright);
+  color: var(--text);
 }
 
 html.cronus-desktop .cronus-lang-option img {

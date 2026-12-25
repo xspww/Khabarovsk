@@ -3,26 +3,26 @@
   background:var(--surface-raised);
   border-radius:8px;
   padding:8px 12px;
-  color:var(--btn-text);
+  color:var(--text-body);
   font-size:12px;
   font-weight:600;
   transition:background .18s ease,border-color .18s ease,color .18s ease
 }
 .btn:hover:not(:disabled) {
   border-color:var(--border-hover);
-  background:var(--panel3);
-  color:var(--text-bright);
+  background:var(--surface-hover);
+  color:var(--text);
   box-shadow:none
 }
 .btn.good {
-  background:var(--accent-btn);
+  background:var(--accent);
   border-color:var(--accent);
-  color:var(--text-bright)
+  color:var(--on-accent)
 }
 .btn.good:hover:not(:disabled) {
   background:var(--accent-hover);
-  border-color:var(--accent-hover-border);
-  color:var(--text-bright)
+  border-color:var(--accent-hover);
+  color:var(--text)
 }
 .btn.ghost {
   background:var(--surface-raised);
@@ -30,14 +30,14 @@
   color:var(--sub)
 }
 .btn.danger {
-  background:var(--danger-bg);
-  border-color:var(--danger-border);
+  background:var(--danger-surface);
+  border-color:var(--border-strong);
   color:var(--danger-text)
 }
 .btn.danger:hover:not(:disabled) {
-  background:var(--danger-bg-hover);
-  border-color:var(--danger-border-hover);
-  color:var(--danger-text-hover)
+  background:var(--danger-surface);
+  border-color:var(--border-hover);
+  color:var(--danger-text)
 }
 .btn.has-icon {
   display:inline-flex;
@@ -55,7 +55,7 @@
   color:var(--accent-strong)
 }
 .guard-icon.stop {
-  color:var(--danger-rose)
+  color:var(--danger)
 }
 .savebar {
   justify-content:flex-end
@@ -88,21 +88,21 @@
   color:var(--sub)
 }
 .savebar .reset-action:hover:not(:disabled) {
-  background:var(--panel3);
+  background:var(--surface-hover);
   border-color:var(--border-hover);
-  color:var(--text-bright)
+  color:var(--text)
 }
 .btn.good.settings-dirty,.savebar .save-action,.savebar .save-action.settings-dirty {
-  background:var(--accent-btn);
+  background:var(--accent);
   border-color:var(--accent);
-  color:var(--text-bright);
+  color:var(--on-accent);
   box-shadow:none
 }
 .icon-btn,.small-btn {
   border:1px solid var(--border-strong);
   background:var(--surface-raised);
   border-radius:6px;
-  color:var(--icon-btn-text)
+  color:var(--sub)
 }
 .small-btn {
   height:28px;
@@ -119,18 +119,18 @@
   line-height:1
 }
 .icon-btn:hover:not(:disabled),.small-btn:hover:not(:disabled) {
-  background:var(--panel3);
+  background:var(--surface-hover);
   border-color:var(--border-hover);
-  color:var(--text-bright)
+  color:var(--text)
 }
 .icon-btn.danger:hover:not(:disabled),.icon-btn:hover:not(:disabled) {
-  border-color:var(--danger-border-hover);
+  border-color:var(--border-hover);
   color:var(--danger-text)
 }
 .desc-input,.input,.search,.textarea,select {
   width:100%;
-  border:1px solid var(--border-input);
-  background:var(--input-bg);
+  border:1px solid var(--border-strong);
+  background:var(--surface);
   border-radius:8px;
   padding:8px 10px;
   color:var(--text);
@@ -164,11 +164,11 @@
 }
 .field label {
   font-weight:700;
-  color:var(--text-secondary)
+  color:var(--text)
 }
 .field .hint {
   line-height:1.35;
-  color:var(--text-faint)
+  color:var(--text-dim)
 }
 .toggle-row {
   display:flex;
@@ -179,7 +179,7 @@
 }
 .toggle-row span {
   display:none;
-  color:var(--text-soft);
+  color:var(--sub);
   font-weight:500
 }
 .toggle-row input[type=checkbox] {
@@ -187,9 +187,9 @@
   -webkit-appearance:none;
   width:36px;
   height:18px;
-  border:1px solid var(--surface-hover-alt);
+  border:1px solid var(--surface-hover);
   border-radius:5px;
-  background:var(--surface-active);
+  background:var(--surface-hover);
   position:relative;
   outline:0;
   cursor:pointer;
@@ -204,17 +204,17 @@
   width:12px;
   height:12px;
   border-radius:3px;
-  background:var(--text-faint);
+  background:var(--text-dim);
   transition:transform .2s cubic-bezier(.3,1.35,.5,1),background .18s ease!important
 }
 .toggle-row input[type=checkbox]:checked {
   background:var(--accent);
-  border-color:var(--accent-bright)
+  border-color:var(--accent-hover)
 }
 .toggle-row input[type=checkbox]:checked::after {
   transform:translateX(18px);
-  background:var(--text-bright);
-  box-shadow:0 1px 3px var(--tint-shadow-30)
+  background:var(--on-accent);
+  box-shadow:0 1px 3px var(--tint-shadow-50)
 }
 .toggle-row input[type=checkbox]:disabled {
   opacity:.45;
@@ -268,7 +268,7 @@ thead th {
   top:0;
   z-index:2;
   height:36px;
-  background:var(--panel);
+  background:var(--surface-raised);
   color:var(--muted);
   font:700 10px var(--mono);
   text-transform:uppercase;
@@ -281,11 +281,11 @@ td,th {
 }
 tbody tr {
   height:48px;
-  border-bottom:1px solid var(--tint-line-08);
+  border-bottom:1px solid var(--tint-line-10);
   transition:background .18s ease
 }
 tbody tr.active,tbody tr:hover {
-  background:var(--surface-active);
+  background:var(--surface-hover);
   box-shadow:none
 }
 .num {
@@ -307,8 +307,8 @@ tbody tr.active,tbody tr:hover {
   width:27px;
   height:27px;
   border-radius:6px;
-  background:var(--panel2);
-  border:1px solid var(--surface-subtle);
+  background:var(--surface-raised);
+  border:1px solid var(--surface-hover);
   display:grid;
   place-items:center;
   font:700 10px var(--mono);
@@ -356,7 +356,7 @@ tbody tr.active,tbody tr:hover {
   border:1px solid transparent;
   border-radius:999px;
   padding:0 9px;
-  background:var(--surface-soft);
+  background:var(--surface-hover);
   color:var(--sub);
   font-weight:600;
   gap:6px;
@@ -374,13 +374,13 @@ tbody tr.active,tbody tr:hover {
   box-shadow:none
 }
 .status.idled {
-  background:var(--surface-soft);
-  border-color:var(--surface-blue-tint);
+  background:var(--surface-hover);
+  border-color:var(--surface-hover);
   color:var(--sub)
 }
 .status.online {
-  background:var(--ok-surface);
-  border-color:var(--ok-border);
+  background:var(--surface-hover);
+  border-color:var(--border-strong);
   color:var(--ok-text)
 }
 .status.online:before {
@@ -389,23 +389,23 @@ tbody tr.active,tbody tr:hover {
 }
 .status.queued {
   background:var(--badge-blue-bg);
-  border-color:var(--badge-blue-border);
-  color:var(--text-accent-soft)
+  border-color:var(--badge-blue-bg);
+  color:var(--accent-text)
 }
 .status.queued:before {
   background:var(--info)
 }
 .status.captcha {
   background:var(--badge-purple-bg);
-  border-color:var(--badge-purple-border);
+  border-color:var(--badge-purple-bg);
   color:var(--badge-purple-text)
 }
 .status.captcha:before {
-  background:var(--badge-purple-accent)
+  background:var(--badge-purple-text)
 }
 .status.cooldown,.status.network,.status.recovery {
   background:var(--badge-orange-bg);
-  border-color:var(--badge-orange-border);
+  border-color:var(--badge-orange-bg);
   color:var(--warn-text)
 }
 .status.cooldown:before,.status.network:before,.status.recovery:before {
@@ -413,15 +413,15 @@ tbody tr.active,tbody tr:hover {
 }
 .status.blocked {
   background:var(--badge-rose-bg);
-  border-color:var(--badge-rose-border);
+  border-color:var(--badge-rose-bg);
   color:var(--danger-text)
 }
 .status.blocked:before {
   background:var(--danger)
 }
 .status.invalid {
-  background:var(--badge-orange-deep);
-  border-color:var(--badge-orange-border-2);
+  background:var(--badge-orange-bg);
+  border-color:var(--badge-orange-bg);
   color:var(--badge-orange-text)
 }
 .status.invalid:before {
@@ -478,7 +478,7 @@ tbody tr.active,tbody tr:hover {
   margin:-4.5px 0 0;
   padding:0;
   background:var(--text);
-  border:1px solid var(--border-soft-2);
+  border:1px solid var(--border-hover);
   border-radius:3px;
   box-shadow:none;
   cursor:pointer;
@@ -486,10 +486,10 @@ tbody tr.active,tbody tr:hover {
 }
 .volume-level-row input[type=range]:hover::-webkit-slider-thumb {
   border-color:var(--accent);
-  background:var(--text-bright)
+  background:var(--text)
 }
 .volume-level-row input[type=range]:focus-visible {
-  outline:2px solid var(--tint-accent-45);
+  outline:2px solid var(--accent-tint);
   outline-offset:4px;
   border-radius:2px
 }
@@ -498,14 +498,14 @@ tbody tr.active,tbody tr:hover {
   height:10px;
   border-radius:3px;
   background:var(--text);
-  border:1px solid var(--border-soft-2);
+  border:1px solid var(--border-hover);
   box-shadow:none;
   cursor:pointer;
   box-sizing:border-box
 }
 .volume-level-row input[type=range]:hover::-moz-range-thumb {
   border-color:var(--accent);
-  background:var(--text-bright)
+  background:var(--text)
 }
 .volume-level-row input[type=range]::-moz-range-track {
   height:3px;

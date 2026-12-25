@@ -25,6 +25,7 @@ cronusManager.EDITABLE_IDS = [
   "cronus-discord-enabled",
   "cronus-discord-show-accounts",
   "cronus-discord-show-game",
+  "cronus-theme",
 ];
 
 // [element id, config key, default-when-missing]

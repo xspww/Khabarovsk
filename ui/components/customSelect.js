@@ -4,6 +4,7 @@ const SELECTORS = [
   "#ram-limit-preset",
   "#executor-selected",
   "#window-size-preset",
+  "#cronus-theme",
 ];
 const enhanced = new WeakMap();
 

@@ -10,8 +10,8 @@
   height: 32px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid var(--accent-deep);
-  background: var(--accent-glow-soft);
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
   color: var(--accent-text);
   font: 700 11px var(--mono);
   text-transform: uppercase;
@@ -28,9 +28,9 @@
   z-index: 1;
 }
 .cronus-update-btn:hover {
-  background: var(--accent-glow-mid);
+  background: var(--accent-soft);
   border-color: var(--accent-line);
-  color: var(--accent-text-soft-2);
+  color: var(--accent-text);
 }
 .cronus-update-btn:disabled {
   opacity: 0.75;
@@ -39,9 +39,9 @@
 /* A failed check stays visible so users can retry and see the reason. */
 .cronus-update-btn.is-check-failed {
   animation: none;
-  border-color: var(--warn-deep);
+  border-color: var(--warn-text);
   background: var(--warn-tint);
-  color: var(--warn-text-alt);
+  color: var(--warn-text);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -50,21 +50,21 @@
   animation: cronus-update-pulse 2.4s ease-in-out infinite;
 }
 @keyframes cronus-update-pulse {
-  0%, 100% { border-color: var(--accent-deep); }
+  0%, 100% { border-color: var(--accent-line); }
   50% { border-color: var(--accent); }
 }
 /* Downloading: indigo fill tracks --p with a shimmer sweep. */
 .cronus-update-btn.is-downloading {
   animation: none;
-  border-color: var(--accent-glow-strong);
-  color: var(--accent-text-bright);
+  border-color: var(--accent-soft);
+  color: var(--accent-text);
 }
 .cronus-update-btn.is-downloading::before {
   content: "";
   position: absolute;
   inset: 0;
   width: var(--p);
-  background: var(--accent-glow-border);
+  background: var(--accent-tint);
   transition: width 0.4s ease;
   z-index: 0;
 }
@@ -83,9 +83,9 @@
 /* Failed: muted red tint, no animation noise. */
 .cronus-update-btn.is-failed {
   animation: none;
-  border-color: var(--danger-deep);
-  background: var(--danger-rose-tint);
-  color: var(--danger-rose-text);
+  border-color: var(--danger-surface);
+  background: var(--danger-tint);
+  color: var(--danger-text);
 }
 .cronus-update-btn.is-failed::before,
 .cronus-update-btn.is-failed::after {

@@ -5,6 +5,7 @@ from typing import Any
 
 from fastapi import HTTPException, Request
 
+from domain.theme import set_theme, theme_ids
 from runtime.account_selection import runtime_account_allowlist
 from services.executor_relauncher import EXECUTOR_NAMES
 from services.game_switch import capture_game_targets, rejoin_changed_game_targets
@@ -78,6 +79,7 @@ _ALLOWED_CONFIG_KEYS = {
     "privacy_blur_usernames", "privacy_randomize_usernames",
     "discord_presence_enabled", "discord_client_id",
     "discord_show_accounts", "discord_show_game",
+    "theme",
     "ui_col_widths",
 }
 
@@ -215,6 +217,16 @@ def _normalize_executor_selected(updates: dict[str, Any]) -> None:
     if selected not in _ALLOWED_EXECUTORS:
         raise HTTPException(400, "Unsupported Roblox Executor")
     updates["executor_selected"] = selected
+
+
+def _normalize_theme(updates: dict[str, Any]) -> None:
+    if "theme" not in updates:
+        return
+    theme_id = str(updates["theme"] or "").strip()
+    if theme_id not in theme_ids():
+        raise HTTPException(400, "Unsupported theme")
+    updates["theme"] = theme_id
+    set_theme(theme_id)
 
 
 def _relaunch_target(updates: dict[str, Any], cfg_mgr) -> tuple[str, str]:
@@ -642,6 +654,7 @@ async def _api_set_config(ctx: ApiContext, request: Request) -> dict[str, Any]:
     lua_early = _effective_lua_early(updates, ctx.cfg_mgr)
     _normalize_executor_monitor(updates, lua_early)
     _normalize_executor_selected(updates)
+    _normalize_theme(updates)
     _normalize_roblox_auto_update(updates, lua_early)
     _normalize_executor_relaunch(updates, ctx.cfg_mgr, lua_early)
     _normalize_executor_paths(updates, ctx.cfg_mgr, ctx.farm)

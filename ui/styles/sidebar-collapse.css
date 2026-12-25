@@ -148,7 +148,7 @@
   color: #fdba74 !important;
 }
 
-/* --- Vertical Session card with a vertical tube ------------------------ */
+/* --- Bare vertical online meter (no box, no session clock) -------------- */
 
 .is-sidebar-collapsed .side-status {
   display: flex !important;
@@ -158,57 +158,27 @@
   order: 2;
   width: 56px;
   margin: auto 0 4px;
-  padding: 10px 3px 9px;
-  background: #131419;
+  padding: 0;
+  background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
-.is-sidebar-collapsed .side-res {
+.is-sidebar-collapsed .side-res,
+.is-sidebar-collapsed .status-session {
   display: none !important;
 }
 
-.is-sidebar-collapsed .status-session {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 0;
-  border-top: 0;
-  color: var(--text-soft);
-  font: 600 10px var(--font);
-}
-
-.is-sidebar-collapsed .status-session .label-text {
-  display: block;
-  color: var(--text-soft);
-}
-
-.is-sidebar-collapsed .status-session .session-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font: 600 10px var(--mono);
-  color: var(--text-dim);
-}
-
-.is-sidebar-collapsed .status-session svg {
-  width: 11px;
-  height: 11px;
-  flex: none;
-  stroke: currentColor;
-}
-
-/* Flatten the label row into the card's grid so the vertical tube sits
+/* Flatten the label row into the grid so the vertical tube sits
    between the online count and the "online of <total>" caption. */
 .is-sidebar-collapsed .status-online {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   justify-content: center;
-  row-gap: 4px;
+  row-gap: 6px;
   width: 100%;
   padding: 0;
 }
@@ -221,6 +191,7 @@
 }
 
 .is-sidebar-collapsed .status-online-line strong {
+  grid-column: 1;
   grid-row: 1;
   font: 800 18px/1 var(--font);
   font-weight: 800 !important;
@@ -228,11 +199,12 @@
 }
 
 .is-sidebar-collapsed .status-online-bar {
+  grid-column: 1;
   grid-row: 2;
   position: relative;
   width: 5px;
-  height: 44px;
-  margin: 2px 0;
+  height: 140px;
+  margin: 4px 0;
   border-radius: 999px;
   background: #23252d;
   overflow: hidden;
@@ -251,11 +223,14 @@
 }
 
 .is-sidebar-collapsed .status-online-line [data-i18n="status.onlineOf"] {
+  grid-column: 1;
   grid-row: 3;
   font-size: 9px;
+  line-height: 1.2;
 }
 
 .is-sidebar-collapsed .status-online-line #h-total {
+  grid-column: 1;
   grid-row: 4;
   font: 700 11px/1 var(--font);
   font-weight: 700 !important;

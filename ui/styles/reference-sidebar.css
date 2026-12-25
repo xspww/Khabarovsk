@@ -54,12 +54,12 @@
   height:16px;
   padding:0 6px;
   border-radius:999px;
-  background:#212329;
+  background:var(--surface-raised);
   border:1px solid var(--border-emphasis);
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  color:#8d90a0;
+  color:var(--text-nav);
   font:600 9px var(--mono)
 }
 .side-status {
@@ -68,7 +68,7 @@
   display:grid;
   gap:5px;
   box-shadow:none;
-  background:#131419;
+  background:var(--surface-inset);
   border:1px solid var(--border);
   border-radius:10px
 }
@@ -204,12 +204,12 @@
   opacity:.88
 }
 .nav-badge {
-  background:#212329;
+  background:var(--surface-raised);
   border-color:var(--border-emphasis);
-  color:#8d90a0
+  color:var(--text-nav)
 }
 .side-status {
-  background:#131419;
+  background:var(--surface-inset);
   border-color:var(--border);
   padding:8px
 }
@@ -261,7 +261,7 @@
   box-shadow:none
 }
 .status-row .mini-dot.captcha {
-  background:#c084fc;
+  background:var(--badge-purple-accent);
   box-shadow:none
 }
 button[data-view="accounts"].nav-root {
@@ -287,8 +287,8 @@ button[data-view="accounts"].nav-root.active {
   align-items:center!important;
   justify-content:center!important;
   border-radius:5px!important;
-  background:#1a1d2e!important;
-  border:1px solid #3a3f5a!important;
+  background:var(--surface-tint)!important;
+  border:1px solid var(--accent-deep)!important;
   color:var(--text)!important;
   font:800 9px var(--mono)!important;
   line-height:1!important;
@@ -426,8 +426,8 @@ button[data-view="accounts"].nav-root.active {
   font:800 9px var(--mono)
 }
 .nav-badge-muted {
-  background:#212329;
-  color:#8d90a0
+  background:var(--surface-raised);
+  color:var(--text-nav)
 }
 @media(max-width:820px){.nav {
     display:grid;
@@ -586,7 +586,7 @@ button[data-view="accounts"].nav-root.active {
   padding:10px;
   display:grid!important;
   gap:9px;
-  background:#131419;
+  background:var(--surface-inset);
   border:1px solid var(--border);
   border-radius:10px;
   box-shadow:none
@@ -635,7 +635,7 @@ button[data-view="accounts"].nav-root.active {
   box-shadow:none
 }
 .mini-dot.captcha {
-  background:#c084fc;
+  background:var(--badge-purple-accent);
   box-shadow:none
 }
 @media(max-width:820px) {
@@ -709,7 +709,7 @@ button[data-view="accounts"].nav-root.active {
   font-size: 10.5px;
   letter-spacing: 0;
   line-height: 1;
-  color: #dfe2e8;
+  color: var(--text-bright);
 }
 .status-row .label-text {
   display: block !important;
@@ -735,32 +735,32 @@ button[data-view="accounts"].nav-root.active {
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.metric-online { background: rgba(34,197,94,.05); border-color: rgba(34,197,94,.16); }
-.metric-online strong { color: #7cb894; }
-.metric-queued { background: rgba(96,165,250,.05); border-color: rgba(96,165,250,.16); }
-.metric-queued strong { color: #8aa9c9; }
-.metric-finished { background: rgba(156,163,175,.05); border-color: rgba(156,163,175,.16); }
-.metric-finished strong { color: #a7adb6; }
-.metric-captcha { background: rgba(192,132,252,.05); border-color: rgba(192,132,252,.16); }
-.metric-captcha strong { color: #b39acd; }
-.metric-banned { background: rgba(239,68,68,.05); border-color: rgba(239,68,68,.18); }
-.metric-banned strong { color: #c98383; }
-.metric-suspended { background: rgba(251,146,60,.05); border-color: rgba(251,146,60,.18); }
-.metric-suspended strong { color: #c79c72; }
-.metric-locked { background: rgba(167,139,250,.05); border-color: rgba(167,139,250,.18); }
-.metric-locked strong { color: #a89cc9; }
-.metric-invalid { background: rgba(244,114,182,.05); border-color: rgba(244,114,182,.18); }
-.metric-invalid strong { color: #c993ae; }
+.metric-online { background: var(--tint-ok-05); border-color: var(--tint-ok-16); }
+.metric-online strong { color: var(--status-ok-text); }
+.metric-queued { background: var(--tint-info-05); border-color: var(--tint-info-16); }
+.metric-queued strong { color: var(--status-info-text); }
+.metric-finished { background: var(--tint-gray-05); border-color: var(--tint-gray-16); }
+.metric-finished strong { color: var(--text-nav-hover); }
+.metric-captcha { background: var(--tint-purple-05); border-color: var(--tint-purple-16); }
+.metric-captcha strong { color: var(--status-purple-text); }
+.metric-banned { background: var(--tint-danger-05); border-color: var(--tint-danger-18); }
+.metric-banned strong { color: var(--status-danger-text); }
+.metric-suspended { background: var(--tint-orange-05); border-color: var(--tint-orange-18); }
+.metric-suspended strong { color: var(--status-orange-text); }
+.metric-locked { background: var(--tint-violet-05); border-color: var(--tint-violet-18); }
+.metric-locked strong { color: var(--status-violet-text); }
+.metric-invalid { background: var(--tint-pink-05); border-color: var(--tint-pink-18); }
+.metric-invalid strong { color: var(--status-pink-text); }
 .mini-dot { width: 6px; height: 6px; }
 .status-row .mini-dot { flex: none; }
-.mini-dot.online { background: #3d8f5f; box-shadow:none; }
-.mini-dot.queued { background: #5f87b0; box-shadow:none; }
-.mini-dot.finished { background: #7c828b; box-shadow:none; }
-.mini-dot.captcha { background: #9a7fc0; box-shadow:none; }
-.mini-dot.banned { background: #b25e5e; box-shadow:none; }
-.mini-dot.suspended { background: #b3875a; box-shadow:none; }
-.mini-dot.locked { background: #8a78b8; box-shadow:none; }
-.mini-dot.invalid { background: #b57e97; box-shadow:none; }
+.mini-dot.online { background: var(--status-ok-strong); box-shadow:none; }
+.mini-dot.queued { background: var(--status-info-strong); box-shadow:none; }
+.mini-dot.finished { background: var(--text-soft-4); box-shadow:none; }
+.mini-dot.captcha { background: var(--status-purple-strong); box-shadow:none; }
+.mini-dot.banned { background: var(--status-danger-strong); box-shadow:none; }
+.mini-dot.suspended { background: var(--status-orange-strong); box-shadow:none; }
+.mini-dot.locked { background: var(--status-pink-strong); box-shadow:none; }
+.mini-dot.invalid { background: var(--status-rose-strong); box-shadow:none; }
 .status-running {
   height: 30px;
   min-width: 0;
@@ -784,7 +784,7 @@ button[data-view="accounts"].nav-root.active {
   font-family: var(--font);
   font-size: 11px;
   line-height: 1;
-  color: #9ca3af;
+  color: var(--text-nav);
 }
 
 /* Sidebar resources + session + online bar (compact). */

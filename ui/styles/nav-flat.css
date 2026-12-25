@@ -24,7 +24,7 @@
 .nav-section-label {
   font-size: 12px;
   letter-spacing: .01em;
-  color: #8d9099;
+  color: var(--sub);
 }
 
 .nav-item {
@@ -59,11 +59,11 @@
 }
 
 .nav-item:hover > svg {
-  color: #c9ccd4;
+  color: var(--text-body);
 }
 
 .nav-item.active {
-  background: #23252c;
+  background: var(--border);
   color: var(--text-bright);
 }
 
@@ -96,8 +96,8 @@
   height: 16px;
   padding: 0 4px;
   border-radius: 5px;
-  background: #24262d;
-  color: #c9ccd4;
+  background: var(--border);
+  color: var(--text-body);
   font: 700 10px var(--mono);
   display: inline-flex;
   align-items: center;
@@ -106,8 +106,8 @@
 }
 
 .nav-item.active .nav-badge {
-  background: #2e313a;
-  color: #e5e7eb;
+  background: var(--border-hover);
+  color: var(--text-bright);
 }
 
 /* #nav lifts specificity above `.nav button` so the toggle stays a centered
@@ -122,7 +122,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #6c7079;
+  color: var(--text-soft);
   outline: none;
   cursor: pointer;
 }
@@ -143,5 +143,5 @@
 }
 
 #nav .side-collapse-btn:hover svg {
-  color: #c9ccd4;
+  color: var(--text-body);
 }

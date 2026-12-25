@@ -20,6 +20,7 @@ from runtime.lua_liveness_policy import (
 )
 from runtime.runtime_health import account_health_flags, build_runtime_health
 from runtime.runtime_truth import TRUTH_SUSPECT, build_account_truth
+from domain.theme import color as theme_color
 from services.account_hybrid import redact_secret
 from services.ban_guard import (
     BANNED_BLOCK_REASON,
@@ -372,7 +373,7 @@ class RuntimeViewModelBuilder:
             display_state, ctx["lua_required"], lua_online, snapshot_public
         )
         meta = STATE_META.get(
-            display_state, {"label": display_state.name, "color": "#6b7280"}
+            display_state, {"label": display_state.name, "color": theme_color("state_idle")}
         )
         cpu, mem = _sample_process(
             ctx["mon"], snapshot_pid, pid_alive, ctx["include_diagnostics"]
@@ -904,15 +905,15 @@ def _hold_status_label(
     captcha: bool,
 ) -> tuple[str, str] | None:
     if suspended:
-        return SUSPENDED_LABEL, "#f97316"
+        return SUSPENDED_LABEL, theme_color("hold_retry")
     if banned:
-        return BANNED_LABEL, "#ef4444"
+        return BANNED_LABEL, theme_color("hold_error")
     if locked:
-        return LOCKED_LABEL, "#fcd34d"
+        return LOCKED_LABEL, theme_color("hold_warn")
     if recovery:
-        return RECOVERY_LABEL, "#fcd34d"
+        return RECOVERY_LABEL, theme_color("hold_warn")
     if captcha:
-        return CAPTCHA_LABEL, "#f0c76f"
+        return CAPTCHA_LABEL, theme_color("hold_patch")
     return None
 
 
@@ -950,13 +951,13 @@ def _hold_label(
     if waiting_patch and not (
         display_state == AccountState.IN_GAME and pid_alive
     ):
-        return "Wait for exploit patch", "#f0c76f"
+        return "Wait for exploit patch", theme_color("hold_patch")
     # A live network loss must outrank "Game Close": the account cannot
     # rejoin until the network is back.
     if network_lost and display_state != AccountState.IN_GAME:
-        return "Disconnected", "#f97316"
+        return "Disconnected", theme_color("hold_retry")
     if game_closed and display_state != AccountState.IN_GAME:
-        return "Game Close", "#fcd34d"
+        return "Game Close", theme_color("hold_warn")
     return None
 
 
@@ -969,9 +970,9 @@ def _recovery_label(
 ) -> tuple[str, str]:
     in_game = display_state == AccountState.IN_GAME
     if recovery_step == "Rejoining" and (active_runtime_action or not in_game):
-        return "Rejoining", "#a1a1aa"
+        return "Rejoining", theme_color("recovery_idle")
     if recovery_step == "Disconnected" and not in_game:
-        return "Disconnected", "#f97316"
+        return "Disconnected", theme_color("hold_retry")
     if in_game and pid_alive:
         return "In Game", meta["color"]
     return meta["label"], meta["color"]
@@ -992,7 +993,7 @@ def _waiting_lua_label(
     if recovery_status == LUA_WAITING_STATUS or (
         display_state == AccountState.VERIFY and bool(snapshot_pid and pid_alive)
     ):
-        return "Waiting For Lua", "#38bdf8"
+        return "Waiting For Lua", theme_color("waiting_lua")
     return label, color
 
 

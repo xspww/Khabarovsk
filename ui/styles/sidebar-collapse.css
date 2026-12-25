@@ -97,7 +97,7 @@
   width: 19px;
   height: 19px;
   flex: 0 0 19px;
-  color: #72757e;
+  color: var(--text-soft);
   opacity: 1;
 }
 
@@ -132,8 +132,8 @@
   height: 16px;
   padding: 0 4px;
   border-radius: 5px;
-  background: #1a1d2e;
-  border: 1px solid #3a3f5a;
+  background: var(--surface-tint);
+  border: 1px solid var(--accent-deep);
   color: var(--text);
   font: 800 9px var(--mono);
   line-height: 1;
@@ -143,9 +143,9 @@
 
 /* Orange only when at least one account needs attention. */
 #nav-accounts-count.has-attention {
-  background: #2b1b12 !important;
-  border-color: #f97316 !important;
-  color: #fdba74 !important;
+  background: var(--badge-orange-deep) !important;
+  border-color: var(--badge-orange-text) !important;
+  color: var(--badge-orange-soft) !important;
 }
 
 /* --- Bare vertical online meter (no box, no session clock) -------------- */
@@ -206,7 +206,7 @@
   height: 140px;
   margin: 4px 0;
   border-radius: 999px;
-  background: #23252d;
+  background: var(--border-strong);
   overflow: hidden;
 }
 
@@ -245,8 +245,8 @@
   padding: 5px 9px;
   border: 0;
   border-radius: 7px;
-  background: #1b1d24;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px var(--shadow);
   color: var(--text-bright);
   font: 600 12px var(--font);
   white-space: nowrap;

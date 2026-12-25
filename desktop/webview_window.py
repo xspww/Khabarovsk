@@ -10,6 +10,7 @@ from typing import Any, NamedTuple
 
 from core import flog_kv
 from desktop.console_icon import APP_ICON_FILE
+from domain.theme import color as theme_color
 from infra.app_paths import APP_DATA_DIR, APP_NAME, APP_ROOT_DIR, CACHE_DIR, resource_path
 
 # Evergreen WebView2 bootstrapper (~2MB downloader, Microsoft official).
@@ -307,22 +308,20 @@ def _webview2_preflight() -> bool:
         return False
 
 
-_SHELL_QSS_NORMAL = (
-    "QWidget#CronusWindowShell {"
-    " background: #0b0c10;"
-    " border: 1px solid #20232c;"
-    " border-radius: 0px;"
-    "}"
-    "#CronusWebView { background: #0b0c10; border: 0; }"
-)
-_SHELL_QSS_MAXIMIZED = (
-    "QWidget#CronusWindowShell {"
-    " background: #0b0c10;"
-    " border: 0px;"
-    " border-radius: 0px;"
-    "}"
-    "#CronusWebView { background: #0b0c10; border: 0; }"
-)
+def _shell_qss(border: bool) -> str:
+    bg = theme_color("shell_bg")
+    edge = f" border: 1px solid {theme_color('shell_border')};" if border else " border: 0px;"
+    return (
+        "QWidget#CronusWindowShell {"
+        f" background: {bg};{edge}"
+        " border-radius: 0px;"
+        "}"
+        f"#CronusWebView {{ background: {bg}; border: 0; }}"
+    )
+
+
+_SHELL_QSS_NORMAL = _shell_qss(border=True)
+_SHELL_QSS_MAXIMIZED = _shell_qss(border=False)
 
 _WM_NCLBUTTONDOWN = 0x00A1
 _HTCAPTION = 2
@@ -527,7 +526,7 @@ def _build_main_window(
     # clipped by a translucent Qt mask (airspace). Translucency caused
     # the buggy fringe/black corners. Outer rounding comes from DWM only.
     window.setAttribute(qt.Qt.WidgetAttribute.WA_TranslucentBackground, False)
-    window.setStyleSheet("QMainWindow { background: #0b0c10; }")
+    window.setStyleSheet(f"QMainWindow {{ background: {theme_color('shell_bg')}; }}")
     if not icon.isNull():
         window.setWindowIcon(icon)
 
@@ -543,7 +542,7 @@ def _build_main_window(
         js_apis={"windowAction": _window_action},
     )
     view.setObjectName("CronusWebView")
-    view.setStyleSheet("#CronusWebView { background: #0b0c10; border: 0; }")
+    view.setStyleSheet(f"#CronusWebView {{ background: {theme_color('shell_bg')}; border: 0; }}")
     container = qt.QWidget(window)
     container.setObjectName("CronusWindowShell")
     container.setAttribute(qt.Qt.WidgetAttribute.WA_StyledBackground, True)

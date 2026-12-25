@@ -3,6 +3,7 @@ from __future__ import annotations
 from infra.app_paths import resource_path
 
 _STATIC_SCRIPTS = (
+    '<script src="/ui/runtime/theme.js?v=theme-2"></script>'
     '<script src="/ui/runtime/zoomLock.js?v=2"></script>'
     '<script src="/ui/runtime/perfGuard.js?v=11"></script>'
     '<script src="/ui/runtime/language.js?v=lang-19"></script>'

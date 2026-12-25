@@ -39,7 +39,7 @@
   padding: 0 12px;
   border: 1px solid var(--border-input);
   border-radius: 8px;
-  background: #111218;
+  background: var(--input-bg);
   color: var(--text);
   font: 700 13px var(--font);
   text-align: left;
@@ -90,7 +90,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   background: var(--panel);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, .55);
+  box-shadow: 0 18px 38px var(--shadow-strong);
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar) var(--panel);
 }

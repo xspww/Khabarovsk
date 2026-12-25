@@ -68,78 +68,7 @@
   font-style:normal;
   font-display:swap
 }
-/* ── Design tokens ────────────────────────────────────────────
-   Single source of truth for the UI palette (dark only). Use
-   var(--token) in component CSS instead of raw color values. */
-:root {
-  color-scheme:dark;
-  /* Surfaces, dark → light */
-  --bg:#0b0c10;
-  --shell:#0f1015;
-  --surface-deep:#0d0e12;
-  --surface:#101116;
-  --panel:#14151a;
-  --surface-nav:#14161c;
-  --surface-raised:#15161b;
-  --panel2:#16171c;
-  --surface-nav-hover:#17181d;
-  --surface-soft:#18191e;
-  --surface-active:#191a20;
-  --surface-hover:#1a1b21;
-  --panel3:#1b1c22;
-  --surface-nav-active:#1d1f25;
-  --surface-control:#20222a;
-  --surface-divider:#31343f;
-  /* Borders and hairlines */
-  --line:rgba(140,144,156,.14);
-  --line2:rgba(150,154,166,.28);
-  --border-soft:#1d1f26;
-  --border:#1f2128;
-  --border-input:#22242b;
-  --border-strong:#232529;
-  --border-queue:#232733;
-  --border-chrome:#262a33;
-  --border-emphasis:#2e3038;
-  --border-hover:#32343d;
-  /* Text */
-  --text:#f2f3f5;
-  --text-bright:#ffffff;
-  --text-body:#cdced4;
-  --sub:#8d9099;
-  --text-soft:#7f838c;
-  --text-dim:#696d76;
-  --text-faint:#5f626b;
-  --text-nav:#9aa0ab;
-  --text-nav-hover:#c7c9cf;
-  --muted:#53565e;
-  /* Accent */
-  --accent:#6366f1;
-  --accent-strong:#818cf8;
-  --accent-soft:rgba(99,102,241,.15);
-  --accent-text:#a5b4fc;
-  --accent-btn:#5855ea;
-  --accent-line:#4a4c6e;
-  /* Status */
-  --ok:#22c55e;
-  --ok-text:#4ade80;
-  --warn:#eab308;
-  --warn-text:#fcd34d;
-  --danger:#ef4444;
-  --danger-text:#f87171;
-  --danger-soft:rgba(239,68,68,.14);
-  --danger-rose:#f43f5e;
-  --danger-bg:#26161b;
-  --danger-border:#4c1d24;
-  --danger-border-hover:#6e2533;
-  --info:#60a5fa;
-  /* Chrome */
-  --scrollbar:#282a31;
-  --shadow:0 16px 38px rgba(0,0,0,.45);
-  --window-radius:0px;
-  /* Type */
-  --font:"Inter","Kanit","Segoe UI","Leelawadee UI",Tahoma,"Noto Sans Thai",system-ui,sans-serif;
-  --mono:"Cascadia Mono",Consolas,"Courier New",monospace
-}
+/* Design tokens now live in styles/tokens.css (imported first). */
 * {
   box-sizing:border-box
 }

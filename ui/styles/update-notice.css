@@ -10,8 +10,8 @@
   height: 32px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid #43456e;
-  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid var(--accent-deep);
+  background: var(--accent-glow-soft);
   color: var(--accent-text);
   font: 700 11px var(--mono);
   text-transform: uppercase;
@@ -28,9 +28,9 @@
   z-index: 1;
 }
 .cronus-update-btn:hover {
-  background: rgba(99, 102, 241, 0.26);
+  background: var(--accent-glow-mid);
   border-color: var(--accent-line);
-  color: #c7d2fe;
+  color: var(--accent-text-soft-2);
 }
 .cronus-update-btn:disabled {
   opacity: 0.75;
@@ -39,9 +39,9 @@
 /* A failed check stays visible so users can retry and see the reason. */
 .cronus-update-btn.is-check-failed {
   animation: none;
-  border-color: #735d32;
-  background: rgba(234, 179, 8, 0.08);
-  color: #e8c878;
+  border-color: var(--warn-deep);
+  background: var(--warn-tint);
+  color: var(--warn-text-alt);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -50,21 +50,21 @@
   animation: cronus-update-pulse 2.4s ease-in-out infinite;
 }
 @keyframes cronus-update-pulse {
-  0%, 100% { border-color: #43456e; }
+  0%, 100% { border-color: var(--accent-deep); }
   50% { border-color: var(--accent); }
 }
 /* Downloading: indigo fill tracks --p with a shimmer sweep. */
 .cronus-update-btn.is-downloading {
   animation: none;
-  border-color: rgba(99, 102, 241, 0.55);
-  color: #e0e7ff;
+  border-color: var(--accent-glow-strong);
+  color: var(--accent-text-bright);
 }
 .cronus-update-btn.is-downloading::before {
   content: "";
   position: absolute;
   inset: 0;
   width: var(--p);
-  background: rgba(99, 102, 241, 0.28);
+  background: var(--accent-glow-border);
   transition: width 0.4s ease;
   z-index: 0;
 }
@@ -72,7 +72,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.14) 50%, transparent 80%);
+  background: linear-gradient(100deg, transparent 20%, var(--highlight-border) 50%, transparent 80%);
   animation: cronus-update-shimmer 1.6s linear infinite;
   z-index: 0;
 }
@@ -83,9 +83,9 @@
 /* Failed: muted red tint, no animation noise. */
 .cronus-update-btn.is-failed {
   animation: none;
-  border-color: #7f2d3a;
-  background: rgba(244, 63, 94, 0.12);
-  color: #fda4af;
+  border-color: var(--danger-deep);
+  background: var(--danger-rose-tint);
+  color: var(--danger-rose-text);
 }
 .cronus-update-btn.is-failed::before,
 .cronus-update-btn.is-failed::after {

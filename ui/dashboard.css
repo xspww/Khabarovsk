@@ -1,4 +1,5 @@
-@import url("./styles/base-layout.css?v=base-layout-2");
+@import url("./styles/tokens.css?v=theme-1");
+@import url("./styles/base-layout.css?v=base-layout-3");
 @import url("./styles/controls-tables.css?v=controls-tables-3");
 @import url("./styles/cards-modals-responsive.css?v=grid-12");
 @import url("./styles/theme-overrides.css?v=theme-overrides-10");
@@ -46,12 +47,12 @@
   top: 0;
   height: 24px;
   border-radius: 999px;
-  background: #2e323d;
+  background: var(--scrollbar-edge);
   cursor: pointer;
   pointer-events: auto;
 }
 .edge-scroll-thumb:hover {
-  background: #434653;
+  background: var(--scrollbar-edge-hover);
 }
 
 /* Uniform weight: hierarchy by size only, never bold. */
@@ -180,7 +181,7 @@ html, body {
 .manual-progress-list.show-bar::-webkit-scrollbar-thumb:hover,
 .selected-close-list.show-bar::-webkit-scrollbar-thumb:hover,
 .account-filters.show-bar::-webkit-scrollbar-thumb:hover {
-  background: #3e4152;
+  background: var(--scrollbar-hover);
   border: 3px solid transparent;
   border-radius: 999px;
   background-clip: padding-box;

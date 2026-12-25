@@ -10,18 +10,19 @@ from domain.block_reasons import LOCKED_BLOCK_REASON
 from domain.runtime_lifecycle import lifecycle_for_public
 from domain.runtime_models import AccountRuntime
 from domain.states import LIFECYCLE_STATE, AccountState, runtime_state_for_public
+from domain.theme import color as theme_color
 
 STATE_META: dict[AccountState, dict[str, str]] = {
-    AccountState.IDLE:         {"label": "Idle",         "color": "#6b7280"},
-    AccountState.READY:        {"label": "Ready",        "color": "#3b82f6"},
-    AccountState.QUEUED:       {"label": "Queued",       "color": "#8b5cf6"},
-    AccountState.LAUNCHING:    {"label": "Launching",    "color": "#f59e0b"},
-    AccountState.VERIFY:       {"label": "Verifying",    "color": "#f59e0b"},
-    AccountState.IN_GAME:      {"label": "In Game",      "color": "#10b981"},
-    AccountState.CRASH:        {"label": "Crash",        "color": "#ef4444"},
-    AccountState.FAILED:       {"label": "Failed",       "color": "#ef4444"},
-    AccountState.NETWORK_LOST: {"label": "Disconnected", "color": "#f97316"},
-    AccountState.COOLDOWN:     {"label": "Cooldown",     "color": "#6b7280"},
+    AccountState.IDLE:         {"label": "Idle",         "color": theme_color("state_idle")},
+    AccountState.READY:        {"label": "Ready",        "color": theme_color("state_ready")},
+    AccountState.QUEUED:       {"label": "Queued",       "color": theme_color("state_queued")},
+    AccountState.LAUNCHING:    {"label": "Launching",    "color": theme_color("state_launching")},
+    AccountState.VERIFY:       {"label": "Verifying",    "color": theme_color("state_verify")},
+    AccountState.IN_GAME:      {"label": "In Game",      "color": theme_color("state_in_game")},
+    AccountState.CRASH:        {"label": "Crash",        "color": theme_color("state_crash")},
+    AccountState.FAILED:       {"label": "Failed",       "color": theme_color("state_failed")},
+    AccountState.NETWORK_LOST: {"label": "Disconnected", "color": theme_color("state_network_lost")},
+    AccountState.COOLDOWN:     {"label": "Cooldown",     "color": theme_color("state_cooldown")},
 }
 
 def _first_value(*values: Any, default: Any = "") -> Any:

@@ -84,7 +84,7 @@ html.cronus-maximized body,html.cronus-maximized {
 .btn {
   background:var(--surface-raised);
   border-color:var(--border-strong);
-  color:#caccd2;
+  color:var(--btn-text);
   border-radius:8px;
   font-weight:650
 }
@@ -100,8 +100,8 @@ html.cronus-maximized body,html.cronus-maximized {
   color:var(--text-bright)
 }
 .btn.good:hover:not(:disabled) {
-  background:#6865f3;
-  border-color:#7b78ff;
+  background:var(--accent-hover);
+  border-color:var(--accent-hover-border);
   color:var(--text-bright)
 }
 .btn.ghost {
@@ -115,9 +115,9 @@ html.cronus-maximized body,html.cronus-maximized {
   color:var(--danger-text)
 }
 .btn.danger:hover:not(:disabled) {
-  background:#361b24;
+  background:var(--danger-bg-hover);
   border-color:var(--danger-border-hover);
-  color:#fca5a5
+  color:var(--danger-text-hover)
 }
 .page-head .btn {
   height:32px;
@@ -136,7 +136,7 @@ html.cronus-maximized body,html.cronus-maximized {
 .icon-btn,.small-btn {
   background:var(--surface-raised);
   border-color:var(--border-strong);
-  color:#a5a8b0
+  color:var(--icon-btn-text)
 }
 .icon-btn:hover:not(:disabled),.small-btn:hover:not(:disabled) {
   background:var(--panel3);
@@ -148,7 +148,7 @@ html.cronus-maximized body,html.cronus-maximized {
   color:var(--danger-text)
 }
 .desc-input,.input,.search,.textarea,select {
-  background:#111218;
+  background:var(--input-bg);
   border-color:var(--border-input);
   color:var(--text);
   border-radius:8px
@@ -156,7 +156,7 @@ html.cronus-maximized body,html.cronus-maximized {
 .search {
   height:36px;
   background:var(--panel);
-  color:#e4e6e9
+  color:var(--text-secondary)
 }
 .desc-input::placeholder,.input::placeholder,.search::placeholder,.textarea::placeholder {
   color:var(--muted)
@@ -166,7 +166,7 @@ html.cronus-maximized body,html.cronus-maximized {
   box-shadow:none
 }
 .field label {
-  color:#e4e6e9
+  color:var(--text-secondary)
 }
 .field .hint,.hint {
   color:var(--text-faint)
@@ -176,7 +176,7 @@ html.cronus-maximized body,html.cronus-maximized {
   height:18px;
   border-radius:999px;
   background:var(--border-strong);
-  border-color:#31333c
+  border-color:var(--toggle-border)
 }
 .toggle-row input[type=checkbox]::after {
   top:2px;
@@ -184,11 +184,11 @@ html.cronus-maximized body,html.cronus-maximized {
   width:12px;
   height:12px;
   border-radius:50%;
-  background:#7a7e87
+  background:var(--text-dim-alt)
 }
 .toggle-row input[type=checkbox]:checked {
   background:var(--accent);
-  border-color:#7174ff
+  border-color:var(--accent-bright)
 }
 .toggle-row input[type=checkbox]:checked::after {
   background:var(--text-bright)
@@ -215,7 +215,7 @@ thead th {
 }
 tbody tr {
   height:54px;
-  border-bottom-color:rgba(140,144,156,.1)
+  border-bottom-color:var(--border-faint-2)
 }
 tbody tr.active,tbody tr:hover {
   background:var(--surface-active);
@@ -229,7 +229,7 @@ tbody tr.active,tbody tr:hover {
 }
 .avatar,.avatar-wrap {
   background:var(--panel2);
-  border-color:#25272e;
+  border-color:var(--surface-subtle);
   color:var(--text-body);
   border-radius:6px
 }
@@ -239,10 +239,10 @@ tbody tr.active,tbody tr:hover {
   color:var(--text-body)
 }
 .status {
-  color:#d6d8dd
+  color:var(--text-secondary)
 }
 .status:before {
-  background:#7a7e87
+  background:var(--text-dim-alt)
 }
 .status.online {
   color:var(--ok-text)
@@ -255,7 +255,7 @@ tbody tr.active,tbody tr:hover {
   color:var(--sub)
 }
 .status.queued {
-  color:#93c5fd
+  color:var(--text-accent-soft)
 }
 .status.idled:before {
   background:var(--sub)
@@ -287,12 +287,12 @@ tbody tr.active,tbody tr:hover {
   border-color:var(--border-input)
 }
 .notice {
-  background:#12141b;
-  border-color:#2a2e3a;
-  color:#c9cdd6
+  background:var(--surface-deep-alt);
+  border-color:var(--surface-mid);
+  color:var(--text-bright-alt)
 }
 .modal-backdrop {
-  background:rgba(4,5,8,.78)
+  background:var(--scrim)
 }
 .modal {
   background:var(--panel);
@@ -313,14 +313,14 @@ tbody tr.active,tbody tr:hover {
 }
 .choice-icon {
   background:var(--surface-hover);
-  border-color:#2b2d34;
+  border-color:var(--surface-hover-alt);
   color:var(--accent-strong)
 }
 .toast {
   background:var(--panel2);
   border-color:var(--scrollbar);
   color:var(--text);
-  box-shadow:0 18px 42px rgba(0,0,0,.55)
+  box-shadow:0 18px 42px var(--shadow-strong)
 }
 .toast:before {
   background:var(--accent)
@@ -362,7 +362,7 @@ tbody tr.active,tbody tr:hover {
   min-width:0
 }
 .settings-card>*+* {
-  border-top:1px solid rgba(140,144,156,.12);
+  border-top:1px solid var(--border-faint);
   margin-top:0
 }
 .settings-card>.field,.settings-card>.install-actions,.settings-card>.meta-row,.settings-card>.map-card {
@@ -373,7 +373,7 @@ tbody tr.active,tbody tr:hover {
   gap:0
 }
 .settings-card>.reveal-panel>*+* {
-  border-top:1px solid rgba(140,144,156,.12);
+  border-top:1px solid var(--border-faint);
   margin-top:0
 }
 .settings-card>.reveal-panel>.field,.settings-card>.reveal-panel>.meta-row {
@@ -382,7 +382,7 @@ tbody tr.active,tbody tr:hover {
 .settings-card label {
   font-size:13px;
   font-weight:700;
-  color:#e4e6e9
+  color:var(--text-secondary)
 }
 .settings-card .hint {
   color:var(--text-faint)
@@ -396,7 +396,7 @@ tbody tr.active,tbody tr:hover {
   height:18px;
   border-radius:5px;
   background:var(--surface-active);
-  border-color:#2b2d34;
+  border-color:var(--surface-hover-alt);
   box-shadow:none
 }
 .toggle-row input[type=checkbox]::after {
@@ -405,11 +405,11 @@ tbody tr.active,tbody tr:hover {
   width:12px;
   height:12px;
   border-radius:3px;
-  background:#656972;
+  background:var(--text-faint);
 }
 .toggle-row input[type=checkbox]:checked {
   background:var(--accent);
-  border-color:#7174ff
+  border-color:var(--accent-bright)
 }
 .toggle-row input[type=checkbox]:checked::after {
   background:var(--text-bright)
@@ -490,7 +490,7 @@ tbody tr.active,tbody tr:hover {
   box-shadow:none
 }
 #view-troubleshoot .install-version-dot.unknown {
-  background:#6b7280;
+  background:var(--text-dim);
   box-shadow:none
 }
 #view-troubleshoot .install-actions {
@@ -503,7 +503,7 @@ tbody tr.active,tbody tr:hover {
 #view-troubleshoot .install-row {
   min-height:64px;
   padding:14px 16px;
-  border-bottom:1px solid rgba(140,144,156,.12)
+  border-bottom:1px solid var(--border-faint)
 }
 #view-troubleshoot .install-row:last-child {
   border-bottom:0
@@ -532,19 +532,19 @@ tbody tr.active,tbody tr:hover {
   color:var(--danger-text)
 }
 #view-troubleshoot #roblox-uninstall:hover:not(:disabled) {
-  background:#361b24;
+  background:var(--danger-bg-hover);
   border-color:var(--danger-border-hover);
-  color:#fca5a5
+  color:var(--danger-text-hover)
 }
 #view-troubleshoot #roblox-latest {
-  background:#11231f;
-  border-color:#1b3d32;
+  background:var(--ok-surface);
+  border-color:var(--ok-border);
   color:var(--ok-text)
 }
 #view-troubleshoot #roblox-latest:hover:not(:disabled) {
-  background:#17332c;
-  border-color:#285747;
-  color:#86efac
+  background:var(--ok-surface-alt);
+  border-color:var(--ok-border-hover);
+  color:var(--text-ok-soft)
 }
 #view-troubleshoot #roblox-uninstall .btn-icon,#view-troubleshoot #roblox-latest .btn-icon {
   width:15px;
@@ -564,20 +564,20 @@ tbody tr.active,tbody tr:hover {
   height:10px
 }
 #view-developer .lua-copy-box::-webkit-scrollbar-track {
-  background:#0f1014;
+  background:var(--surface-input-alt);
   border:1px solid var(--border);
   border-radius:8px
 }
 #view-developer .lua-copy-box::-webkit-scrollbar-thumb {
-  background:#2d2f36;
-  border:2px solid #0f1014;
+  background:var(--border-muted);
+  border:2px solid var(--surface-input-alt);
   border-radius:8px
 }
 #view-developer .lua-copy-box::-webkit-scrollbar-thumb:hover {
-  background:#3e4152
+  background:var(--scrollbar-hover)
 }
 #view-developer .lua-copy-box::-webkit-scrollbar-corner {
-  background:#0f1014
+  background:var(--surface-input-alt)
 }
 #view-developer .lua-copy-box::-webkit-scrollbar-button {
   display:none;
@@ -638,7 +638,7 @@ tbody tr.active,tbody tr:hover {
   background:var(--surface-deep);
   border:0;
   border-radius:0;
-  color:#d7dae0;
+  color:var(--text-bright-alt);
   font:500 12px/1.65 "Cascadia Mono",Consolas,"Courier New",monospace;
   white-space:pre;
   tab-size:4
@@ -655,33 +655,33 @@ tbody tr.active,tbody tr:hover {
   background:var(--surface-deep)
 }
 #view-developer .lua-code-box::-webkit-scrollbar-thumb {
-  background:#2d2f36;
+  background:var(--border-muted);
   border:2px solid var(--surface-deep);
   border-radius:8px
 }
 #view-developer .lua-code-box::-webkit-scrollbar-thumb:hover {
-  background:#3e4152
+  background:var(--scrollbar-hover)
 }
 #view-developer .lua-code-box::-webkit-scrollbar-corner {
   background:var(--surface-deep)
 }
 #view-developer .lua-code-box .tok-kw {
-  color:#c678dd
+  color:var(--code-keyword)
 }
 #view-developer .lua-code-box .tok-str {
-  color:#d19a66
+  color:var(--code-number)
 }
 #view-developer .lua-code-box .tok-num {
-  color:#d19a66
+  color:var(--code-number)
 }
 #view-developer .lua-code-box .tok-fn {
-  color:#61afef
+  color:var(--code-function)
 }
 #view-developer .lua-code-box .tok-prop {
-  color:#61afef
+  color:var(--code-function)
 }
 #view-developer .lua-code-box .tok-com {
-  color:#6b7280;
+  color:var(--text-dim);
   font-style:italic
 }
 #view-developer .lua-code-head {
@@ -696,7 +696,7 @@ tbody tr.active,tbody tr:hover {
   border-radius:6px;
   background:var(--surface-raised);
   border:1px solid var(--border-strong);
-  color:#a5a8b0;
+  color:var(--icon-btn-text);
   font:700 10px var(--mono);
   text-transform:uppercase;
   letter-spacing:.06em;
@@ -712,7 +712,7 @@ tbody tr.active,tbody tr:hover {
   height:12px!important
 }
 #view-developer .lua-copy-btn.is-ok {
-  border-color:rgba(34,197,94,.5);
+  border-color:var(--ok-soft);
   color:var(--ok-text)
 }
 #view-developer .lua-snippet-row {
@@ -724,21 +724,21 @@ tbody tr.active,tbody tr:hover {
   padding:7px 10px;
   border-radius:6px;
   background:var(--surface);
-  border:1px dashed #2a2d35;
+  border:1px dashed var(--surface-soft-alt);
   color:var(--sub);
   font:500 11px var(--mono);
   cursor:pointer;
   text-align:left
 }
 #view-developer .lua-snippet-row:hover {
-  border-color:#3e4152;
-  color:#d7dae0
+  border-color:var(--scrollbar-hover);
+  color:var(--text-bright-alt)
 }
 #view-developer .lua-snippet-row code {
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
-  color:#d19a66
+  color:var(--code-number)
 }
 #view-developer .lua-snippet-tag {
   flex:none;
@@ -779,12 +779,12 @@ tbody tr.active,tbody tr:hover {
   border-color:var(--border-hover)
 }
 .wgrid-cell.is-sel {
-  background:rgba(88,85,234,.45);
+  background:var(--accent-glow);
   border-color:var(--accent)
 }
 .wgrid-cell.is-off {
   background:var(--surface-deep);
-  border-color:#1a1b20;
+  border-color:var(--surface-soft);
   cursor:not-allowed;
   opacity:.55
 }
@@ -805,8 +805,8 @@ tbody tr.active,tbody tr:hover {
 /* ── Game card — rich place info (Anime Origins style) ── */
 .map-card {
   position:relative;
-  border:1px solid #1e232e;
-  background:#0a0c10;
+  border:1px solid var(--surface-elevated);
+  background:var(--surface-inset);
   border-radius:10px;
   padding:12px 14px;
   display:grid;
@@ -822,14 +822,14 @@ tbody tr.active,tbody tr:hover {
   color:var(--muted);
   font-size:12px;
   min-height:82px;
-  background:#0a0c10;
-  border-color:#1e232e
+  background:var(--surface-inset);
+  border-color:var(--surface-elevated)
 }
 .map-card.has-stats {
   align-items:center;
-  background:#0a0c10;
-  border-color:#1e232e;
-  box-shadow:0 4px 18px rgba(0,0,0,.35)
+  background:var(--surface-inset);
+  border-color:var(--surface-elevated);
+  box-shadow:0 4px 18px var(--shadow-soft)
 }
 .map-thumb {
   width:64px;
@@ -877,9 +877,9 @@ tbody tr.active,tbody tr:hover {
   height:18px;
   padding:0 7px;
   border-radius:6px;
-  background:#1a1f2b;
-  border:1px solid #252a36;
-  color:#a0a6b3;
+  background:var(--surface-tint);
+  border:1px solid var(--surface-mid-2);
+  color:var(--text-nav);
   font:700 10px var(--mono);
   letter-spacing:.02em;
   white-space:nowrap
@@ -903,7 +903,7 @@ tbody tr.active,tbody tr:hover {
   width:13px;
   height:13px;
   flex:0 0 13px;
-  stroke:#6b7280;
+  stroke:var(--text-dim);
   opacity:.95
 }
 @media(max-width:560px) {
@@ -951,7 +951,7 @@ tbody tr.active,tbody tr:hover {
   color:var(--sub)!important
 }
 .queue-rows,.queue-card-body {
-  background:#0e1117!important
+  background:var(--overlay-bg)!important
 }
 .queue-row {
   padding:12px 18px!important
@@ -960,21 +960,21 @@ tbody tr.active,tbody tr:hover {
   color:var(--text)!important
 }
 .queue-row-copy .hint {
-  color:#7a7f8a!important
+  color:var(--text-soft)!important
 }
 .queue-row-input .input,.input {
-  background:#070a0f!important;
+  background:var(--overlay-deep)!important;
   border:1px solid var(--border-queue)!important;
   color:var(--text)!important;
   border-radius:7px!important
 }
 .queue-row-input .input::placeholder,.input::placeholder {
-  color:#4a4f5a!important
+  color:var(--border-mid)!important
 }
 .queue-row-input .input:focus,.input:focus {
   border-color:var(--accent)!important;
   box-shadow:none!important;
-  background:#080b12!important
+  background:var(--overlay-deep)!important
 }
 /* ── Accounts table — flat surface, sticky header, hairline row separators ── */
 .accounts-table-card {
@@ -1040,7 +1040,7 @@ tbody tr.active,tbody tr:hover {
   transition:background .16s ease
 }
 .accounts-table-card thead th:hover .col-resizer::after {
-  background:#2f323d
+  background:var(--surface-edge)
 }
 .col-resizer:hover::after,.col-resizer.dragging::after {
   background:var(--accent-strong);
@@ -1048,7 +1048,7 @@ tbody tr.active,tbody tr:hover {
 }
 .accounts-table-card tbody tr {
   height:44px!important;
-  border-top:1px solid rgba(255,255,255,.05)!important;
+  border-top:1px solid var(--highlight-faint)!important;
   background:transparent!important;
   cursor:pointer!important
 }
@@ -1060,12 +1060,12 @@ tbody tr.active,tbody tr:hover {
   cursor:pointer!important
 }
 .accounts-table-card tbody tr.selected {
-  background:rgba(99,102,241,.10)!important;
+  background:var(--accent-tint)!important;
   box-shadow:inset 2px 0 0 var(--accent)!important;
   cursor:pointer!important
 }
 .accounts-table-card tbody tr.selected:hover {
-  background:rgba(99,102,241,.14)!important;
+  background:var(--accent-tint-2)!important;
   cursor:pointer!important
 }
 #delete-selected-btn {
@@ -1074,25 +1074,25 @@ tbody tr.active,tbody tr:hover {
   color:var(--danger-text)!important
 }
 #delete-selected-btn:hover:not(:disabled) {
-  background:#361b24!important;
+  background:var(--danger-bg-hover)!important;
   border-color:var(--danger-border-hover)!important;
-  color:#fca5a5!important
+  color:var(--danger-text-hover)!important
 }
 #delete-selected-btn .btn-icon {
   stroke:var(--danger-text)!important
 }
 .modal .btn.danger#del-sel-confirm {
-  background:#2a121c!important;
-  border-color:#4a1a2a!important;
+  background:var(--danger-surface-alt)!important;
+  border-color:var(--danger-border-alt)!important;
   color:var(--danger-text)!important
 }
 .modal .btn.danger#del-sel-confirm:hover {
-  background:#3a1a22!important
+  background:var(--danger-border)!important
 }
 .accounts-table-card .num {
   width:5%!important;
   font-size:11px!important;
-  color:#5a5e68!important;
+  color:var(--titlebar-version)!important;
   text-align:left!important
 }
 .accounts-table-card .status {
@@ -1139,7 +1139,7 @@ tbody tr.active,tbody tr:hover {
   height:24px;
   border-radius:6px;
   background:var(--panel2);
-  border:1px solid #25272e;
+  border:1px solid var(--surface-subtle);
   display:grid;
   place-items:center;
   font:700 10px var(--mono);
@@ -1148,14 +1148,14 @@ tbody tr.active,tbody tr:hover {
 }
 .game-name {
   font:600 12px var(--font);
-  color:#cbd5e1;
+  color:var(--text-secondary);
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
   min-width:0
 }
 .game-empty {
-  color:#4a4f5a;
+  color:var(--border-mid);
   font:500 12px var(--mono)
 }
 .desc-cell {
@@ -1167,9 +1167,9 @@ tbody tr.active,tbody tr:hover {
 }
 /* ── Import Cookies banner — Accepts .. white like screenshot ── */
 .cookie-hint-banner {
-  color:#7a8a9e!important;
-  background:#0f141f!important;
-  border-color:#1e232e!important;
+  color:var(--text-nav)!important;
+  background:var(--surface-tint)!important;
+  border-color:var(--surface-elevated)!important;
   font:400 11.5px/1.5 var(--mono)!important
 }
 .cookie-hint-banner strong {
@@ -1196,8 +1196,8 @@ tbody tr.active,tbody tr:hover {
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  background:#0a0c10;
-  border:1px solid #1e232e;
+  background:var(--surface-inset);
+  border:1px solid var(--surface-elevated);
   border-radius:8px;
   padding:8px 12px;
   min-height:36px
@@ -1216,7 +1216,7 @@ tbody tr.active,tbody tr:hover {
 }
 .cookie-detected-empty {
   font:500 12px var(--mono);
-  color:#4a4f5a;
+  color:var(--border-mid);
   padding:4px 2px
 }
 /* ── Toast — compact pill (ref: dark pill + blue check, single line) ── */
@@ -1249,10 +1249,10 @@ tbody tr.active,tbody tr:hover {
   position:relative!important;
   min-height:0!important;
   padding:9px 16px 9px 12px!important;
-  background:#21252f!important;
-  border:1px solid #343a47!important;
+  background:var(--border-subtle)!important;
+  border:1px solid var(--border-hover-alt)!important;
   border-radius:10px!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.45)!important;
+  box-shadow:0 8px 24px var(--shadow)!important;
   display:inline-flex!important;
   align-items:center!important;
   gap:10px!important;
@@ -1279,8 +1279,8 @@ tbody tr.active,tbody tr:hover {
   transition:opacity .16s ease-in,transform .2s ease-in!important
 }
 .toast-item.toast-success,.toast-item.toast-warning,.toast-item.toast-error,.toast-item.toast-info {
-  background:#21252f!important;
-  border-color:#343a47!important
+  background:var(--border-subtle)!important;
+  border-color:var(--border-hover-alt)!important
 }
 .toast-item .toast-icon {
   position:static!important;
@@ -1305,11 +1305,11 @@ tbody tr.active,tbody tr:hover {
   white-space:nowrap!important;
   overflow:hidden!important;
   text-overflow:ellipsis!important;
-  color:#eef0f4!important
+  color:var(--text-bright)!important
 }
 .toast-item[style*="cursor:pointer"]:hover,.toast-item.toast-clickable:hover {
-  background:#262b36!important;
-  border-color:#3d4352!important
+  background:var(--surface-tint-2)!important;
+  border-color:var(--border-mid-2)!important
 }
 .toast-close {
   display:none!important

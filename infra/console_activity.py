@@ -9,6 +9,7 @@ from typing import Any
 
 from desktop import console_output
 from domain._util import contains_any as _matches_any
+from domain.theme import CONSOLE_COLORS as _PALETTE
 
 
 class _LivenessState:
@@ -117,29 +118,29 @@ _ICON_ALIASES = {
     "PRIVATE": _ICON_VIP,
 }
 
-_COLOR_DIM = "\x1b[90m"
-_COLOR_WHITE = "\x1b[97m"
-_COLOR_GOLD = "\x1b[38;2;255;215;0m"
-_COLOR_PUBLIC_SERVER = "\x1b[38;2;121;85;72m"
-_COLOR_RELOAD_STAMP = "\x1b[38;2;135;206;235m"
-_COLOR_GRAY = "\x1b[38;2;128;128;128m"
+_COLOR_DIM = _PALETTE["dim"]
+_COLOR_WHITE = _PALETTE["white"]
+_COLOR_GOLD = _PALETTE["gold"]
+_COLOR_PUBLIC_SERVER = _PALETTE["public_server"]
+_COLOR_RELOAD_STAMP = _PALETTE["reload_stamp"]
+_COLOR_GRAY = _PALETTE["gray"]
 _COLOR_USERNAME = _COLOR_GRAY
-_COLOR_DISCONNECTED = "\x1b[38;2;255;0;0m"
-_COLOR_DISCONNECT_STAMP = "\x1b[38;2;255;127;80m"
+_COLOR_DISCONNECTED = _PALETTE["disconnected"]
+_COLOR_DISCONNECT_STAMP = _PALETTE["disconnect_stamp"]
 _COLOR_BY_ICON = {
-    _ICON_OK: "\x1b[92m",
-    _ICON_WARN: "\x1b[93m",
-    _ICON_FAIL: "\x1b[91m",
-    _ICON_VIP: "\x1b[93m",
-    _ICON_CHECKING: "\x1b[93m",
-    _ICON_TELEPORT: "\x1b[96m",
-    _ICON_CONFIG: "\x1b[96m",
-    _ICON_RELOAD: "\x1b[96m",
-    _ICON_FINISH: "\x1b[92m",
-    _ICON_FARM: "\x1b[92m",
-    _ICON_WINDOW: "\x1b[90m",
-    _ICON_SERVER: "\x1b[93m",
-    _ICON_RAM: "\x1b[96m",
+    _ICON_OK: _PALETTE["ok"],
+    _ICON_WARN: _PALETTE["warn"],
+    _ICON_FAIL: _PALETTE["fail"],
+    _ICON_VIP: _PALETTE["warn"],
+    _ICON_CHECKING: _PALETTE["warn"],
+    _ICON_TELEPORT: _PALETTE["info"],
+    _ICON_CONFIG: _PALETTE["info"],
+    _ICON_RELOAD: _PALETTE["info"],
+    _ICON_FINISH: _PALETTE["ok"],
+    _ICON_FARM: _PALETTE["ok"],
+    _ICON_WINDOW: _PALETTE["dim"],
+    _ICON_SERVER: _PALETTE["warn"],
+    _ICON_RAM: _PALETTE["info"],
 }
 _KV_LINE_RE = re.compile(r"^\[[A-Z_]+\]\s+[a-z0-9_]+\b.*\b[a-zA-Z_][a-zA-Z0-9_]*=")
 

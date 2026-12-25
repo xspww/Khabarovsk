@@ -28,14 +28,23 @@
 | `runtime/customUi.js` | UI เบ็ดเตล็ดแยกจาก `ui_dashboard.py` |  |
 | `runtime/hoverScrollbar.js`, `runtime/zoomLock.js` | เก็บงาน scroll/zoom |  |
 | `runtime/sidebarFlyout.js` | ย่อ sidebar เป็นแถบไอคอน; ชี้แล้วโชว์ชื่อแบบกระชับ | `styles/sidebar-collapse.css` |
-| `styles/*.css` (13) | ธีมแยกส่วน: `base-layout`, `navigation`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive` ฯลฯ |  |
+| `styles/*.css` (12) | ธีมแยกส่วน: `tokens`, `base-layout`, `controls-tables`, `accounts-dashboard`, `cards-modals-responsive` ฯลฯ |  |
+| `styles/tokens.css` | แหล่งรวมสีทั้งหมด: `:root` (ธีม dark เริ่มต้น) + บล็อก `[data-theme="..."]` | `runtime/theme.js`, `domain/theme.py` |
+| `runtime/theme.js` | ตัวจัดการธีมกลาง: ตั้ง `data-theme`, จำค่าที่เลือก, ส่ง event `cronus:themechange` | `styles/tokens.css`, `desktop/ui_dashboard.py` |
 | `styles/sidebar-collapse.css` | แถบไอคอนแบบย่อ, ป้ายจำนวนบัญชี, การ์ด Session แนวตั้ง, ป้ายชื่อตอนชี้ | `runtime/sidebarFlyout.js` |
 | `styles/titlebar.css` | เลย์เอาต์/สี/ปุ่มของ title bar เว็บ (ซ่อนใน browser fallback) | `titlebar.js`, `index.html` |
 | `fonts/` | เว็บฟอนต์ `woff2` (ต้นฉบับ: `assets/fonts/` + `OFL.txt`) |  |
 
-### โทเคนสี
+### โทเคนสี / ธีม
 
-ชุดสีทั้งหมดอยู่ในที่เดียว: block `:root` ของ `styles/base-layout.css` (พื้นผิว, เส้นขอบ, ข้อความ, accent, สถานะ, chrome) CSS ของ component ใช้ `var(--token)` แทนสีดิบ ส่วน `styles/theme-overrides.css` มีไว้ override component เท่านั้น ไม่ประกาศโทเคนซ้ำ
+สีทั้งหมดอยู่ในที่เดียว: `styles/tokens.css` (`:root` คือธีม dark เริ่มต้น และมีบล็อก `[data-theme="id"]` สำหรับธีมอื่น) CSS ของ component ใช้ `var(--token)` ทั้งหมด ส่วน `styles/theme-overrides.css` มีไว้ override component เท่านั้น ไม่ประกาศโทเคนซ้ำ สีฝั่ง Python อยู่ใน `domain/theme.py` และใช้ชื่อธีมเดียวกัน
+
+วิธีแก้สี: แก้โทเคนใน `styles/tokens.css` และค่าที่ตรงกันใน `domain/theme.py` วิธีเพิ่มธีมใหม่:
+1. เพิ่มบล็อก `[data-theme="my-theme"]` ใน `styles/tokens.css` โดยเขียนทับเฉพาะโทเคนที่ต่างจากเดิม
+2. ลงทะเบียน `"my-theme"` ใน `THEMES` ของ `runtime/theme.js` และ `THEMES` ของ `domain/theme.py`
+3. เปลี่ยนธีมด้วย `window.CronusTheme.set("my-theme")`
+
+หลังแก้ CSS/JS ต้อง bump `?v=` ตามที่ระบุใน `AGENTS.md`
 
 ### สรุป
 

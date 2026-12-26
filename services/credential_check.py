@@ -2,7 +2,7 @@
 
 Import lines carry ``user:pass:cookie``. When the pasted cookie is dead,
 the cookie alone cannot tell a Locked / Recovery / Captcha account apart
-from a plain expired cookie — so this module asks Roblox directly with
+from a plain expired cookie, so this module asks Roblox directly with
 the username + password from the same line and classifies what the
 account actually needs:
 

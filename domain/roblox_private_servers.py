@@ -48,7 +48,7 @@ def vip_links_for_place(vip_links: list[str], place_id: str) -> list[str]:
     """Single owner for the per-place VIP filter.
 
     Four launch-target builders used to repeat this comprehension inline
-    (parsing every link twice); the launch decision now leverages this one.
+    (parsing every link twice); the launch decision now uses this one.
     Links without a place keep passing through; only a link naming a
     *different* place is dropped. Total: never raises.
     """

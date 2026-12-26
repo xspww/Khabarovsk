@@ -44,7 +44,7 @@ def ensure_owned_private_server(
     known_servers: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Launch-side adapter over the domain helper: injects the six call-site
-    arguments so callers pass five. Kept on purpose — deleting it pushes the
+    arguments so callers pass five. Kept on purpose, deleting it pushes the
     wiring out to every caller instead of concentrating it here."""
     return _ensure_owned_private_server(
         client,

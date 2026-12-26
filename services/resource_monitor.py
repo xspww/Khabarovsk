@@ -58,7 +58,7 @@ class RealtimeResourceMonitor:
             with self._lock:
                 if pid not in self._pids:
                     p = psutil.Process(pid)
-                    p.cpu_percent(interval=None)  # prime — ค่าแรกเสมอ 0
+                    p.cpu_percent(interval=None)  # prime, ค่าแรกเสมอ 0
                     self._pids[pid] = p
                     self._cpu[pid]  = 0.0
                     self._ram[pid]  = 0.0

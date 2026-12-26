@@ -25,7 +25,7 @@ def emit_lua_wait_timeout_recovery(
     captcha_probe: str,
 ) -> bool:
     # Single owner for Lua-wait timeout action. Callers preserve their own
-    # age/state/log_event — only the captcha-probe + signal sequence is shared.
+    # age/state/log_event, only the captcha-probe + signal sequence is shared.
     if detect_and_hold_captcha(owner, acc, pid, captcha_probe):
         return True
     try:

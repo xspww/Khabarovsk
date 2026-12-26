@@ -24,7 +24,7 @@ zoomLock.isZoomKey = function (e) {
   return zoomLock.KEY_IDS.includes(e.code || "");
 };
 
-// 1. Ctrl/Cmd + wheel (mouse scroll zoom) — the reported case.
+// 1. Ctrl/Cmd + wheel (mouse scroll zoom), the reported case.
 zoomLock.onWheel = function (e) {
   try {
     if (e.ctrlKey || e.metaKey) {

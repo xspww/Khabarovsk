@@ -1,4 +1,4 @@
-"""Standalone captcha detector — independent of the popup/disconnect detector.
+"""Standalone captcha detector, independent of the popup/disconnect detector.
 
 Two cheap sources, no screenshots, no PIL, no confidence scoring:
 
@@ -9,7 +9,7 @@ Two cheap sources, no screenshots, no PIL, no confidence scoring:
    Used for stuck accounts / launch / reload paths, never per-tick.
 
 Popup detector (``runtime/popup_detector``) owns disconnects only and must
-never report captcha — see ``popup_classifier`` guard.
+never report captcha, see ``popup_classifier`` guard.
 """
 from __future__ import annotations
 

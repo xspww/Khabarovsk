@@ -59,13 +59,13 @@ PLAYWRIGHT_INSTALL_HINT = (
 )
 
 # Shown when the prefilled user:pass is rejected (UI polls `detail` per entry).
-BAD_PASSWORD_DETAIL = "รหัสผิด (incorrect username or password) — skipped"
+BAD_PASSWORD_DETAIL = "รหัสผิด (incorrect username or password), skipped"
 # Shown when the account is banned/confirmed-deleted: no popup can help.
-BANNED_DETAIL = "โดนแบน (account banned by Roblox) — skipped"
+BANNED_DETAIL = "โดนแบน (account banned by Roblox), skipped"
 # Shown while the popup stays open so the user can finish the step manually.
-LOCKED_DETAIL = "ติด Locked (ต้องยืนยันตัวตน) — ทำต่อใน popup..."
-RECOVERY_DETAIL = "ติด Recovery (ต้องทำ 2FA/passkey) — ทำต่อใน popup..."
-CAPTCHA_DETAIL = "ติด Captcha — แก้ใน popup..."
+LOCKED_DETAIL = "ติด Locked (ต้องยืนยันตัวตน), ทำต่อใน popup..."
+RECOVERY_DETAIL = "ติด Recovery (ต้องทำ 2FA/passkey), ทำต่อใน popup..."
+CAPTCHA_DETAIL = "ติด Captcha, แก้ใน popup..."
 
 # Substrings (lowercase) of the Roblox login-page error banner that mean the
 # prefilled credentials were rejected. The popup prefills user+pass and clicks
@@ -266,7 +266,7 @@ def _base_login_note(status_note: str) -> str:
 def _wrong_password_note(page_error: str, polls: int) -> str:
     return (
         f"รหัสผิด? Roblox says: {page_error} "
-        f"— fix it in the popup or it auto-skips "
+        f"Fix it in the popup or it auto-skips "
         f"({polls}/{WRONG_PASSWORD_SKIP_AFTER_POLLS})..."
     )
 
@@ -618,10 +618,10 @@ class ManualLoginManager:
         """Ask Roblox directly when user:pass was pasted.
 
         Returns (cookie, status_note):
-        * (fresh_cookie, "") — password login already succeeded, import it, no popup.
-        * ("", note) — continue with the popup browser, showing `note` if set
+        * (fresh_cookie, ""). Password login already succeeded, import it, no popup.
+        * ("", note). Continue with the popup browser, showing `note` if set
           (locked / recovery / captcha: the user finishes the step in the popup).
-        * ("__BLOCKED__", "") — rate-limited (caller disables further prechecks).
+        * ("__BLOCKED__", ""). Rate-limited (caller disables further prechecks).
         Raises ManualLoginBadCredentials (wrong password) or ManualLoginRejected
         (banned) so the entry is marked failed + skipped without a popup.
         Passwords stay transient: never logged, never stored.

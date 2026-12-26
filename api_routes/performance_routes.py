@@ -151,7 +151,7 @@ def _apply_graphics_payload(
         flog_kv("PERFORMANCE", "graphics_apply_failed", "error", error=str(exc))
         raise HTTPException(500, str(exc))
     # Enforce readonly when FPS is on, graphics is on, or volume is
-    # non-default — otherwise Roblox reverts the file on exit.
+    # non-default, otherwise Roblox reverts the file on exit.
     if volume_touched and volume_muted is not None and volume_level is not None:
         _enforce_graphics_readonly(ctx, payload, enabled, volume_muted, volume_level)
     return payload
@@ -1073,7 +1073,7 @@ async def _api_set_virtual_memory(
     )
     payload = _virtual_memory_status(ctx)
     payload["staged"] = settings
-    payload["msg"] = "Saved — press Apply Virtual Memory to change Windows (requires reboot)"
+    payload["msg"] = "Saved. Press Apply Virtual Memory to change Windows (requires reboot)"
     audit_event(
         "virtual_memory_stage", mode=settings["mode"], size_gb=settings["size_gb"]
     )

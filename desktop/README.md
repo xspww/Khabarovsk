@@ -12,7 +12,3 @@ This package owns everything that the user sees as a native window. The window i
 | `console_output.py` | Console capture (`write_line`, `paint`, VT enable). | `main.py` startup banner, `infra/console_activity.py`, `host.py`. |
 | `console_icon.py` | Console/tray icon from `assets/cronus_icon.png`. | `host.py`. |
 | `constants.py` | Loopback constants (`DEFAULT_PORT`, host). | `backend_host.py`, `webview_window.py`. |
-
-### Summary
-
-This package is the native Windows shell. It guards single instances and runs the backend serve loop. It hosts the WebView2 window with a browser fallback. It also provides console and tray presence.

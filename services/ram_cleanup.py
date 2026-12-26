@@ -1,8 +1,8 @@
-"""RAM Cleanup service — Python port of MemReduct memory cleaning logic.
+"""RAM Cleanup service. Python port of MemReduct memory cleaning logic.
 
 Base on MemReduct by Henry++ (GPLv3), src/main.c::_app_memoryclean (v3.5.3).
 Safe subset of REDUCT_MASK_DEFAULT (no Standby/Modified full lists, no
-volume flush — those can stall a farming rig; the 5 NtSetSystemInformation
+volume flush, those can stall a farming rig; the 5 NtSetSystemInformation
 steps below reclaim the bulk with no freeze risk):
 
     WORKINGSET | SYSTEMFILECACHE | STANDBYPRIORITY0 | REGISTRYCACHE
@@ -20,7 +20,7 @@ Native API mapping (verified live on Win10/11 x64):
 Requires admin + SeProfileSingleProcessPrivilege / SeIncreaseQuotaPrivilege.
 Non-admin -> clean() returns ok=False with requires_admin=True (no crash).
 OS build gating: registry (6.3+), combine (6.2+); failures are per-step
-warnings, never fatal — matches Q10 toast-warning behaviour.
+warnings, never fatal, matches Q10 toast-warning behaviour.
 
 License: GPLv3 (derivative of MemReduct). See THIRD_PARTY_NOTICES.
 """
@@ -111,7 +111,7 @@ def _enable_privilege(name: str) -> bool:
                     token, False, ctypes.byref(tp), ctypes.sizeof(tp), None, None):
                 return False
             # AdjustTokenPrivileges reports success even when the privilege
-            # is not present in the token — GetLastError must be clean.
+            # is not present in the token. GetLastError must be clean.
             return kernel32.GetLastError() == 0
         finally:
             kernel32.CloseHandle(token)
@@ -316,7 +316,7 @@ class RamCleanupService:
                 "trigger": trigger, **common}
 
     def should_auto_clean(self, cfg: dict[str, Any], now: float | None = None) -> dict[str, Any]:
-        # Backward-compatible wrapper — now backed by the dual-trigger
+        # Backward-compatible wrapper, now backed by the dual-trigger
         # decision (threshold immediate, interval unconditional).
         return self.decide_auto_clean(cfg, now)
 
@@ -401,7 +401,7 @@ class RamCleanupService:
         if not core_ok:
             return {
                 "ok": False,
-                "msg": "Cleanup had no effect — "
+                "msg": "Cleanup had no effect. "
                 + ("; ".join(errors[:3]) or "all native calls failed"),
                 "freed_mb": 0.0,
                 "before": before,
@@ -444,7 +444,7 @@ class RamCleanupService:
                     "requires_admin": False, "freed_mb": 0.0}
 
         if not is_admin():
-            return {"ok": False, "msg": "Requires admin — relaunch as administrator",
+            return {"ok": False, "msg": "Requires admin. Relaunch as administrator",
                     "requires_admin": True, "freed_mb": 0.0,
                     "current": before}
 

@@ -1,7 +1,7 @@
 """Tests for the single-owner recovery policy helpers.
 
-Pure stdlib unittest — no farm, locks, or network needed. Covers the
-canonicalization/dedupe seam that every recovery caller now leverages.
+Pure stdlib unittest, no farm, locks, or network needed. Covers the
+canonicalization/dedupe seam that every recovery caller now uses.
 """
 import unittest
 
@@ -194,7 +194,7 @@ class TestRecoveryGate(unittest.TestCase):
         self.assertEqual(verdict["event"], "recovery_ignored")
         # "reason" stays out of log fields (positional reason_key owns it),
         # and keys overlapping the context ("signature", "priority") stay
-        # out too — the surviving fields match the old per-stage merge.
+        # out too, the surviving fields match the old per-stage merge.
         self.assertNotIn("reason", verdict["fields"])
         self.assertIn("previous_priority", verdict["fields"])
         self.assertIn("age", verdict["fields"])

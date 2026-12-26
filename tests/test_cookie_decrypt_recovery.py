@@ -1,4 +1,4 @@
-"""Cookie decrypt recovery — one unreadable DPAPI blob must not sink the file.
+"""Cookie decrypt recovery, one unreadable DPAPI blob must not sink the file.
 
 Hermetic stdlib unittest: DPAPI is monkeypatched, no Windows API and no real
 cookie is touched. Reproduces "AccountData.json copied to another PC": every

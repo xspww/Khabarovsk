@@ -51,7 +51,7 @@ def _checked_global_vip_link(global_vip: str, place_id: str) -> str:
     """Single owner for the shared-global VIP place check.
 
     The two shared/legacy target branches used to repeat this inline; the
-    launch-target decision now leverages this one. A global link naming a
+    launch-target decision now uses this one. A global link naming a
     different place is dropped, otherwise it passes through.
     """
     link = str(global_vip or "").strip()
@@ -72,7 +72,7 @@ def _finish_shared_target(
 
     Both non-assigned branches resolve the place differently but finish the
     same way: filtered VIP links, place-checked global link, dashboard
-    defaults. Only the assigned-game branch above stays separate — the
+    defaults. Only the assigned-game branch above stays separate, the
     game's own VIP/flags overwrite instead of setdefault there.
     """
     target.setdefault("vip_links", vip_links)
@@ -160,7 +160,7 @@ def _assigned_game_target(
     )
     # Multi-game mode: the game's own VIP/flags are authoritative. The
     # dashboard still sends legacy global values in the body, so overwrite
-    # them instead of setdefault — otherwise game-1's VIP would leak into
+    # them instead of setdefault, otherwise game-1's VIP would leak into
     # every other game's manual launch.
     target["global_vip_link"] = global_vip
     if game is not None:
@@ -177,7 +177,7 @@ def _unassigned_game_target(
 ) -> dict[str, Any]:
     # Per-account mode, unassigned account ("No game"): only an explicit
     # per-account target may launch. The Shared keys are deliberately NOT a
-    # fallback here — otherwise clearing the game would silently relaunch
+    # fallback here, otherwise clearing the game would silently relaunch
     # the previous/shared place.
     place_id = str(target.get("place_id") or record.get("place_id") or "").strip()
     vip_links = vip_links_for_place(list(record.get("vip_links") or []), place_id)

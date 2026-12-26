@@ -302,7 +302,7 @@ def parse_credential_line(line: str) -> tuple[str, str, str]:
 
 
 _GATED_HINT = (
-    " (login was gated by a Roblox challenge — if the account shows a "
+    " (login was gated by a Roblox challenge. If the account shows a "
     "lock / verify-you-are-human screen, unlock it in the browser first)"
 )
 
@@ -784,11 +784,11 @@ def _handle_ban_import(state: _ImportState, line: _ImportLine) -> None:
     word = "suspended" if suspended else "banned"
     if line.cookie_username and line.username.strip().lower() != line.cookie_username.strip().lower():
         state.errors.append(
-            f"{line.username} {word} — cookie belongs to {line.cookie_username}, "
+            f"{line.username} {word}, cookie belongs to {line.cookie_username}, "
             f"imported with {word.capitalize()} mark"
         )
     else:
-        state.errors.append(f"{line.username} {word} — imported with {word.capitalize()} mark")
+        state.errors.append(f"{line.username} {word}, imported with {word.capitalize()} mark")
     state.records.append(
         {
             "username": line.username,
@@ -823,7 +823,7 @@ def _handle_verify_mark(state: _ImportState, line: _ImportLine) -> bool:
             "import_status": status,
         }
     )
-    state.errors.append(f"{user} {word} — imported with {word.capitalize()} mark")
+    state.errors.append(f"{user} {word}, imported with {word.capitalize()} mark")
     return True
 
 
@@ -1024,7 +1024,7 @@ def _handle_dead_cookie(state: _ImportState, line: _ImportLine) -> None:
         state.records.append(_banned_login_record(line.username, line.cookie, ban_uid))
         state.banned += 1
         state.errors.append(
-            f"{line.username} banned (cookie expired) — imported with Banned mark"
+            f"{line.username} banned (cookie expired), imported with Banned mark"
         )
         return
     if resolved_name:
@@ -1041,7 +1041,7 @@ def _handle_dead_cookie(state: _ImportState, line: _ImportLine) -> None:
             }
         )
         state.errors.append(
-            f"{line.username} imported, but the cookie is not valid — paste a fresh cookie "
+            f"{line.username} imported, but the cookie is not valid. Paste a fresh cookie "
             "for this account" + (_GATED_HINT if line.login_gated else "")
         )
         return
@@ -1345,8 +1345,8 @@ class AccountDataStore:
                 continue
             if not line.username:
                 # Cookie-only line (no "username:" prefix). The token itself
-                # embeds its owner (uname/uid fields), so identity — and the
-                # ban-by-name check — still work instead of skipping the line.
+                # embeds its owner (uname/uid fields), so identity, and the
+                # ban-by-name check, still work instead of skipping the line.
                 line.username = _import_owner_cookie(line.cookie)
             if validator:
                 try:

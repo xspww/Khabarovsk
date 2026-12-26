@@ -620,7 +620,7 @@ class RecoveryReportsMixin:
         Before this fix, 8 quick "VIP invite did not expose accessCode"
         launch failures inside 300s tripped recovery_budget_exceeded ->
         FAILED forever (evaluate holds "already_failed"). The map reopening
-        later never rejoined — the card just sat on "Rejoining" (frontend
+        later never rejoined, the card just sat on "Rejoining" (frontend
         maps FAILED to Rejoining) with zero retries.
 
         Revive only transient failures (budget/launch/game_unavailable),

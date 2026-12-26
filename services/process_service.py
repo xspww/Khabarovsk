@@ -71,7 +71,7 @@ def _has_binding_evidence(
     launched_after: float | None,
     expected_browser_tracker_id: str = "",
 ) -> bool:
-    """Single owner for the binding-evidence predicate (binding decision leverages this)."""
+    """Single owner for the binding-evidence predicate (binding decision uses this)."""
     owner = str(validation.get("owner") or "")
     identity = str(validation.get("identity") or "")
     created = float(validation.get("created") or 0.0)
@@ -147,7 +147,7 @@ def _validate_process_ownership(
     current_runtime_generation: int | None = None,
     expected_executable_hint: str = "RobloxPlayerBeta.exe",
 ) -> dict[str, Any]:
-    """Single owner for the ownership predicate (binding decision leverages this)."""
+    """Single owner for the ownership predicate (binding decision uses this)."""
     result = dict(validation or {})
     reasons = (
         _pid_reasons(pid)
@@ -1371,7 +1371,7 @@ class ProcessService:
 
 
 class ProcessManager(_ProcessBackend):
-    """Compatibility facade preserving the legacy ProcessManager surface."""
+    """Compatibility facade preserving the legacy ProcessManager API."""
 
     validate_binding = staticmethod(ProcessService.validate_binding)
     bind_account_process = staticmethod(ProcessService.bind_account_process)

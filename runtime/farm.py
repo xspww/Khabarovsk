@@ -212,7 +212,7 @@ class FarmController:
             return self._status_stream_clients
 
     def _status_perf_snapshot(self, cache_hit: bool, cache_age: float = 0.0) -> dict[str, Any]:
-        # Shape is public API (dashboard/diagnostics may read it) — keep keys.
+        # Shape is public API (dashboard/diagnostics may read it), keep keys.
         # Single owner for hit/miss accounting; called under _status_cache_lock.
         return {
             "cache_hit": bool(cache_hit),
@@ -289,7 +289,7 @@ class FarmController:
     def mark_account_finished(self, acc: Any) -> None:
         """Drop pending recovery/cooldown so a Finished account stays quiet.
 
-        Single owner for finish-side runtime reset — route modules leverage
+        Single owner for finish-side runtime reset, route modules use
         this instead of reaching into farm privates directly.
         """
         self._reset_account_runtime(acc, reason="account_finished")
@@ -488,7 +488,7 @@ class FarmController:
     def revive_unfinished_account(self, username: str) -> bool:
         """Give an Unfinished account a clean relaunch while the farm runs.
 
-        Single owner for unfinished-revive — route modules leverage this
+        Single owner for unfinished-revive, route modules use this
         instead of reimplementing worker/state manipulation past the seam.
         """
         from core import flog_kv as _flog_kv
@@ -510,7 +510,7 @@ class FarmController:
             # Without this, state != IN_GAME branch in AccountWorker just sleeps.
             self._force_idle_public_state(acc)
             started = bool(_start_added_worker(self, acc))
-            # Critical: wake is not enough — queue a fresh evaluate like manual resume.
+            # Critical: wake is not enough, queue a fresh evaluate like manual resume.
             self._request_unfinished_evaluate(acc)
             self._wake_account_worker(acc)
             self._announce_unfinished_relaunch(acc, _flog_kv)
@@ -1404,7 +1404,7 @@ class FarmController:
             # DEGRADED means the internet works but the Roblox homepage
             # probe flaked (heavy page, 4s timeout, regional filtering)
             # while game traffic is fine. Leave live sessions alone and
-            # only log it — mass network_lost here used to kill playable
+            # only log it, mass network_lost here used to kill playable
             # games into an endless Rejoining loop.
             flog_kv(
                 "NET",

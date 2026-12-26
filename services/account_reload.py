@@ -53,7 +53,7 @@ def mark_banned_cookie_record(account_store: Any, record: dict[str, Any], detail
     )
 
     normalized = account_store.normalize_record(record)
-    # Keep an existing suspension a suspension — a dead cookie cannot tell the
+    # Keep an existing suspension a suspension, a dead cookie cannot tell the
     # two apart, so never silently promote it to a permanent ban.
     suspended = is_suspended_text(detail) or is_suspended_status_text(
         (record or {}).get("manual_status"), (record or {}).get("import_status")

@@ -112,7 +112,7 @@ class RecoverySignalRouter:
         """Single owner for the captcha-detect predicate.
 
         Both the route path and the dispatch path used to repeat this
-        check inline; the recovery decision now leverages this one.
+        check inline; the recovery decision now uses this one.
         """
         if captcha_resume_reason:
             return False

@@ -1,4 +1,4 @@
-"""Virtual Memory (pagefile) service — real system control, C: only.
+"""Virtual Memory (pagefile) service, real system control, C: only.
 
 Reads:
     total RAM  via kernel32.GetPhysicallyInstalledSystemMemory
@@ -288,7 +288,7 @@ def _describe_current(current: Any) -> str:
             return f"custom {size} GB"
         if mode:
             return str(mode).replace("_", " ")
-    return "unknown — check after reboot"
+    return "unknown. Check after reboot"
 
 
 def _wait_for_setting(mode: str, size_gb: int,
@@ -333,7 +333,7 @@ def _success_payload(
         "size_gb": size_gb if mode == "custom" else None,
         "reboot_required": True,
         "verified": verified,
-        "msg": "Applied — reboot Windows to take effect",
+        "msg": "Applied. Reboot Windows to take effect",
         "current": current.get("current"),
     }
 
@@ -357,7 +357,7 @@ def _run_admin_apply(cmd: list[str], mode: str, size_gb: int) -> dict[str, Any]:
 
 def _launch_elevated(cmd: list[str]) -> int:
     # UAC handoff (same pattern as services/app_updater.py runas).
-    # EncodedCommand carries the script — no temp file for the
+    # EncodedCommand carries the script, no temp file for the
     # elevated process to race against.
     import subprocess as _sp
 
@@ -382,7 +382,7 @@ def _run_elevated_apply(cmd: list[str], mode: str, size_gb: int) -> dict[str, An
     matched, current = _wait_for_setting(mode, size_gb)
     if not matched:
         return _failure_payload(
-            f"Elevated change not confirmed (still {_describe_current(current.get('current'))}) — approve the UAC prompt and retry",
+            f"Elevated change not confirmed (still {_describe_current(current.get('current'))}). Approve the UAC prompt and retry",
             current,
         )
     return _success_payload(mode, size_gb, current, True)

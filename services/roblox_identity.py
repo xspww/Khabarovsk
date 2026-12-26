@@ -45,7 +45,7 @@ def _decode_cookie_name(raw: bytes) -> str:
 
 def _decode_cookie_uid(raw: bytes) -> str:
     try:
-        # `duid` (device id) also contains "uid" — require a non-letter
+        # `duid` (device id) also contains "uid", require a non-letter
         # before it so the device id is never mistaken for the user id.
         uid_match = re.search(rb"(?<![A-Za-z])uid[\s\S]{2}(\d{4,15})", raw)
         user_id = uid_match.group(1).decode("ascii") if uid_match else ""
@@ -64,7 +64,7 @@ def cookie_embedded_identity(cookie: str) -> tuple[str, str]:
     without network. Returns ("", "") when absent or unparseable.
 
     The identity is self-asserted by the token, so it is only ever used to
-    *name* an account for display and public-API checks — never to prove a
+    *name* an account for display and public-API checks, never to prove a
     cookie is valid.
     """
     token = str(cookie or "").strip()

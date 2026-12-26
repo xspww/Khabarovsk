@@ -162,7 +162,7 @@ class RecoveryStormController:
             accounts = list(self._accounts)
             next_due_at = float(self._next_due_at or 0.0)
             last_decision = self._last_decision
-        # Count outside the lock — same result, shorter critical section.
+        # Count outside the lock, same result, shorter critical section.
         return {
             "enabled": _bool(cfg, "recovery_storm_enabled", False),
             "next_due_at": next_due_at,

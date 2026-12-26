@@ -1,7 +1,7 @@
 """Runtime states, transitions, and signals in one module.
 
 Previously split across account_state / state_transitions /
-public_state_mapper / runtime_signals — four shallow modules whose
+public_state_mapper / runtime_signals, four shallow modules whose
 interfaces were nearly as large as their implementations. Merged so a
 state lookup costs one import and one hop.
 """

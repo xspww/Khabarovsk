@@ -1,4 +1,4 @@
-"""Per-process trim — EmptyWorkingSet เฉพาะ PID Roblox.
+"""Per-process trim. EmptyWorkingSet เฉพาะ PID Roblox.
 
 ต่างจาก services/ram_cleanup.py ที่ล้างทั้งเครื่อง (global clean ต้อง admin
 และสะเทือนทุกโปรเซส) ตัวนี้เลือก trim ทีละจอ:

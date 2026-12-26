@@ -796,7 +796,7 @@ tbody tr.active,tbody tr:hover {
   font:700 11px var(--mono);
   color:var(--muted)
 }
-/* ── Game card — rich place info (Anime Origins style) ── */
+/* ── Game card, rich place info (Anime Origins style) ── */
 .map-card {
   position:relative;
   border:1px solid var(--surface-hover);
@@ -920,13 +920,13 @@ tbody tr.active,tbody tr:hover {
     font-size:11px
   }
 }
-/* ── Sidebar — Dashboard badge (show count, no extra frame/left cover) ── */
+/* ── Sidebar. Dashboard badge (show count, no extra frame/left cover) ── */
 
 
 
 
 
-/* ── Cards — 3-layer contrast Header / Body / Input (global) ── */
+/* ── Cards. 3-layer contrast Header / Body / Input (global) ── */
 .queue-card {
   background:transparent!important;
   border:0!important;
@@ -970,7 +970,7 @@ tbody tr.active,tbody tr:hover {
   box-shadow:none!important;
   background:var(--overlay-deep)!important
 }
-/* ── Accounts table — flat surface, sticky header, hairline row separators ── */
+/* ── Accounts table, flat surface, sticky header, hairline row separators ── */
 .accounts-table-card {
   background:var(--surface)!important;
   border:1px solid var(--border)!important;
@@ -1159,7 +1159,7 @@ tbody tr.active,tbody tr:hover {
   max-height:calc(100vh - 210px);
   background:var(--surface)!important
 }
-/* ── Import Cookies banner — Accepts .. white like screenshot ── */
+/* ── Import Cookies banner. Accepts .. white like screenshot ── */
 .cookie-hint-banner {
   color:var(--sub)!important;
   background:var(--surface-hover)!important;
@@ -1170,7 +1170,7 @@ tbody tr.active,tbody tr:hover {
   color:var(--text)!important;
   font:700 11.5px/1.5 var(--mono)!important
 }
-/* ── Import Cookies modal — DETECTED list (match screenshot) ── */
+/* ── Import Cookies modal. DETECTED list (match screenshot) ── */
 .cookie-detected-section {
   margin-top:10px
 }
@@ -1213,7 +1213,7 @@ tbody tr.active,tbody tr:hover {
   color:var(--border-hover);
   padding:4px 2px
 }
-/* ── Toast — compact pill (ref: dark pill + blue check, single line) ── */
+/* ── Toast, compact pill (ref: dark pill + blue check, single line) ── */
 #toast.toast {
   position:fixed!important;
   right:18px!important;

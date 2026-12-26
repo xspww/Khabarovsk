@@ -386,7 +386,7 @@ def _record_lua_activity(acc: Any, event_name: str, now: float) -> None:
         if event_name == "teleport_state":
             # Teleport handoff starting: old client will exit, queued new
             # client takes seconds to bind. Until arrival, the missing pid
-            # is expected — not a crash (no fault rejoin) and not a
+            # is expected, not a crash (no fault rejoin) and not a
             # rotation target (no cycle kill mid-teleport).
             acc.teleport_suppress_until = now + TELEPORT_HANDOFF_GRACE_SECONDS
         acc.sync_runtime(f"lua:{event_name}")
@@ -528,7 +528,7 @@ def _handle_loaded_in_game(
     if state is not None:
         signal, accepted, severity = state
         return None, signal, accepted, severity
-    # Arrived with server evidence — any teleport handoff is done.
+    # Arrived with server evidence, any teleport handoff is done.
     with acc._lock:
         acc.teleport_suppress_until = 0.0
     _mark_lua_process_proof(acc, event_name, resolution, process_service)
@@ -637,7 +637,7 @@ def _handle_teleport_error(
     reason: str,
     event_payload: dict[str, Any],
 ) -> tuple[dict[str, Any] | None, str, bool, str]:
-    # Teleport failed — handoff is over, normal fault recovery may proceed.
+    # Teleport failed, handoff is over, normal fault recovery may proceed.
     with acc._lock:
         acc.teleport_suppress_until = 0.0
     return _dispatch_runtime_signal(

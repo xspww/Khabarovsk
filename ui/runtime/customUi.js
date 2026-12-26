@@ -2,7 +2,7 @@
    Optimized: reduced polling intervals, use MutationObserver where possible */
 "use strict";
 {
-  // NOTE: nav/guard icons are inline SVG (icons.js + currentColor) — no image files.
+  // NOTE: nav/guard icons are inline SVG (icons.js + currentColor), no image files.
   const langText = (key, fallback, params) =>
     window.CronusLanguage?.text?.(key, fallback, params) ?? fallback;
 
@@ -359,7 +359,7 @@
         node.textContent = "Current Version: ";
     });
 
-  // Search + running indicators are inline SVG (magnifer icon, status clock) — no image files.
+  // Search + running indicators are inline SVG (magnifer icon, status clock), no image files.
   const favicon = document.querySelector('link[rel="icon"]');
   if (favicon) favicon.href = "/assets/cronus_icon.png";
 
@@ -585,7 +585,7 @@
   syncLimiterActions();
   // Safety net: the dashboard owns savebar visibility (single unified
   // limiter pair; the graphics pair stays hidden as click-targets). Re-sync
-  // after dashboard updates — it toggles `hidden`, not just classes, so
+  // after dashboard updates, it toggles `hidden`, not just classes, so
   // observe both and run deferred to win ordering races.
   const _limiterRoot =
     document.getElementById("view-limiter") ||

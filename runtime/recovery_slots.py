@@ -3,7 +3,7 @@
 Counts how many accounts currently hold an active farm slot and decides
 whether another account may queue. Previously these four helpers lived on
 the coordinator mixin and the evaluator reached into all of them; now the
-decision leverages this one collaborator.
+decision uses this one collaborator.
 """
 
 from __future__ import annotations

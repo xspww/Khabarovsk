@@ -26,7 +26,7 @@ _OP_FRAME = 1
 _DEFAULT_UPDATE_INTERVAL = 1.0
 
 # ── Built-in Discord Application ID (one-click mode) ──
-# End users just toggle "Enable" — no Client ID typing needed.
+# End users just toggle "Enable", no Client ID typing needed.
 # Maintainer: create ONE app at https://discord.com/developers/applications,
 # upload assets/cronus_icon.png as Rich Presence asset named "cronus_icon",
 # then paste the Application ID below.
@@ -297,19 +297,19 @@ class DiscordPresenceService:
         """One-shot connect + sample activity. Used by the Test button."""
         cid = str(client_id or "").strip() or self._current_client_id()
         if not cid:
-            return {"ok": False, "msg": "Discord app not configured yet — set DEFAULT_DISCORD_CLIENT_ID in services/discord_presence.py"}
+            return {"ok": False, "msg": "Discord app not configured yet. Set DEFAULT_DISCORD_CLIENT_ID in services/discord_presence.py"}
         ipc = _DiscordIpc(cid)
         try:
             ipc.connect(timeout=5.0)
             activity = self._build_activity(
                 running=False, total=0, in_game=0, place_id="", show_accounts=True, show_game=True
             )
-            activity["details"] = "Cronus Launcher — test"
+            activity["details"] = "Cronus Launcher: test"
             ipc.set_activity(activity, os.getpid())
-            # NOTE: no clear_activity here on purpose — Discord keys activity
+            # NOTE: no clear_activity here on purpose. Discord keys activity
             # by pid, so clearing would wipe the live presence set by the loop.
             # Record the test text so the loop re-pushes the real activity
-            # on its next 1s tick instead of leaving "— test" lingering.
+            # on its next 1s tick instead of leaving ": test" lingering.
             with self._lock:
                 self._state["last_activity"] = dict(activity)
             return {"ok": True, "msg": "Discord test activity sent (check your profile)"}
@@ -357,7 +357,7 @@ class DiscordPresenceService:
         else:
             details = "Idle"
             if show_accounts and total:
-                details = f"Idle — {total} {account_word}"
+                details = f"Idle: {total} {account_word}"
         if show_game and place_id:
             state = f"Place {place_id}"
         else:

@@ -398,7 +398,7 @@ def _found_process_line(
     # One logical "found" event reaches us through several event shapes
     # (STATE transition with pid="bound", VIP server_detected with pid+job,
     # WORKER rebind with pid). Key the dedup on account+pid only, resolving
-    # placeholders through the last known pid — otherwise the same second
+    # placeholders through the last known pid, otherwise the same second
     # prints 2-3 identical Found lines.
     pid_text = _found_pid(key, pid)
     data = fields or {}
@@ -474,7 +474,7 @@ def _config_line(action: str, fields: dict[str, Any]) -> str:
 
 
 def _finished_line(account: str, finished: bool) -> str:
-    label = "Finished" if finished else "Unfinished — relaunching"
+    label = "Finished" if finished else "Unfinished, relaunching"
     return _line(_ICON_FINISH, f"{_paint(label, _COLOR_WHITE)} {_username_paren(account)}")
 
 
@@ -495,7 +495,7 @@ def _farm_line(started: bool, detail: str = "") -> str:
     else:
         msg = f"{_paint('Farm stopped', _COLOR_WHITE)}"
     if detail:
-        msg += f" {_paint(f'— {detail}', _COLOR_GRAY)}"
+        msg += _paint(f": {detail}", _COLOR_GRAY)
     return _line(_ICON_FARM, msg)
 
 
@@ -503,16 +503,16 @@ def _error_line(title: str, error: Any = "", detail: Any = "") -> str:
     reason = _text(error) or _text(detail) or "unknown error"
     if len(reason) > 160:
         reason = reason[:157] + "..."
-    return _line(_ICON_FAIL, f"{_paint(title, _COLOR_WHITE)} {_paint(f'— {reason}', _COLOR_GRAY)}")
+    return _line(_ICON_FAIL, f"{_paint(title, _COLOR_WHITE)}{_paint(f': {reason}', _COLOR_GRAY)}")
 
 
 def _same_server_line(account: str, conflict: str = "", job: str = "") -> str:
     short = _short_job(job)
     if conflict and short:
-        return _line(_ICON_SERVER, f"{_username_paren(account)} {_paint(f'same server as ({conflict}) Job {short} — hopping', _COLOR_DISCONNECT_STAMP)}")
+        return _line(_ICON_SERVER, f"{_username_paren(account)} {_paint(f'same server as ({conflict}) Job {short}, hopping', _COLOR_DISCONNECT_STAMP)}")
     if conflict:
-        return _line(_ICON_SERVER, f"{_username_paren(account)} {_paint(f'same server as ({conflict}) — hopping', _COLOR_DISCONNECT_STAMP)}")
-    return _line(_ICON_SERVER, f"{_username_paren(account)} {_paint('same server — hopping', _COLOR_DISCONNECT_STAMP)}")
+        return _line(_ICON_SERVER, f"{_username_paren(account)} {_paint(f'same server as ({conflict}), hopping', _COLOR_DISCONNECT_STAMP)}")
+    return _line(_ICON_SERVER, f"{_username_paren(account)} {_paint('same server, hopping', _COLOR_DISCONNECT_STAMP)}")
 
 
 def _window_minimize_line(minimized: Any, delay: Any = "") -> str:
@@ -552,7 +552,7 @@ def _ram_cleanup_line(source: Any = "", freed_mb: Any = "", percent: Any = "") -
     pct = _format_ram_percent(percent)
     if pct:
         detail += f" (RAM {pct})"
-    return _line(_ICON_RAM, f"{_paint(f'RAM cleaned ({src})', _COLOR_WHITE)} {_paint(f'— {detail}', _COLOR_GRAY)}")
+    return _line(_ICON_RAM, f"{_paint(f'RAM cleaned ({src})', _COLOR_WHITE)}{_paint(f': {detail}', _COLOR_GRAY)}")
 
 
 def _ram_failed_line(source: Any = "", error: Any = "") -> str:
@@ -560,20 +560,20 @@ def _ram_failed_line(source: Any = "", error: Any = "") -> str:
     err = _text(error) or "unknown error"
     # Cyan broom icon + white header, gray reason (same palette as TELEPORT/CONFIG).
     short_err = err if len(err) <= 120 else err[:117] + "..."
-    return _line(_ICON_RAM, f"{_paint(f'RAM cleanup failed ({src})', _COLOR_WHITE)} {_paint(f'— {short_err}', _COLOR_GRAY)}")
+    return _line(_ICON_RAM, f"{_paint(f'RAM cleanup failed ({src})', _COLOR_WHITE)}{_paint(f': {short_err}', _COLOR_GRAY)}")
 
 
 def _ram_skipped_line(percent: Any = "", reason: Any = "") -> str:
     pct = _format_ram_percent(percent)
     suffix = f" (RAM {pct})" if pct else ""
-    why = _text(reason) or "requires admin — relaunch as administrator"
-    return _line(_ICON_RAM, f"{_paint('RAM cleanup skipped', _COLOR_WHITE)} {_paint(f'— {why}{suffix}', _COLOR_GRAY)}")
+    why = _text(reason) or "requires admin. Relaunch as administrator"
+    return _line(_ICON_RAM, f"{_paint('RAM cleanup skipped', _COLOR_WHITE)}{_paint(f': {why}{suffix}', _COLOR_GRAY)}")
 
 
 def _ram_skip_reason(fields: dict[str, Any], name: Any = "") -> str:
     reason = _text(fields.get("reason") or "").lower()
     if "admin" in reason or _text(name) == "ram_cleanup_skipped_no_admin":
-        return "requires admin — relaunch as administrator"
+        return "requires admin. Relaunch as administrator"
     if reason == "below_threshold":
         thr = _format_ram_percent(fields.get("threshold", ""))
         return f"below threshold {thr}" if thr else "below threshold"
@@ -583,7 +583,7 @@ def _ram_skip_reason(fields: dict[str, Any], name: Any = "") -> str:
             return f"cooldown {remaining:.0f}s"
         except Exception:
             return "cooldown"
-    return _text(fields.get("reason")) or "requires admin — relaunch as administrator"
+    return _text(fields.get("reason")) or "requires admin. Relaunch as administrator"
 
 
 def _teleport_line(account: str, fields: dict[str, Any], pid: str = "") -> str | None:
@@ -698,7 +698,7 @@ def _emit_suspect_process_check(fields: dict[str, Any]) -> str | None:
     # Final must always clear, even for blocked accounts, otherwise a stale
     # logged entry would suppress the next legit Checking after unblock.
     # Only set the 5s suppress window if we actually showed a Checking
-    # before — otherwise an unblock right after would be delayed for no reason.
+    # before, otherwise an unblock right after would be delayed for no reason.
     if final:
         had_logged = key in _SUSPECT_LOGGED_ACCOUNTS
         _SUSPECT_LOGGED_ACCOUNTS.discard(key)
@@ -1081,7 +1081,7 @@ def _trim_line(source: str, fields: dict[str, Any]) -> str:
     detail = _trim_detail(fields)
     return _line(
         _ICON_RAM,
-        f"{_paint(f'Trimmed Roblox ({source})', _COLOR_WHITE)} {_paint(f'— {detail}', _COLOR_GRAY)}",
+        f"{_paint(f'Trimmed Roblox ({source})', _COLOR_WHITE)}{_paint(f': {detail}', _COLOR_GRAY)}",
     )
 
 
@@ -1093,7 +1093,7 @@ def _trim_failed_line(source: str, fields: dict[str, Any]) -> str:
     short_err = err_text if len(err_text) <= 120 else err_text[:117] + "..."
     return _line(
         _ICON_RAM,
-        f"{_paint(f'Roblox trim failed ({source})', _COLOR_WHITE)} {_paint(f'— {short_err}', _COLOR_GRAY)}",
+        f"{_paint(f'Roblox trim failed ({source})', _COLOR_WHITE)}{_paint(f': {short_err}', _COLOR_GRAY)}",
     )
 
 

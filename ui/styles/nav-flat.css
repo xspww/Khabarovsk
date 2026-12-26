@@ -135,7 +135,7 @@
   opacity: 1;
 }
 
-/* Hover only — matching `.nav-item:hover`, never `:focus` so clicking
+/* Hover only, matching `.nav-item:hover`, never `:focus` so clicking
    does not leave the button highlighted until the window is clicked again. */
 #nav .side-collapse-btn:hover {
   background: var(--surface-raised);

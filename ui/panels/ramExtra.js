@@ -1,4 +1,4 @@
-/* RAM Cleanup + Virtual Memory panels (MemReduct port, GPLv3 — see THIRD_PARTY_NOTICES).
+/* RAM Cleanup + Virtual Memory panels (MemReduct port, GPLv3, see THIRD_PARTY_NOTICES).
  * Follows settingsPanels.js conventions: render/save/reset.
  */
 const langText = (key, fallback, params) =>
@@ -67,7 +67,7 @@ export function setNotice(el, msg, tone, title) {
 }
 
 /** Global upgrade: any plain-text .notice.show becomes a real alert with icon.
- * Runs on every render so old panels get it too — no per-panel edits needed. */
+ * Runs on every render so old panels get it too, no per-panel edits needed. */
 export function decorateNotices() {
   document.querySelectorAll(".notice.show").forEach((n) => {
     if (n.querySelector(":scope > .notice-icon")) return;

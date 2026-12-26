@@ -550,7 +550,7 @@ def _scan_kept_ban(
             }
         )
         return
-    # Cookie is dead so the state cannot be re-confirmed — keep the
+    # Cookie is dead so the state cannot be re-confirmed, keep the
     # previous mark instead of flipping to Invalid.
     normalized = mark_banned_cookie_record(
         scan.store, record, detail or "cookie expired, mark kept"

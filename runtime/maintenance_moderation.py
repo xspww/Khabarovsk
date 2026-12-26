@@ -74,7 +74,7 @@ def _moderation_sort_key(acc: Any, last: dict[str, float]) -> float:
 
 
 class MaintenanceModerationMixin:
-    """RT moderation monitor — Suspended / Banned while farming.
+    """RT moderation monitor. Suspended / Banned while farming.
 
     Tick job (default every 30s) picks the oldest-due accounts (default
     batch 2) whose last check is older than
@@ -87,7 +87,7 @@ class MaintenanceModerationMixin:
     On hit: kill bound game + mark FAILED (no rejoin) with a distinct
     Suspended vs Banned label. On clean after a previous mark (suspension
     expired): clear the hold so the account rejoins automatically.
-    Transient (429/5xx/network) never marks — retry with short backoff.
+    Transient (429/5xx/network) never marks, retry with short backoff.
     """
 
     def _moderation_enabled(self) -> bool:
@@ -250,7 +250,7 @@ class MaintenanceModerationMixin:
         meta = meta or {}
         detail_s = str(detail or "")
         # Transient public-profile check (429/5xx) reports ok=True with
-        # ban_check=unknown — never treat that as clean, or a previous
+        # ban_check=unknown, never treat that as clean, or a previous
         # Suspended/Banned mark would be cleared by a rate-limit.
         if ok and str(meta.get("ban_check") or "").lower() == "unknown":
             self._moderation_state()[key] = (

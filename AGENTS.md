@@ -52,12 +52,12 @@ ruff check .                                     # configured; not in CI or requ
 
 - **Cache busters are manual.** After editing a JS/CSS file, bump its `?v=` in
   `ui/app.js`, `ui/app/dashboard.js`, `ui/dashboard.css`, `ui/index.html`, or
-  `desktop/ui_dashboard.py` — otherwise a running dashboard can keep the old module.
+  `desktop/ui_dashboard.py`. Otherwise a running dashboard can keep the old module.
 - `ui/index.html` is one physical line; use exact string replacement, never reformat it.
 - Account state lives in `%LOCALAPPDATA%\Cronus Launcher\data` (override with
   `CRONUS_USER_ROOT`). Never commit cookies, account data, or logs.
 - Startup dependency checks parse `requirements.txt`; a package whose import name
   differs from its distribution name needs an entry in `_REQUIREMENT_IMPORT_NAMES`
   in `main.py` (e.g. `pillow` → `PIL`).
-- Domain terminology is fixed in `GLOSSARY.md` (Thai: `GLOSSARY.th.md`) — use those
+- Domain terminology is fixed in `GLOSSARY.md` (Thai: `GLOSSARY.th.md`). Use those
   terms in code, commits, and docs.

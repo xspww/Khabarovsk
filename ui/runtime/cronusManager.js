@@ -130,7 +130,7 @@ cronusManager.applyConfigCheckboxes = function (config) {
 
 cronusManager.load = async function () {
   try {
-    // Don't clobber unsaved edits — dashboard owns Save/Reset now.
+    // Don't clobber unsaved edits, dashboard owns Save/Reset now.
     // If Save button is visible, user has dirty changes; skip refresh.
     if (cronusManager.hasUnsavedEdits()) return;
     const config = await cronusManager.api("/api/config");
@@ -167,7 +167,7 @@ cronusManager.bind = function () {
   if (cronusManager.$("cronus-manager-card")?.dataset.bound === "1") return;
   if (cronusManager.$("cronus-manager-card"))
     cronusManager.$("cronus-manager-card").dataset.bound = "1";
-  // NOTE: explicit Save/Reset (dashboard.js owns dirty state) — no auto-save here.
+  // NOTE: explicit Save/Reset (dashboard.js owns dirty state), no auto-save here.
   // Legacy auto-save removed so Start can warn about unsaved Cronus changes.
   cronusManager.bindDiscordTest();
 };

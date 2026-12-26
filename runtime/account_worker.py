@@ -413,7 +413,7 @@ class AccountWorker(threading.Thread):
         self.cfg = cfg
         self.recovery = recovery
         self.runtime_owner = getattr(recovery, "runtime_orchestrator", recovery)
-        # NOTE: must not be named `self._stop` — threading.Thread uses
+        # NOTE: must not be named `self._stop`, threading.Thread uses
         # `_stop()` internally (join/_wait_for_tstate_lock on Python <=3.13),
         # so shadowing it with an Event breaks join() with
         # "TypeError: 'Event' object is not callable".
@@ -815,7 +815,7 @@ class AccountWorker(threading.Thread):
         ) = observed
         if teleport_until and time.time() < teleport_until:
             # Teleport handoff: old client exited, queued new client still
-            # starting. Not a crash — let it bind instead of racing a
+            # starting. Not a crash, let it bind instead of racing a
             # fresh recovery launch against it (that race rejoins twice).
             return "teleporting"
         assessment = self._assess_missing_bound_process(source)

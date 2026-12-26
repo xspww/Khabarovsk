@@ -1,7 +1,7 @@
 """Proves the recovery seam is narrow: the router works through 7 actions only.
 
-No coordinator, no farm, no network. If this passes, the interface is the
-test surface — deleting the coordinator still leaves a usable contract.
+No coordinator, no farm, no network. If this passes, deleting the coordinator
+still leaves a usable contract.
 """
 import threading
 import unittest

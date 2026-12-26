@@ -53,7 +53,7 @@ def allows_destructive_process_action(level: Any) -> bool:
 def score_resource_signals(windows: Any = 0, rss_mb: Any = 0.0, cpu: Any = 0.0) -> float:
     """Single owner for the shared resource-signal weights.
 
-    Both the single-process validator and the multi-signal ranker leverage
+    Both the single-process validator and the multi-signal ranker use
     this so the windows/RAM/CPU math cannot drift between the two seams.
     """
     try:

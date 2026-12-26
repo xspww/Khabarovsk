@@ -56,7 +56,7 @@ import {
   revertVirtualMemoryPanel,
   cleanNowRamCleanup,
   decorateNotices,
-} from "../panels/ramExtra.js?v=ram-7";
+} from "../panels/ramExtra.js?v=ram-8";
 const $ = (e) => document.getElementById(e);
 let STATUS = {},
   ACCOUNTS = [],

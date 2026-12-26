@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <a href="https://xspww.github.io/Khabarovsk/en/">Website</a> ·
-  <a href="https://github.com/xspww/Khabarovsk/releases/latest">Download</a> ·
+  <a href="https://xspww.github.io/Khabarovsk/en/">Website</a> |
+  <a href="https://github.com/xspww/Khabarovsk/releases/latest">Download</a> |
   <a href="https://discord.gg/zUpFZxy4Jc">Discord</a>
 </p>
 
@@ -58,13 +58,13 @@ Release artifacts have two forms. The versioned file is the download artifact th
 
 #### Updates and signatures
 
-The project signs each release artifact with the release key. Before it installs an update, the app makes sure that the signature and SHA256 digest match. You need no certificate setup.
+The project signs each release artifact with the release key. Before it installs an update, the app checks the signature and SHA256 digest. You need no certificate setup.
 
 - In-app updater works with compiled release builds on Windows only and requires internet. It does not apply to source checkouts.
 - The `.exe` has no commercial Windows publisher certificate. SmartScreen can warn on first run.
 - If the `.exe` lives in a protected location such as `Program Files`, the updater requests administrator approval. Without admin access, move it to a user-writable folder.
 
-### Quick Start (from source)
+### Quick start (from source)
 
 ```powershell
 # Clone

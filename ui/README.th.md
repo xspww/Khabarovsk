@@ -46,7 +46,3 @@
 4. เปลี่ยนธีมใน Cronus Manager → รูปลักษณ์ หรือด้วย `window.CronusTheme.set("my-theme")`
 
 หลังแก้ CSS/JS ต้อง bump `?v=` ตามที่ระบุใน `AGENTS.md`
-
-### สรุป
-
-ฟรอนต์แดชบอร์ดเป็น ESM + CSS ล้วน ไม่มี build step เสิร์ฟที่ `/` กับ `/ui/` พร้อม header `no-store` ข้อมูลทั้งหมดมาจาก `api_routes/*` ผ่าน `runtime/api.js`

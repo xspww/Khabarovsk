@@ -16,7 +16,7 @@ let globalWired = false;
 // ── Small helpers ───────────────────────────────────────────────────
 
 // Signature of the games list. Every render helper compares against it
-// and writes to the DOM ONLY when something actually changed — otherwise
+// and writes to the DOM ONLY when something actually changed, otherwise
 // the MutationObserver below would ping-pong on our own writes forever
 // and freeze the page.
 function gamesSig() {
@@ -565,7 +565,7 @@ function ensureBulkBar() {
 }
 
 function updateBulkLabel() {
-  // Label is now static ("Set game") — no selection count.
+  // Label is now static ("Set game"), no selection count.
   // Kept as a function because refresh paths call it after every fetch.
   // Repair legacy buttons rendered without the icon (cached HTML).
   const btn = document.querySelector("#cronus-bulk-btn");

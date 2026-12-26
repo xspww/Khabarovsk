@@ -399,7 +399,7 @@ class TestManualLoginManager(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             mgr._wait_for_roblosecurity(
                 FakeCtx(), FakePage(), _th.Event(), _time.time() + 0.2, None,
-                status_note="ติด Locked (ต้องยืนยันตัวตน) — ทำต่อใน popup...",
+                status_note="ติด Locked (ต้องยืนยันตัวตน), ทำต่อใน popup...",
                 on_note=notes.append,
             )
         self.assertTrue(notes)

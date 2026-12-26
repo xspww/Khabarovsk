@@ -23,7 +23,7 @@ def _cfg(cfg_mgr: Any, key: str, default: Any = None) -> Any:
 
 
 def as_number(value: Any, default: float) -> float:
-    """float() that only falls back on None/''/invalid — never on 0."""
+    """float() that only falls back on None/''/invalid, never on 0."""
     if value is None or (isinstance(value, str) and not value.strip()):
         return default
     try:

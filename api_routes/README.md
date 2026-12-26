@@ -18,7 +18,3 @@ This package holds thin adapters for FastAPI. Each adapter parses HTTP requests.
 | `discord_routes.py` | Presence toggle/status. | `services/discord_presence.py`. |
 | `system_routes.py` | Health/version/Cronus Manager/update (uses `infra/app_paths`, `version.py`). | `services/roblox_install_manager.py`, `services/app_updater.py`, `services/app_version_check.py`, `runtime/diagnostic_bundle.py`. |
 | `idempotency.py` | Idempotency-Key guard for retries. | `runtime_routes.py`, `accounts_routes.py`. |
-
-### Summary
-
-This package holds thin adapters for the localhost HTTP boundary. Each adapter parses HTTP requests and returns JSON. No business logic lives in this package.

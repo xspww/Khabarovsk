@@ -178,7 +178,7 @@ def _emit_same_server_event(farm: Any, acc: Any, other: dict[str, str], job: str
         if hasattr(farm, "_push_event"):
             farm._push_event(
                 "server",
-                f"Same server blocked: {getattr(acc, 'display_name', '')} shares Job {job[:8]} with {other.get('username','')} — hopping",
+                f"Same server blocked: {getattr(acc, 'display_name', '')} shares Job {job[:8]} with {other.get('username','')}, hopping",
                 account=acc,
                 severity="warn",
                 reason="same_server_blocked",

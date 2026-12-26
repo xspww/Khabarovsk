@@ -2,11 +2,11 @@
 
 The coordinator used to pass itself as ``recovery: Any`` into the signal
 router and the evaluator, so both could reach into a dozen private members.
-That seam was fictional: the interface was as wide as the implementation.
+The interface was as wide as the implementation.
 
 This module names exactly what each collaborator needs. The coordinator
 already implements these members; the type hints only make the contract
-explicit so the interface becomes the test surface. No runtime behavior
+explicit so tests can check the contract. No runtime behavior
 changes here.
 """
 
@@ -44,8 +44,7 @@ class EvaluatorRecovery(Protocol):
     """What the evaluator needs from the coordinator.
 
     Wider than the router seam on purpose: evaluation touches slots,
-    budget, executor-hold, queue and cooldown. Naming it here keeps the
-    next deepening step honest — shrinking this list is the work.
+    budget, executor-hold, queue and cooldown. Naming it here makes the next split clear. Shrinking this list is the work.
     """
 
     _runtime_state: Any

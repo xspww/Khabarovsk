@@ -1,4 +1,4 @@
-"""Standalone verify detector — face/ID lock + passkey recovery.
+"""Standalone verify detector, face/ID lock + passkey recovery.
 
 Mirrors runtime/captcha_detector.py but owns two new reasons:
 - identity_locked (face / ID scan)

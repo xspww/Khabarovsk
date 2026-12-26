@@ -72,7 +72,7 @@ def _roblox_roots() -> list[Path]:
     """Single owner for Roblox installation root enumeration.
 
     The version-pinned launch path in roblox_http used to repeat this env
-    scan inline; it now leverages this one.
+    scan inline; it now uses this one.
     """
     roots: list[Path] = []
     local = os.environ.get("LOCALAPPDATA", "").strip()
@@ -421,7 +421,7 @@ class RobloxInstallManager:
 
         Both the update and the install paths used to repeat this loop
         inline with slightly different error handling; the install decision
-        now leverages this one. Keeps the current version, removes older
+        now uses this one. Keeps the current version, removes older
         version-* directories, skips anything else. Never raises.
         """
         normalized = str(version or "")

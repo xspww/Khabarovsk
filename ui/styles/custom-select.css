@@ -17,7 +17,7 @@
 }
 
 /* An open menu must escape .queue-card{overflow:hidden!important} and paint
-   over the card below it — otherwise options are cut off and unreachable.
+   over the card below it, otherwise options are cut off and unreachable.
    The !important matches theme-overrides.css or the menu stays clipped. */
 .queue-card.card-menu-open{
   overflow: visible !important;

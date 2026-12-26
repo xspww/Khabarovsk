@@ -98,9 +98,9 @@ class ConsoleActivityTest(unittest.TestCase):
         ca.emit_structured("BOOT", "farm_start_failed", error="port busy")
 
         out = self._output()
-        self.assertIn("Start failed — boom", out)
-        self.assertIn("Start blocked — no launchable accounts", out)
-        self.assertIn("Farm failed to start — port busy", out)
+        self.assertIn("Start failed: boom", out)
+        self.assertIn("Start blocked: no launchable accounts", out)
+        self.assertIn("Farm failed to start: port busy", out)
 
     def test_launch_failure_is_not_labeled_disconnected(self):
         ca = self.ca

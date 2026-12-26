@@ -1231,7 +1231,7 @@ def _moderated_locked_payload(
         return None, False
     # A bare "User is moderated" (403) fits a verification lock as well
     # as a ban. Resolve it BEFORE the banned label below so the preview
-    # shows Locked instead of Banned — same rule as the import path.
+    # shows Locked instead of Banned, same rule as the import path.
     try:
         from services.roblox_identity import moderated_only_detail as _mod_only_t
         from services.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod_t

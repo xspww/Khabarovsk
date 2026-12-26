@@ -90,7 +90,7 @@ class Account:
     session_wait_started_at: float  = 0.0
     pid_missing_since: float        = 0.0
     cooldown_until: float           = 0.0
-    teleport_suppress_until: float  = 0.0  # Lua-reported teleport handoff — don't fault until arrival
+    teleport_suppress_until: float  = 0.0  # Lua-reported teleport handoff, don't fault until arrival
     rapid_relaunch_count: int       = 0
     last_network_lost_at: float | None = None
     last_pid_change_at: float       = 0.0
@@ -171,7 +171,7 @@ class Account:
     last_state_change_at: float = field(default_factory=time.time)
     last_error: str = ""
 
-    # VipTracker instance — set externally by FarmController
+    # VipTracker instance, set externally by FarmController
     _vip_tracker: Any = field(default=None, repr=False, compare=False)
     runtime: AccountRuntime = field(default_factory=AccountRuntime, repr=False, compare=False)
 
@@ -308,7 +308,7 @@ class Account:
             h, r = divmod(s, 3600)
             m, s = divmod(r, 60)
             return f"{h:02d}:{m:02d}:{s:02d}"
-        return "—"
+        return "unknown"
 
     @property
     def is_vip(self) -> bool:
@@ -390,7 +390,7 @@ def cookie_invalid_block_reason(*values: object) -> str:
         lowered = text.lower()
         if not lowered:
             continue
-        # Banned is a separate state — never report it as cookie_invalid.
+        # Banned is a separate state, never report it as cookie_invalid.
         if lowered.strip() == "banned" or "account banned" in lowered:
             continue
         if lowered == "cookie_invalid":

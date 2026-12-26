@@ -130,7 +130,7 @@ def is_account_suspended(account: Any) -> bool:
 
 
 def is_account_permanently_banned(account: Any) -> bool:
-    """True for a permanent ban only — a suspension is not one."""
+    """True for a permanent ban only, a suspension is not one."""
     try:
         if is_account_suspended(account):
             return False

@@ -159,7 +159,7 @@ def token_session_binding_matches(
 
     Safety net for very long sessions that outlive even the 24h TTL: if the
     token was genuinely issued by this instance for the farm's *current*
-    session, accepting it is safe — a session rotation (relaunch) changes the
+    session, accepting it is safe, a session rotation (relaunch) changes the
     expected session_id/launch_nonce and the binding check fails, so stale
     tokens from previous launches are still rejected.
     """

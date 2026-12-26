@@ -30,8 +30,8 @@ class RecoveryTxnMixin:
         if not enabled or bucket == "manual" or bool(policy_for(canonical).get("fatal")):
             return ""
         if canonical == "game_unavailable":
-            # Map down for update: external/transient. Retry slowly forever —
-            # burning the circuit-breaker budget here is what stuck accounts
+            # Map down for update: external/transient. Retry slowly forever.
+            # Burning the circuit-breaker budget here is what stuck accounts
             # on "Rejoining" (FAILED) with no retry when the map reopens.
             # Prune the window so the counter cannot grow unbounded.
             acc.recovery_budget_attempts = [

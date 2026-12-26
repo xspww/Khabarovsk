@@ -30,7 +30,7 @@ THEMES: dict[str, dict[str, str]] = {
         "hold_patch": "#f0c76f",
         "recovery_idle": "#a1a1aa",
         "waiting_lua": "#38bdf8",
-        # Qt window shell (desktop/webview_window.py) — matches --bg / --border-strong
+        # Qt window shell (desktop/webview_window.py), matches --bg / --border-strong
         "shell_bg": "#151515",
         "shell_border": "#333333",
     },
@@ -52,7 +52,7 @@ THEMES: dict[str, dict[str, str]] = {
         "hold_patch": "#a16207",
         "recovery_idle": "#71717a",
         "waiting_lua": "#0369a1",
-        # Qt window shell (desktop/webview_window.py) — matches --bg / --border-strong
+        # Qt window shell (desktop/webview_window.py), matches --bg / --border-strong
         "shell_bg": "#f4f4f4",
         "shell_border": "#d6d6d6",
     },

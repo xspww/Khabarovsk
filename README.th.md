@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <a href="https://xspww.github.io/Khabarovsk/">เว็บไซต์</a> ·
-  <a href="https://github.com/xspww/Khabarovsk/releases/latest">ดาวน์โหลด</a> ·
+  <a href="https://xspww.github.io/Khabarovsk/">เว็บไซต์</a> |
+  <a href="https://github.com/xspww/Khabarovsk/releases/latest">ดาวน์โหลด</a> |
   <a href="https://discord.gg/zUpFZxy4Jc">Discord</a>
 </p>
 

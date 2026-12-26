@@ -516,7 +516,7 @@ def _inspect_liveness_dialog(
     if inspect_ui and dialog.get("matched") and not dialog.get("error_code"):
         log_evidence = _collect_popup_log_evidence()
         dialog = _merge_log_evidence_into_dialog(cls, dialog, log_evidence)
-    # Captcha is owned by runtime/captcha_detector.py — this dialog carries
+    # Captcha is owned by runtime/captcha_detector.py, this dialog carries
     # disconnects only, never a captcha verdict.
     if dialog.get("matched") and dialog.get("recovery_allowed"):
         reason_key = str(dialog.get("reason_key") or "connection_error")

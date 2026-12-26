@@ -35,7 +35,7 @@ The file `desktop/ui_dashboard.py` serves this folder at `/` and `/ui/`. The ser
 | `styles/titlebar.css` | Custom web title bar layout/colors/buttons (hidden in browser fallback). | `titlebar.js`, `index.html`. |
 | `fonts/` | `woff2` webfonts (sources: `assets/fonts/` + `OFL.txt`). |  |
 
-### Color tokens / Theme
+### Color tokens / theme
 
 All colors live in one place: `styles/tokens.css` (`:root` = default dark theme, plus `[data-theme="id"]` blocks). Component CSS uses `var(--token)` exclusively; `styles/theme-overrides.css` only overrides components and never re-declares tokens. Python-side colors live in `domain/theme.py` and mirror the same theme ids.
 
@@ -46,7 +46,3 @@ To change a color: edit its token in `styles/tokens.css` and matching entry in `
 4. Select it in Cronus Manager → Appearance, or with `window.CronusTheme.set("my-theme")`.
 
 After editing CSS/JS, bump the corresponding `?v=` cache buster (see `AGENTS.md`).
-
-### Summary
-
-This folder holds the dashboard frontend as plain ESM and CSS. There is no build step. The server serves the UI at `/` and `/ui/` with `no-store` headers. All data comes from `api_routes/*` through `runtime/api.js`.

@@ -1,6 +1,6 @@
 # tests/: Unit tests (no Windows, no network, no browser)
 
-Run `python -m unittest discover -s tests`. CI runs `compileall` and then this command. This folder has no `__init__.py`. Each file is hermetic (isolated from external systems) and uses pure dicts and fixtures. The tests cover pure helpers in `domain/` and `runtime/` plus pure parts in `services/` and `desktop/`. Live Roblox calls and WebView2 windows stay outside this folder.
+Run `python -m unittest discover -s tests`. CI runs `compileall` and then this command. This folder has no `__init__.py`. Each file uses pure dicts and fixtures, with no Windows APIs, network, or browser. The tests cover pure helpers in `domain/` and `runtime/` plus pure parts in `services/` and `desktop/`.
 
 | File | Covers | Connects to |
 | ---- | ------ | ----------- |
@@ -30,7 +30,3 @@ Run `python -m unittest discover -s tests`. CI runs `compileall` and then this c
 | `test_cookie_decrypt_recovery.py` | Foreign/corrupt `dpapi:v1` blob: whole-file read survives, blob is kept, `cookie_state` reports `unreadable`. | `services/account_hybrid.py`. |
 | `test_force_rejoin_result.py` | Manual rejoin result reaches the caller; a manual retry breaks only a transient FAILED hold. | `runtime/farm.py`, `runtime/recovery_reports.py`, `runtime/recovery_signal_router.py`, `runtime/recovery_txn.py`, `services/auth_gate.py`, `services/captcha_guard.py` |
 | `test_runtime_view_model_status.py` | Dashboard status labels after network loss (stale "Game Close" must stay hidden). | `runtime/runtime_view_model.py` |
-
-### Summary
-
-These are hermetic (isolated from external systems) unit tests. Run `python -m unittest discover -s tests`. CI also runs this command. The tests use pure dicts and fixtures. They run without Windows, network, or browser.

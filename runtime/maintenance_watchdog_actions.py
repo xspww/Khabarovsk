@@ -72,7 +72,7 @@ def _request_moderation_probe(
     reason_key: str,
     error_code: str,
 ) -> None:
-    # Ban/suspend kick shows up as a 267/273 disconnect first — prioritise a
+    # Ban/suspend kick shows up as a 267/273 disconnect first, prioritise a
     # live moderation probe so the RT monitor confirms Suspended vs Banned
     # on the next tick instead of waiting out the full 15 min interval.
     try:

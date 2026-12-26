@@ -178,8 +178,8 @@ def normalize_game_mode(value: Any) -> str:
     """Clean the GAME card mode switch.
 
     ``"per_account"`` enables the Games pool (unassigned accounts have no
-    target and are blocked at START); anything else means ``"shared"`` —
-    every account joins the Place ID above and pool assignments are ignored.
+    target and are blocked at START); anything else means ``"shared"``.
+    Every account joins the Place ID above and pool assignments are ignored.
     """
     text = _text(value).lower().replace("-", "_")
     if text in {"per_account", "peraccount", "per account"}:

@@ -1,15 +1,15 @@
 @import url("./styles/tokens.css?v=tokens-67");
 @import url("./styles/base-layout.css?v=tokens-67");
 @import url("./styles/controls-tables.css?v=tokens-67");
-@import url("./styles/cards-modals-responsive.css?v=tokens-67");
-@import url("./styles/theme-overrides.css?v=tokens-67");
-@import url("./styles/accounts-dashboard.css?v=tokens-68");
+@import url("./styles/cards-modals-responsive.css?v=tokens-69");
+@import url("./styles/theme-overrides.css?v=tokens-69");
+@import url("./styles/accounts-dashboard.css?v=tokens-69");
 @import url("./styles/reference-sidebar.css?v=tokens-67");
 @import url("./styles/sidebar-collapse.css?v=tokens-67");
-@import url("./styles/custom-select.css?v=tokens-67");
+@import url("./styles/custom-select.css?v=tokens-69");
 @import url("./styles/queue-card.css?v=tokens-67");
 @import url("./styles/update-notice.css?v=tokens-67");
-@import url("./styles/nav-flat.css?v=tokens-67");
+@import url("./styles/nav-flat.css?v=tokens-69");
 
 /* Overlay scrollbars: sidebar nav + main. Native scrollbars take zero
    space (no gutter, no layout shift); hoverScrollbar.js draws a floating
@@ -75,7 +75,7 @@ html, body {
 
 /* Hover-only scrollbars (all inner scroll areas): hidden by default, visible
    only while the mouse is at the scrollbar edge (JS toggles .show-bar).
-   :hover ทั้งกล่องไม่พอ — เพราะตอนเลื่อนเมาส์ยังค้างในกล่อง thumb เลยค้าง.
+   :hover ทั้งกล่องไม่พอ, เพราะตอนเลื่อนเมาส์ยังค้างในกล่อง thumb เลยค้าง.
    Layout width/gutter is unchanged, so no content shift.
    Chromium uses the ::-webkit-scrollbar rules below. Avoid scrollbar-width /
    scrollbar-color here: setting them switches Chromium to its native scrollbar

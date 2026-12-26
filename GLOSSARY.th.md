@@ -1,4 +1,4 @@
-# GLOSSARY — ภาษาโดเมนของ Khabarovsk
+# GLOSSARY: ภาษาโดเมนของ Khabarovsk
 
 [English](GLOSSARY.md) | ไทย
 
@@ -14,5 +14,5 @@
 | Farm | บัญชีทั้งหมดที่ระบบดูแล รวมถึงวงจร start / stop / reconcile ที่ขับเคลื่อนบัญชีเหล่านั้น | โมดูล farm (`runtime/farm*.py`) |
 | Launch | ไปป์ไลน์เปิด Roblox: validate → guard → VIP → ticket → launch | Roblox launcher (`services/roblox_launcher.py`, `services/roblox_launch_service.py`) |
 | Process Binding | การผูก PID เข้ากับบัญชี แล้วตัดสินเรื่อง ownership, adopt และสิทธิ์ kill | Process service (`services/process_service.py`) |
-| Window | การจัดวาง ซ่อน และแสดงหน้าต่าง Roblox | Window control (`services/window_control.py` — adapter) |
+| Window | การจัดวาง ซ่อน และแสดงหน้าต่าง Roblox | Window control (`services/window_control.py`, adapter) |
 | Settings | การ normalize, clamp และ fan-out ค่าตั้ง | Settings state (`api_routes/settings_state.py`, `runtime/system_maintenance.py`) |

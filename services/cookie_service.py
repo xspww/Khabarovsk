@@ -364,7 +364,7 @@ class IsolationManager:
             import winreg
         except ImportError:
             flog(
-                "[ISO] winreg not available — skip registry inject",
+                "[ISO] winreg not available. Skip registry inject",
                 "warning",
             )
             return None
@@ -416,7 +416,7 @@ class IsolationManager:
         RT.1.0 FIX: inject cookie หลายจุด เพื่อให้ Roblox ทุก version อ่านได้
 
         1. เขียนไฟล์ RobloxLocalStorage.json (วิธีเดิม)
-        2. เขียน Windows Registry HKCU (วิธีใหม่ — Roblox app อ่านจากนี้จริง)
+        2. เขียน Windows Registry HKCU (วิธีใหม่, Roblox app อ่านจากนี้จริง)
         3. เขียน %LOCALAPPDATA%\\Roblox\\LocalStorage (default path)
         """
         if not cookie:

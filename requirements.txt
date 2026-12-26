@@ -9,7 +9,7 @@ httptools>=0.8.0
 psutil>=5.9
 pillow>=10.0
 # Essentials carries QtCore/QtGui/QtWidgets, the shell's whole dependency closure
-# (see cronus_launcher.spec). Full `PySide6` additionally installs Addons and
+# (see cronus_launcher.spec). Full `PySide6` also installs Addons and
 # WebEngine, which this app never loads.
 PySide6-Essentials>=6.6
 qtwebview2>=0.5

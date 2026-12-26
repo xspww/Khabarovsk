@@ -242,7 +242,7 @@
 }
 
 
-/* ── Dashboard Privacy: blur Roblox names (no hover reveal — stays hidden while streaming) ── */
+/* ── Dashboard Privacy: blur Roblox names (no hover reveal, stays hidden while streaming) ── */
 #accounts-table .user-simple .user-name.is-blurred{
   filter:blur(5px);
   -webkit-user-select:none;

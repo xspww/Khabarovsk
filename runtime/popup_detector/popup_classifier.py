@@ -423,13 +423,13 @@ def classify_popup_observation(
     if not matched:
         return _non_match(ctx, _soft_breakdown(ctx))
 
-    # Captcha is owned by runtime/captcha_detector.py — popup detector must
+    # Captcha is owned by runtime/captcha_detector.py, popup detector must
     # never claim it, otherwise a Security Verification page would trigger
     # a disconnect rejoin (or a captcha hold from the wrong pipeline).
     if ctx.text_features.get("has_captcha") and not ctx.code:
         return _non_match(ctx, _soft_breakdown(ctx))
     # Locked (face/ID) and Recovery (passkey/2FA) are owned by
-    # runtime/verify_detector.py — same rule: never a disconnect rejoin.
+    # runtime/verify_detector.py, same rule: never a disconnect rejoin.
     if (
         ctx.text_features.get("has_locked")
         or ctx.text_features.get("has_recovery")

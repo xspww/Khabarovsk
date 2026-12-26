@@ -123,9 +123,9 @@ def _is_non_game_down_detail(lowered: str) -> bool:
 def is_game_unavailable_detail(text: str) -> bool:
     """True when a launch/crash detail means the map itself is down.
 
-    Game closed for update (or private link temporarily dead) surfaces as:
+    Game closed for update (or private link temporarily dead) appears as:
     - "VIP invite did not expose accessCode (200)" (invite page without
-      joinPrivateGame marker — the map/VIP is inactive)
+      joinPrivateGame marker, the map/VIP is inactive)
     - "joinPrivateGame marker not found"
     - "Teleport failed: Enum.TeleportResult.Unauthorized" (kicked because
       the server shut down for an update)
@@ -138,7 +138,7 @@ def is_game_unavailable_detail(text: str) -> bool:
     lowered = str(text or "").strip().lower()
     if not lowered:
         return False
-    # Definitive game-down signals first — "unauthorized" contains the
+    # Definitive game-down signals first. "unauthorized" contains the
     # substring "auth", so the auth guard below must not swallow it.
     definitive = (
         "did not expose accesscode",
@@ -148,7 +148,7 @@ def is_game_unavailable_detail(text: str) -> bool:
     )
     if _has_any_token(lowered, definitive):
         return True
-    # Auth problems are separate categories — never treat them as game-down.
+    # Auth problems are separate categories, never treat them as game-down.
     if _is_non_game_down_detail(lowered):
         return False
     signatures = (
@@ -179,7 +179,7 @@ def canonical_launch_failure_reason(detail: str) -> str:
     """Single owner for launch-failure classification.
 
     The launch reporter used to run this chain inline; every launch-failure
-    decision now leverages this one. Order matters: captcha first, then
+    decision now uses this one. Order matters: captcha first, then
     game-down (whose "unauthorized" contains "auth"), then the rest.
 
     A verify timeout (``PID not detected`` / ``verify_timeout``) means the
@@ -205,7 +205,7 @@ def is_transient_recovery_mark(crash_reason: str, recovery_reason: str) -> bool:
     """Single owner for the revive-marker check.
 
     The transient-failed reviver used to inline this tuple; the revive
-    decision now leverages this one.
+    decision now uses this one.
     """
     haystack = f"{str(crash_reason or '').strip().lower()} {str(recovery_reason or '').strip().lower()}"
     return any(marker in haystack for marker in TRANSIENT_RECOVERY_MARKERS)
@@ -279,7 +279,7 @@ def _launch_delay(
     if canonical == "game_unavailable":
         # Map closed for update / private link temporarily dead.
         # Back off hard so we do not hammer Roblox while the map is down,
-        # but keep retrying indefinitely — the map coming back must rejoin.
+        # but keep retrying indefinitely, the map coming back must rejoin.
         return min(120.0, 30.0 + max(0, launch_retry - 1) * 15.0)
     return min(20.0, rejoin_base + max(0, launch_retry - 1) * 3.0)
 
@@ -386,7 +386,7 @@ class RecoveryDedupeTracker:
 class RecoveryGate:
     """Single owner for the signal-path duplicate verdict.
 
-    Router and coordinator both leverage gate.check(...) instead of each
+    Router and coordinator both use gate.check(...) instead of each
     running their own suppression. The state stores keep their keys and
     lifetimes; the order and the verdict live here so the decision table
     is testable with fakes and only one stage can win.

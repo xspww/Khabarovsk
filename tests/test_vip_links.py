@@ -1,7 +1,7 @@
 """Tests for the single-owner VIP link helpers.
 
-Pure stdlib unittest — no Roblox, no network. Covers the per-place filter
-and the shared-direct rule that the launch targets now leverage.
+Pure stdlib unittest, no Roblox, no network. Covers the per-place filter
+and the shared-direct rule that the launch targets now use.
 """
 import unittest
 

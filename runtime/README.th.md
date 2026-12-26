@@ -86,7 +86,3 @@
 | `runtime_view_model.py` | view model ของ UI (เม็ดสถานะ, timer Running) | `api_routes/runtime_routes.py`, `ui/runtime/status.js` |
 | `telemetry_view.py` + `runtime_timeline.py` + `runtime_state_observability.py` | กราฟ, ไทม์ไลน์, ล็อกเปลี่ยน state | `api_routes/system_routes.py`, กราฟสดใน `ui` |
 | `diagnostic_bundle.py` | zip วินิจฉัยคลิกเดียว (ล็อก + snapshot ตั้งค่า) | `api_routes/system_routes.py` |
-
-### สรุป
-
-control plane คุม START/STOP, คิว, เปิดเกม, recovery และ watchdog loop (~67 โมดูล) สั่งงานผ่าน `services/` แล้วฉายภาพ read-only ให้ UI/API

@@ -1,6 +1,6 @@
 """Tests for the launch-target builder branches.
 
-Pure stdlib unittest — no launcher, no network. Covers the assigned-game,
+Pure stdlib unittest, no launcher, no network. Covers the assigned-game,
 unassigned-account and legacy branches sharing one finished tail.
 """
 import unittest

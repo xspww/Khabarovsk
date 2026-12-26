@@ -639,7 +639,7 @@ def _maybe_prompt_startup_update() -> bool:
     # The GitHub check used to run synchronously here (up to 20s on a bad
     # link), stalling every launch before the window even opened. Run it in
     # a thread and give up fast: a slow check just boots normally and the
-    # dashboard button surfaces the update when its own poll completes.
+    # dashboard button shows the update when its own poll completes.
     snap = _check_startup_update()
     if snap is None:
         return False

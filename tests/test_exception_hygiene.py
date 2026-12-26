@@ -1,4 +1,4 @@
-"""Ratchet against new silently-swallowed broad exceptions.
+"""Guard against new silently-swallowed broad exceptions.
 
 Baseline: 597 broad handlers (``except`` / ``except Exception``) whose body
 neither logs, re-raises, nor calls anything visible. The count may only go

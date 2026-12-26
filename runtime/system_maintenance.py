@@ -48,7 +48,7 @@ class SystemMaintenance(
         self._runtime_state = getattr(recovery, "_runtime_state", None)
         self._state_mgr = state_mgr
         self._cfg = cfg
-        # NOTE: must not be named `self._stop` — it shadows
+        # NOTE: must not be named `self._stop`, it shadows
         # threading.Thread._stop() and breaks join() on Python <=3.13
         # ("TypeError: 'Event' object is not callable").
         self._stop_event = stop
@@ -97,7 +97,7 @@ class SystemMaintenance(
         flog("[MAINT] stopped")
 
     # Single owner for maintenance timing. Config keys below are preserved
-    # for dashboard/compat — only the clamp logic is consolidated here.
+    # for dashboard/compat, only the clamp logic is consolidated here.
     # No interval values change vs. before.
     def _clamped_interval(self, key: str, default: float, minimum: float, maximum: float) -> float:
         try:

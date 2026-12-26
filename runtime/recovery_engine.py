@@ -8,8 +8,8 @@ from the canonical modules directly:
 - runtime.recovery_reports (crash, launch, fail, revive, force-rejoin)
 - runtime.recovery_guard_net (guard self-heal, network, hold logging)
 - runtime.recovery_seam (narrow RouterRecoveryActions / EvaluatorRecovery
-  contracts — the interface that is the test surface)
-- runtime.recovery_slots (slot counting — the evaluator leverages this one)
+  contracts, the interface that tests check)
+- runtime.recovery_slots (slot counting, the evaluator uses this one)
 
 Everything below is a re-export so existing `from runtime.recovery_engine
 import RecoveryEngine` sites keep working unchanged.

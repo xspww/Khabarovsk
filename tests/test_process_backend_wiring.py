@@ -1,7 +1,7 @@
 """The binder seam holds: every bound name must resolve to a callable.
 
-Regression net for services/process_backend.py — a renamed or deleted
-fragment used to surface only at runtime on a Windows box. Pure AST plus
+Regression net for services/process_backend.py, a renamed or deleted
+fragment used to fail only at runtime on a Windows box. Pure AST plus
 one import; no processes, no Win32.
 """
 import ast

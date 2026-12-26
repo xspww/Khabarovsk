@@ -1,8 +1,8 @@
 """START readiness decision (single owner for /api/start guards).
 
 The route module keeps HTTP + command plumbing. Everything that decides
-*whether* the farm may start — account gates, game-target resolution,
-private-server preflight — lives here behind decide_start() so it is
+*whether* the farm may start, account gates, game-target resolution,
+private-server preflight, lives here behind decide_start() so it is
 table-testable on fake accounts without a farm, network, or HTTP layer.
 """
 from __future__ import annotations
@@ -476,7 +476,7 @@ def decide_start(
     # START-time Auto Create Private Server preflight: attempt the
     # creation once per place up front. Games with no private
     # servers at all (VIP disabled / paid) are reported but NOT
-    # skipped — those accounts join the public server so a single
+    # skipped, those accounts join the public server so a single
     # VIP-less game cannot hold back the other games. Genuine
     # errors (cookie, transient) still skip.
     preflight = _run_preflight(

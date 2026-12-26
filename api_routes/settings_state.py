@@ -23,7 +23,7 @@ def _int_setting(value, default: int, min_value: int, max_value: int) -> int:
 
 
 def _float_setting(value, default: float, min_value: float, max_value: float) -> float:
-    """Single owner for silent-clamp float parsing (route modules leverage this)."""
+    """Single owner for silent-clamp float parsing (route modules use this)."""
     try:
         parsed = float(value)
     except Exception:
@@ -34,7 +34,7 @@ def _float_setting(value, default: float, min_value: float, max_value: float) ->
 def persist_config(ctx: ApiContext, updates: dict[str, Any], *, apply_snapshot: bool = False, strict_snapshot: bool = False) -> None:
     """Single write path for config: update + save, then fan out to the farm.
 
-    Route modules leverage this instead of repeating the triple. strict_snapshot
+    Route modules use this instead of repeating the triple. strict_snapshot
     preserves the older bare call sites where a fan-out error propagates;
     guarded (default) sites swallow it like the window/tuner routes do.
     """

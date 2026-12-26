@@ -87,7 +87,3 @@ This is the biggest package with about 67 modules. This package owns START, STOP
 | `runtime_view_model.py` | UI view model (status pills, Running timer). | `api_routes/runtime_routes.py`, `ui/runtime/status.js`. |
 | `telemetry_view.py` + `runtime_timeline.py` + `runtime_state_observability.py` | Graphs, timeline, state-change log. | `api_routes/system_routes.py`, `ui` live graphs. |
 | `diagnostic_bundle.py` | One-click diagnostics zip (logs + configuration snapshot). | `api_routes/system_routes.py`. |
-
-### Summary
-
-This package is the control plane. It handles START, STOP, queue, launch, recovery, and watchdog loops in about 67 modules. It calls `services/` and projects read-only views for the UI and API.

@@ -1,2 +1,2 @@
-"""Domain primitives for Cronus RT runtime state."""
+"""Domain dataclasses, enums, and predicates for Cronus RT runtime state."""
 

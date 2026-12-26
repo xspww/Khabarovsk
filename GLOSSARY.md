@@ -1,4 +1,4 @@
-# GLOSSARY — Khabarovsk domain language
+# GLOSSARY: Khabarovsk domain language
 
 English | [ไทย](GLOSSARY.th.md)
 

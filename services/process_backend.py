@@ -10,14 +10,14 @@ from services import roblox_windows as _windows
 
 # Internal process backend used by process services.
 #
-# Ownership map — fragments live in four modules, they run here:
+# Ownership map, fragments live in four modules, they run here:
 # - process identity / ownership / validation (pid owner dict, pid caches,
 #   confidence thresholds): services.roblox_processes
 # - window enumeration / arrange / hide / screenshots: services.roblox_windows
 # - liveness scoring / orphan reconcile: services.roblox_liveness
 # - VIP-aware launch URL + launch: services.roblox_launch_service
 # Every fragment takes cls and reads the ClassVar state below; the binder
-# lines that follow are the only seam — see tests/test_process_backend_wiring.py.
+# lines that follow are the only seam, see tests/test_process_backend_wiring.py.
 from services.resource_monitor import get_rt_monitor
 
 ROBLOX_GAME_NAMES = _processes.ROBLOX_GAME_NAMES

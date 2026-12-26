@@ -26,7 +26,3 @@
 | `test_cookie_decrypt_recovery.py` | blob `dpapi:v1` จากเครื่องอื่น/เสียหาย: อ่านไฟล์ทั้งไฟล์ได้ต่อ, blob ยังอยู่, `cookie_state` รายงาน `unreadable` | `services/account_hybrid.py` |
 | `test_force_rejoin_result.py` | ผล rejoin แบบแมนนวลต้องส่งถึงผู้เรียก และ retry แมนนวลต้องปลดเฉพาะ hold FAILED ชั่วคราว | `runtime/farm.py`, `runtime/recovery_reports.py`, `runtime/recovery_signal_router.py`, `runtime/recovery_txn.py`, `services/auth_gate.py`, `services/captcha_guard.py` |
 | `test_runtime_view_model_status.py` | ป้ายสถานะใน dashboard หลังเน็ตหลุด (ต้องไม่โชว์ "Game Close" ที่ค้างอยู่) | `runtime/runtime_view_model.py` |
-
-### สรุป
-
-ยูนิตเทสต์แบบปิดในตัวเอง (`python -m unittest discover -s tests`, CI รันด้วย) ใช้ dict/fixture ล้วนคลุม logic ใน domain/runtime กับส่วนล้วนของ services/desktop ไม่มี Windows ไม่มีเน็ตเวิร์ก ไม่มีเบราว์เซอร์

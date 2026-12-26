@@ -398,12 +398,12 @@ class MaintenancePerformanceMixin:
             _log_process_trim(result, trimmed)
             return
         if reason == "trim_failed":
-            # EmptyWorkingSet ล้มเหลวทุก PID ที่เลือก — เตือนแบบ throttle
+            # EmptyWorkingSet ล้มเหลวทุก PID ที่เลือก, เตือนแบบ throttle
             # (กัน log flood ทุก 15s) ไม่เงียบหาย
             self._log_trim_failure("EmptyWorkingSet failed for selected PID(s)")
             return
         if not result.get("ok"):
-            # windows_only / psutil_unavailable — เตือนแบบ throttle เช่นกัน
+            # windows_only / psutil_unavailable, เตือนแบบ throttle เช่นกัน
             self._log_trim_failure(str(result.get("reason", ""))[:200])
 
     def _apply_process_trim(self):
@@ -509,7 +509,7 @@ class MaintenancePerformanceMixin:
                 delay_seconds=delay,
                 pids=",".join(str(p) for p in due_pids[:10]),
             )
-            # Don't re-minimize the same pids every 2s — wait until they
+            # Don't re-minimize the same pids every 2s, wait until they
             # reappear (user restored) by resetting their timer.
             try:
                 for pid in due_pids:

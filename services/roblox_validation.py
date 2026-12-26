@@ -95,7 +95,7 @@ def cookie_verdict_updates(
     """Single owner for the cookie-verdict → store-write mapping.
 
     Validation used to build these dicts inline at seven sites; every
-    verdict decision now leverages this one. Pure: callers still gate on
+    verdict decision now uses this one. Pure: callers still gate on
     `update_store and username` and write via persist_cookie_verdict.
     """
     if kind == "cleared_ban":
@@ -263,7 +263,7 @@ def _valid_cookie_result(
     moderation_banned, moderation_detail, _payload = fetch_moderation_status(cookie)
     if moderation_banned is True:
         return _moderation_failure(username, user_id, moderation_detail)
-    # No active intervention — fall back to the public profile, which still
+    # No active intervention, fall back to the public profile, which still
     # owns permanent terminations (those can outlive the cookie).
     if user_id:
         banned, ban_detail = fetch_user_ban_status(user_id)
@@ -514,7 +514,7 @@ def _record_failure(verdict: _RecordVerdict) -> dict[str, Any]:
 def _preserve_marks(updates: dict[str, Any], record: dict[str, Any]) -> dict[str, Any]:
     prev_manual = _record_text(record, "manual_status")
     prev_import = _record_text(record, "import_status")
-    # Cookie is valid and not banned — clear a stale banned mark so an
+    # Cookie is valid and not banned, clear a stale banned mark so an
     # unbanned / replaced cookie rejoins again without manual unmark.
     try:
         if _is_banned_status_text(prev_manual, prev_import):

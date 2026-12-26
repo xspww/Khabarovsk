@@ -161,7 +161,7 @@ class Dispatcher(threading.Thread):
         self._recovery = recovery
         self._runtime_owner = getattr(recovery, "runtime_orchestrator", recovery)
         self._net = net
-        # NOTE: must not be named `self._stop` — it shadows
+        # NOTE: must not be named `self._stop`, it shadows
         # threading.Thread._stop() and breaks join() on Python <=3.13
         # ("TypeError: 'Event' object is not callable").
         self._stop_event = stop

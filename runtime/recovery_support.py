@@ -113,7 +113,7 @@ def log_hold(acc: Account, trigger: str, reason: str) -> None:
     """Single owner for hold logging.
 
     The evaluator used to reach this through the coordinator; it now
-    leverages this leaf directly.
+    uses this leaf directly.
     """
     flog(f"[RECOVERY] hold {acc.display_name}: trigger={trigger} reason={reason}")
 
@@ -133,7 +133,7 @@ def should_suppress_recovery_schedule(
     """Single owner for the schedule-dedupe predicate.
 
     Both the executor-hold park path and the normal schedule path used to
-    repeat this check inline; the recovery decision now leverages this one.
+    repeat this check inline; the recovery decision now uses this one.
     """
     try:
         return bool(

@@ -291,7 +291,7 @@ def _webview2_preflight() -> bool:
     """Synchronously force the .NET/WebView2 load before creating any widget.
 
     QtWebView2Widget initializes async (QTimer.singleShot -> _init_webview),
-    so a broken frozen layout (missing lib/*.dll) only surfaces as a dead
+    so a broken frozen layout (missing lib/*.dll) only appears as a dead
     black window + thread tracebacks. Preflight turns that into a clean
     False here, and the caller falls back to the system browser instead.
     """
@@ -663,7 +663,7 @@ class _DesktopRuntime:
         # Fast close: window is already gone, never block on the full
         # graceful stop() (sequential 2s joins = 10s+ hang). stop_fast()
         # signals workers, kills Roblox, persists runtime, releases the
-        # guard — daemon threads die with the process exit in run_desktop.
+        # guard, daemon threads die with the process exit in run_desktop.
         try:
             if self.farm is not None and bool(getattr(self.farm, "running", False)):
                 fast_stop = getattr(self.farm, "stop_fast", None)

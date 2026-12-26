@@ -96,7 +96,7 @@ def _hold_decision(account: Any) -> AuthGateDecision | None:
     # Identity lock (face/ID) and account recovery (passkey/2FA) outrank
     # captcha everywhere else (Status payload, launch block reason,
     # dashboard). Check them first so a locked account never reports as
-    # Captcha — notably LOCKED_BLOCK_REASON itself used to match a captcha
+    # Captcha, notably LOCKED_BLOCK_REASON itself used to match a captcha
     # keyword, and lock screens share "prove you are human" wording.
     if is_account_locked(account):
         return AuthGateDecision(

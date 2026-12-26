@@ -22,7 +22,7 @@ License: GPL-3.0-or-later. Full text: LICENSE.
 Third-party notices
 -------------------
 
-MemReduct — RAM Cleanup logic base
+MemReduct: RAM Cleanup logic base
 ----------------------------------
 - Upstream: https://github.com/henrypp/memreduct (Mem Reduct v3.5.3)
 - Copyright (c) 2011-2026 Henry++

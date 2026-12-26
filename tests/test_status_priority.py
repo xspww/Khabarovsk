@@ -416,7 +416,7 @@ class EmbeddedIdentityTests(unittest.TestCase):
         )
 
     def test_ignores_device_id(self):
-        # `duid` also contains "uid" — the device id must never win.
+        # `duid` also contains "uid", the device id must never win.
         from services.roblox_identity import cookie_embedded_identity
 
         _name, uid = cookie_embedded_identity(_synthetic_cookie())

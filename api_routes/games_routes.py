@@ -328,7 +328,7 @@ def _apply_assignment(
             # Unassign ("No game"): clear stale per-account targets or the
             # old game resurrects via place_hint matching (game_for_account
             # matches by place_id) and via the record.place_id fallback in
-            # build_target — the account would silently rejoin the previous
+            # build_target, the account would silently rejoin the previous
             # game.
             record["place_id"] = ""
             record["vip_links"] = []

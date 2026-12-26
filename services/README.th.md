@@ -81,7 +81,3 @@
 | ---- | --------- | ----------- |
 | `safe_rotating_log.py` | file handler หมุนไฟล์แบบกันพัง | `infra/core_logging.py` |
 | `log_rate_limiter.py` | จำกัดความถี่ล็อกราย scope | `infra/core_logging.py`, loop ร้อนใน `runtime/*` |
-
-### สรุป
-
-ไฟล์ละหนึ่งขอบเขตภายนอก (Roblox, OS, เบราว์เซอร์, updater, Discord) พึ่งแค่ `infra/`/`config/`/`domain/` ด้านล่าง `runtime/` เรียกเข้ามาได้อย่างเดียว ห้ามเรียกกลับ

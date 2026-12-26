@@ -9,7 +9,3 @@
 Build note: `cronus_launcher.spec` bundles `assets/` to `sys._MEIPASS/assets` and resolves it through `infra/app_paths.resource_path()`. Never load these through plain relative paths or the frozen exe will miss them.
 
 The landing page keeps its own webfont copies (`docs/assets/fonts/*.woff2`) and `OFL-*.txt` license files. This includes Chakra Petch for the display type. GitHub Pages serves only the `docs/` folder.
-
-### Summary
-
-This package holds only bundled binary assets. The assets are the icon, fonts, and font license. The file `cronus_launcher.spec` packs them and `infra/app_paths.resource_path()` resolves them.

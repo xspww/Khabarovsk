@@ -621,7 +621,7 @@ def _executor_transition(event: str, payload: dict) -> None:
     if event != "compatible" or not (became or changed):
         return
     # Hold resume: the farm kept running through the patch wait, so
-    # just clear the hold and requeue — never kill Roblox here.
+    # just clear the hold and requeue, never kill Roblox here.
     # Only the Executor process itself is restarted on a version
     # change to pick up the new build.
     if _executor_held():
@@ -715,7 +715,7 @@ if __name__ == "__main__":
     try:
         run_desktop(app, farm)
         # Normal return (duplicate instance / update park / fallback):
-        # never linger in interpreter teardown — close the terminal at once.
+        # never linger in interpreter teardown, close the terminal at once.
         try:
             import os as _os
 

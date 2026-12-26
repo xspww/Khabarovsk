@@ -687,7 +687,7 @@ def _process_slot(
     )
     if vip_unavailable_permanently(reason):
         # VIP disabled / paid: this game simply has no private server.
-        # Do NOT skip those accounts — with several games open the
+        # Do NOT skip those accounts, with several games open the
         # others still work, so they join this game's public server
         # instead. Reported so the UI can explain the fallback.
         _record_public_fallback(

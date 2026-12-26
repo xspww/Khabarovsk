@@ -56,6 +56,28 @@ THEMES: dict[str, dict[str, str]] = {
         "shell_bg": "#f4f4f4",
         "shell_border": "#d6d6d6",
     },
+    "thunder-night": {
+        # Status colors follow the dark palette; --info is the cyan accent here.
+        "state_idle": "#6b7280",
+        "state_ready": "#3b82f6",
+        "state_queued": "#8b5cf6",
+        "state_launching": "#f59e0b",
+        "state_verify": "#f59e0b",
+        "state_in_game": "#10b981",
+        "state_crash": "#ef4444",
+        "state_failed": "#ef4444",
+        "state_network_lost": "#f97316",
+        "state_cooldown": "#6b7280",
+        "hold_retry": "#f97316",
+        "hold_error": "#ef4444",
+        "hold_warn": "#fcd34d",
+        "hold_patch": "#f0c76f",
+        "recovery_idle": "#a1a1aa",
+        "waiting_lua": "#60c5e8",
+        # Qt window shell (desktop/webview_window.py), matches --bg / --border-strong
+        "shell_bg": "#131619",
+        "shell_border": "#2c323b",
+    },
 }
 
 DEFAULT_THEME = "dark"

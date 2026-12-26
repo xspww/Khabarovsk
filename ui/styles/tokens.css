@@ -163,3 +163,81 @@
   --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
   --window-radius:0px;
 }
+
+:root[data-theme="thunder-night"] {
+  color-scheme:dark;
+  /* Surfaces */
+  --bg:#131619;
+  --shell:#1b1f25;
+  --surface:#181c21;
+  --surface-raised:#1d2127;
+  --surface-hover:#252a31;
+  --overlay-bg:#1b1f25;
+  --overlay-deep:#101215;
+  /* Borders */
+  --border:#272c34;
+  --border-soft:#1d2127;
+  --border-strong:#2c323b;
+  --border-hover:#3c434f;
+  --border-faint:rgba(140,170,230,.12);
+  /* Text */
+  --text:#f2f3f5;
+  --text-body:#c9cdd4;
+  --sub:#8b919c;
+  --text-dim:#6c727d;
+  --muted:#555b66;
+  /* Accent (indigo) */
+  --accent:#6e7bf2;
+  --accent-strong:#8b97f7;
+  --accent-hover:#7d89f4;
+  --accent-text:#a9b2fa;
+  --accent-soft:rgba(110,123,242,.18);
+  --accent-tint:rgba(110,123,242,.12);
+  --accent-line:#3d4470;
+  /* Status (kept in color so states stay distinguishable) */
+  --ok:#22c55e;
+  --ok-text:#4ade80;
+  --ok-tint:rgba(34,197,94,.16);
+  --warn:#eab308;
+  --warn-text:#fcd34d;
+  --warn-tint:rgba(234,179,8,.18);
+  --danger:#ef4444;
+  --danger-text:#f87171;
+  --danger-tint:rgba(239,68,68,.18);
+  --danger-surface:#2a1724;
+  --info:#60c5e8;
+  /* Tints */
+  --info-tint:rgba(96,197,232,.16);
+  --tint-gray:rgba(134,150,181,.16);
+  --tint-line-10:rgba(140,170,230,.10);
+  --tint-shadow-50:rgba(0,0,0,.5);
+  /* Badges */
+  --badge-blue-bg:#23283c;
+  --badge-blue-text:#98a4f8;
+  --badge-purple-bg:#221d45;
+  --badge-purple-text:#c4b5fd;
+  --badge-cyan-bg:#0c2a3d;
+  --badge-cyan-text:#38bdf8;
+  --badge-orange-bg:#2b2118;
+  --badge-orange-text:#fb923c;
+  --badge-rose-bg:#2c1828;
+  --badge-yellow-text:#fde047;
+  --badge-pink-text:#f472b6;
+  /* Code and scrollbars */
+  --code-keyword:#c4a7ff;
+  --code-number:#f0b072;
+  --code-function:#6cb6ff;
+  --scrollbar:#2c323b;
+  --scrollbar-hover:#424956;
+  /* Shadows and highlights */
+  --shadow:0 16px 38px rgba(0,0,0,.45);
+  --shadow-strong:rgba(0,0,0,.55);
+  --scrim:rgba(3,6,14,.78);
+  --highlight-faint:rgba(255,255,255,.05);
+  --highlight-border:rgba(255,255,255,.14);
+  /* Shared (all themes) */
+  --on-accent:#ffffff;
+  --font:"Inter","Kanit","Segoe UI","Leelawadee UI",Tahoma,"Noto Sans Thai",system-ui,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  --window-radius:0px;
+}

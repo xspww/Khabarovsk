@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const THEMES = ["dark", "light"];
+  const THEMES = ["dark", "light", "thunder-night"];
   const DEFAULT_THEME = "dark";
   const STORAGE_KEY = "cronus_theme";
 

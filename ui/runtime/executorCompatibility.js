@@ -14,6 +14,12 @@
     n.textContent = String(value || "");
     return n.innerHTML;
   };
+  const setTone = (id, tone) => {
+    const box = $(id)?.closest(".meta-box");
+    if (!box) return;
+    if (tone) box.dataset.tone = tone;
+    else delete box.dataset.tone;
+  };
   const NOTICE_ICONS = {
     warning:
       '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#f59e0b"/><path d="M12 7.5v5.2" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.2" fill="white"/></svg>',
@@ -134,6 +140,11 @@
     if (latest) latest.textContent = "-";
     const relaunchState = $("executor-relaunch-state");
     if (relaunchState) relaunchState.textContent = "idle";
+    const local = $("executor-local-version");
+    if (local) local.textContent = "-";
+    ["executor-compatibility-state", "executor-latest-version", "executor-relaunch-state", "executor-local-version"].forEach(
+      (id) => setTone(id, "muted"),
+    );
     const retry = $("executor-retry");
     if (retry) retry.hidden = true;
     show(LUA_DISABLED_MSG, true);
@@ -190,6 +201,21 @@
     api_error: "Version check unavailable",
     unknown: "Unknown",
   };
+  const COMPAT_TONES = {
+    compatible: "ok",
+    incompatible: "danger",
+    api_error: "warn",
+    unknown: "muted",
+  };
+  const RELAUNCH_TONES = {
+    idle: "muted",
+    starting: "active",
+    running: "active",
+    started: "ok",
+    done: "ok",
+    failed: "danger",
+    error: "danger",
+  };
 
   function renderStatus(status) {
     renderExecutorOptions(status);
@@ -197,6 +223,11 @@
     const state = $("executor-compatibility-state");
     if (latest) latest.textContent = status.latest_version || "-";
     if (state) state.textContent = STATE_LABELS[status.state] || "Disabled";
+    setTone("executor-latest-version", status.latest_version ? "" : "muted");
+    setTone(
+      "executor-compatibility-state",
+      COMPAT_TONES[status.state] || "muted",
+    );
     if (status.error) show(`${status.error}`, true);
   }
 
@@ -262,6 +293,7 @@
     const running = Boolean(status?.local_running ?? local.running);
     node.textContent = localVersionText(local, version, running);
     node.title = String(status?.local_exe || local.exe || "");
+    setTone("executor-local-version", running ? "ok" : version ? "" : "muted");
   }
 
   function renderRelaunch(status, config) {
@@ -270,9 +302,13 @@
     const input = $("executor-path");
     if (input) input.value = path;
     renderRelaunchToggle(status, config, luaEnabled);
+    const relaunchState = String(status?.state || "idle");
     const state = $("executor-relaunch-state");
-    if (state)
-      state.textContent = String(status?.state || "idle").replaceAll("_", " ");
+    if (state) state.textContent = relaunchState.replaceAll("_", " ");
+    setTone(
+      "executor-relaunch-state",
+      RELAUNCH_TONES[relaunchState] || "",
+    );
     const retry = $("executor-retry");
     if (retry) retry.hidden = status?.state !== "failed";
     renderLocalExecutor(status);

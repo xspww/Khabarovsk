@@ -737,3 +737,170 @@ input.input[type=number]:hover,
 input.input[type=number]:focus{
   padding-right: 10px;
 }
+
+/* ── Troubleshoot: balanced action tiles + semantic status strip ── */
+#view-troubleshoot .install-status{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0 0 14px;
+  padding:10px 14px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--surface-raised);
+  font-size:12.5px;
+  color:var(--sub);
+}
+#view-troubleshoot .install-status strong{
+  margin-left:auto;
+  font-size:12.5px;
+  color:var(--text);
+}
+
+/* Distinct header icons so the two Troubleshoot cards read apart. */
+#view-troubleshoot #troubleshoot-install-card .queue-card-head::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'/%3E%3C/svg%3E");
+}
+#view-troubleshoot #executor-compatibility-card .queue-card-head::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+}
+
+/* Two side-by-side action tiles instead of a narrow nested box. */
+#view-troubleshoot #troubleshoot-install-card .install-actions{
+  flex:1 1 100%;
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  padding:0 !important;
+  overflow:visible !important;
+}
+#view-troubleshoot #troubleshoot-install-card .install-row{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:space-between;
+  gap:12px;
+  min-height:114px;
+  padding:14px 16px !important;
+  border:1px solid var(--border) !important;
+  border-radius:9px !important;
+  background:var(--surface-raised);
+  transition:border-color .15s ease;
+}
+#view-troubleshoot #troubleshoot-install-card .install-row:hover{
+  border-color:var(--border-hover) !important;
+}
+#view-troubleshoot #troubleshoot-install-card .install-row strong{
+  font-size:13.5px;
+}
+#view-troubleshoot #troubleshoot-install-card .install-row .hint{
+  margin-top:4px;
+  font-size:11.5px;
+}
+#view-troubleshoot #troubleshoot-install-card .install-row .btn{
+  align-self:flex-start;
+}
+
+/* Status tiles use the full card width, with a state dot driven by data-tone. */
+#view-troubleshoot .queue-row:has(.meta-row) .meta-row,
+#view-troubleshoot #executor-compatibility-card .meta-row,
+#view-troubleshoot #executor-compatibility-card .executor-actions{
+  flex:1 1 100%;
+}
+#view-troubleshoot .meta-row{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+#view-troubleshoot #executor-compatibility-card .meta-row{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#view-troubleshoot .meta-box{
+  position:relative;
+  min-height:58px;
+  padding:11px 14px 12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--surface-raised);
+  overflow:hidden;
+}
+#view-troubleshoot .meta-box span{
+  min-width:0;
+  padding-right:14px;
+  font-size:11px;
+  color:var(--sub);
+}
+#view-troubleshoot .meta-box strong{
+  min-width:0;
+  margin-top:0;
+  font-size:13px;
+  color:var(--text);
+}
+#view-troubleshoot .meta-box[data-tone="muted"] strong{
+  color:var(--text-dim);
+}
+#view-troubleshoot .meta-box[data-tone="ok"] strong{
+  color:var(--ok-text);
+}
+#view-troubleshoot .meta-box[data-tone="warn"] strong{
+  color:var(--warn-text);
+}
+#view-troubleshoot .meta-box[data-tone="danger"] strong{
+  color:var(--danger-text);
+}
+#view-troubleshoot .meta-box::after{
+  content:"";
+  position:absolute;
+  top:14px;
+  right:13px;
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:var(--border-hover);
+}
+#view-troubleshoot .meta-box[data-tone="muted"]::after{
+  background:var(--border-hover);
+}
+#view-troubleshoot .meta-box[data-tone="ok"]::after{
+  background:var(--ok);
+}
+#view-troubleshoot .meta-box[data-tone="warn"]::after{
+  background:var(--warn);
+}
+#view-troubleshoot .meta-box[data-tone="danger"]::after{
+  background:var(--danger);
+}
+#view-troubleshoot .meta-box[data-tone="active"]::after{
+  background:var(--ok);
+  animation:cronus-meta-pulse 1.4s ease-in-out infinite;
+}
+#view-troubleshoot .meta-box[data-tone="active"] strong{
+  color:var(--ok-text);
+}
+@keyframes cronus-meta-pulse{
+  0%,100%{opacity:1}
+  50%{opacity:.3}
+}
+#view-troubleshoot #executor-compatibility-card .executor-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+}
+@media (max-width:980px){
+  #view-troubleshoot #executor-compatibility-card .meta-row{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media (max-width:680px){
+  #view-troubleshoot #troubleshoot-install-card .install-actions{
+    grid-template-columns:1fr;
+  }
+}

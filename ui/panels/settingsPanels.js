@@ -538,6 +538,12 @@ function renderTroubleshootNotice(element, status, job, isRunning) {
   setPanelNotice(element, message, isRunning ? "Roblox is running" : "");
   if (element) element.title = blockerTitle(status, isRunning);
 }
+function setMetaTone(node, tone) {
+  const box = node?.closest(".meta-box");
+  if (!box) return;
+  if (tone) box.dataset.tone = tone;
+  else delete box.dataset.tone;
+}
 export function renderTroubleshootPanel(e) {
   const { $, TROUBLESHOOT } = e;
   const versionNode = $("roblox-installed-version");
@@ -556,8 +562,30 @@ export function renderTroubleshootPanel(e) {
     dot.className = `install-version-dot ${presentation.className}`;
     dot.title = presentation.title;
   }
-  $("roblox-install-state").textContent = job.state || "Ready";
-  $("roblox-install-progress").textContent = job.progress || job.msg || "-";
+  const stateNode = $("roblox-install-state");
+  const progressNode = $("roblox-install-progress");
+  const state = job.state || "Ready";
+  const progress = job.progress || job.msg || "-";
+  if (stateNode) stateNode.textContent = state;
+  if (progressNode) progressNode.textContent = progress;
+  const stateTone = {
+    Ready: "",
+    Done: "ok",
+    Downloading: "active",
+    Installing: "active",
+    Failed: "danger",
+  }[state];
+  setMetaTone(stateNode, state ? stateTone || "" : "");
+  setMetaTone(
+    progressNode,
+    job.active
+      ? "active"
+      : state === "Failed"
+        ? "danger"
+        : progress === "-" || !progress
+          ? "muted"
+          : "",
+  );
   renderTroubleshootNotice($("roblox-install-notice"), TROUBLESHOOT, job, isRunning);
   ["roblox-uninstall", "roblox-latest"].forEach((id) => {
     const control = $(id);

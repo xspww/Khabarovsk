@@ -45,7 +45,7 @@ import {
   rearrangeWindowSizePanel,
   saveCpuLimiterPanel,
   setReveal,
-} from "../panels/settingsPanels.js?v=grid-26";
+} from "../panels/settingsPanels.js?v=grid-28";
 import {
   renderRamCleanupPanel,
   saveRamCleanupPanel,

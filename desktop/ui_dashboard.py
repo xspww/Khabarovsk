@@ -8,7 +8,7 @@ _STATIC_SCRIPTS = (
     '<script src="/ui/runtime/perfGuard.js?v=11"></script>'
     '<script src="/ui/runtime/language.js?v=lang-20"></script>'
     '<script src="/ui/runtime/robloxSettingsCard.js?v=2"></script>'
-    '<script src="/ui/runtime/executorCompatibility.js?v=exec-3"></script>'
+    '<script src="/ui/runtime/executorCompatibility.js?v=exec-4"></script>'
     '<script type="module" src="/ui/runtime/gamesManager.js?v=23"></script>'
     '<script src="/ui/runtime/customUi.js?v=custom-5"></script>'
     '<script src="/ui/runtime/cronusManager.js?v=11"></script>'

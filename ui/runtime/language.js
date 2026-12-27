@@ -477,7 +477,7 @@
     "Add description": "เพิ่มคำอธิบาย",
     "No accounts match the current filter": "ไม่มีบัญชีที่ตรงกับตัวกรอง",
     "No accounts yet": "ยังไม่มีบัญชี",
-    "Paste user;pass lines or cookies, import a file, or pull them from a Google Sheet.": "?????????? user;pass ?????????? ?????????? ????????????????? Google Sheet",
+    "Paste user;pass lines or cookies, import a file, or pull them from a Google Sheet.": "วางบรรทัด user;pass หรือคุกกี้ นำเข้าไฟล์ หรือดึงจาก Google Sheet",
     "No accounts": "ไม่มีบัญชี",
     "Deletes GlobalBasicSettings_13.xml. Roblox recreates it on the next launch.": "ลบ GlobalBasicSettings_13.xml แล้ว Roblox จะสร้างใหม่ตอนเปิดครั้งถัดไป",
     "Up to -- GB available on the system drive": "พื้นที่ว่างบนไดรฟ์ระบบสูงสุด -- GB",
@@ -572,10 +572,10 @@
     "Import File": "นำเข้าไฟล์",
     "Ctrl F": "Ctrl F",
     "Drag column edges to resize": "ลากขอบคอลัมน์เพื่อปรับความกว้าง",
-    "Selected": "?????????",
-    "Select all": "????????????",
-    "Finish": "?????????",
-    "Unfinish": "???????????????",
+    "Selected": "ที่เลือก",
+    "Select all": "เลือกทั้งหมด",
+    "Finish": "ทำเสร็จ",
+    "Unfinish": "เลิกทำเสร็จ",
     "Reset column widths": "รีเซ็ตความกว้างคอลัมน์",
   });
 

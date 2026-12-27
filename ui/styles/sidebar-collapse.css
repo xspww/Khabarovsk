@@ -167,7 +167,8 @@
 }
 
 .is-sidebar-collapsed .side-res,
-.is-sidebar-collapsed .status-session {
+.is-sidebar-collapsed .status-session,
+.is-sidebar-collapsed .status-issues {
   display: none !important;
 }
 
@@ -210,12 +211,17 @@
   overflow: hidden;
 }
 
+/* Keep the collapsed tube: one green fill only, no status segments. */
+.is-sidebar-collapsed .status-online-bar > i.status-seg {
+  display: none;
+}
+
 .is-sidebar-collapsed .status-online-bar > i {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  width: 100%;
+  width: 100% !important;
   height: var(--online-fill, 0%);
   border-radius: inherit;
   background: var(--ok);

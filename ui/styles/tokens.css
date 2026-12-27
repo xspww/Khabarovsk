@@ -50,6 +50,12 @@
   --danger-tint:rgba(239,68,68,.18);
   --danger-surface:#261818;
   --info:#b4b4b4;
+  /* Session card status colors (bar segments + rows) */
+  --st-captcha:#c084fc;
+  --st-banned:#f87171;
+  --st-suspended:#fbbf24;
+  --st-locked:#a78bfa;
+  --st-invalid:#f9a8d4;
   /* Tints */
   --info-tint:rgba(255,255,255,.10);
   --tint-gray:rgba(160,160,160,.16);
@@ -128,6 +134,12 @@
   --danger-tint:rgba(220,38,38,.10);
   --danger-surface:#fdf0f0;
   --info:#555555;
+  /* Session card status colors (bar segments + rows) */
+  --st-captcha:#9333ea;
+  --st-banned:#dc2626;
+  --st-suspended:#b45309;
+  --st-locked:#7c3aed;
+  --st-invalid:#db2777;
   /* Tints */
   --info-tint:rgba(0,0,0,.07);
   --tint-gray:rgba(0,0,0,.08);
@@ -206,6 +218,12 @@
   --danger-tint:rgba(239,68,68,.18);
   --danger-surface:#2a1724;
   --info:#60c5e8;
+  /* Session card status colors (bar segments + rows) */
+  --st-captcha:#c084fc;
+  --st-banned:#f87171;
+  --st-suspended:#fbbf24;
+  --st-locked:#a78bfa;
+  --st-invalid:#f9a8d4;
   /* Tints */
   --info-tint:rgba(96,197,232,.16);
   --tint-gray:rgba(134,150,181,.16);

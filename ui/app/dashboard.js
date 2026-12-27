@@ -1246,6 +1246,67 @@ function render() {
   decorateNotices();
   Object.keys(SETTINGS_DIRTY).forEach(updateSaveState);
 }
+/* Session card: bar segments + rows for accounts that are stuck.
+   Colors come from the --st-* tokens in ui/styles/tokens.css. */
+const SESSION_STATUS_ORDER = [
+  "locked",
+  "captcha",
+  "suspended",
+  "banned",
+  "invalid",
+  "recovery",
+  "cooldown",
+  "network",
+  "blocked",
+  "finished",
+];
+const SESSION_STATUS_COLORS = {
+  locked: "var(--st-locked)",
+  captcha: "var(--st-captcha)",
+  suspended: "var(--st-suspended)",
+  banned: "var(--st-banned)",
+  invalid: "var(--st-invalid)",
+  recovery: "var(--st-suspended)",
+  cooldown: "var(--st-suspended)",
+  network: "var(--st-suspended)",
+  blocked: "var(--st-banned)",
+  finished: "var(--sub)",
+};
+function renderSessionStatus(c) {
+  const fill = $("h-online-bar");
+  if (!fill) return;
+  const total = c.all || 0;
+  const pct = (n) => (total ? (n / total) * 100 : 0);
+  fill.style.setProperty("--online-fill", pct(c.online) + "%");
+  const host = fill.parentElement;
+  host.querySelectorAll(".status-seg").forEach((n) => n.remove());
+  const shown = SESSION_STATUS_ORDER.filter((k) => (c[k] || 0) > 0);
+  shown.forEach((k) => {
+    const seg = document.createElement("i");
+    seg.className = "status-seg";
+    seg.style.width = pct(c[k]) + "%";
+    seg.style.background = SESSION_STATUS_COLORS[k];
+    host.append(seg);
+  });
+  const list = $("status-issues");
+  if (!list) return;
+  list.textContent = "";
+  shown.forEach((k) => {
+    const row = document.createElement("div");
+    row.className = "status-issue";
+    const name = document.createElement("span");
+    name.className = "issue-name";
+    const dot = document.createElement("i");
+    dot.className = "issue-dot";
+    dot.style.color = SESSION_STATUS_COLORS[k];
+    name.append(dot, document.createTextNode(bucketLabel(k)));
+    const num = document.createElement("strong");
+    num.textContent = String(c[k]);
+    row.append(name, num);
+    list.append(row);
+  });
+  list.hidden = shown.length === 0;
+}
 function renderTop() {
   const e = counts(),
     t = !!STATUS.running;
@@ -1254,10 +1315,7 @@ function renderTop() {
     ($("nav-accounts-count").classList.toggle("has-attention", e.attention > 0)),
     ($("h-online").textContent = e.online),
     ($("h-total").textContent = e.all),
-    ($("h-online-bar").style.setProperty(
-      "--online-fill",
-      (e.all ? Math.round((e.online / e.all) * 100) : 0) + "%"
-    )),
+    renderSessionStatus(e),
     renderAccountFilters(e),
     syncRunningClock(),
     (() => {

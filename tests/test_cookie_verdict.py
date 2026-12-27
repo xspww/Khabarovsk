@@ -1,7 +1,7 @@
 """Tests for the single-owner cookie-verdict mapping (pure, no store)."""
 import unittest
 
-from services.roblox_validation import cookie_verdict_updates, persist_cookie_verdict
+from services.roblox.roblox_validation import cookie_verdict_updates, persist_cookie_verdict
 
 
 class TestCookieVerdictUpdates(unittest.TestCase):

@@ -4,8 +4,8 @@ import time
 from typing import Any
 
 from core import flog_kv
-from services.process_service import ProcessService
-from services.verify_guard import (
+from services.process.process_service import ProcessService
+from services.guards.verify_guard import (
     LOCKED_BLOCK_REASON,
     LOCKED_REASON,
     RECOVERY_BLOCK_REASON,
@@ -56,7 +56,7 @@ def _log_verify_probe_failure(acc: Any, pid: int, source: str, exc: Exception) -
 
 def _probe_verify(acc: Any, pid: int, source: str) -> dict[str, Any] | None:
     try:
-        from runtime.verify_detector import inspect_verify
+        from runtime.maintenance.verify_detector import inspect_verify
     except Exception as exc:
         _log_verify_probe_failure(acc, pid, source, exc)
         return None
@@ -99,7 +99,7 @@ def _infer_verify_reason(dialog: dict[str, Any]) -> str:
         return reason_key
     # Infer from detail when caller only has window text.
     try:
-        from services.verify_guard import is_locked_text, is_recovery_text
+        from services.guards.verify_guard import is_locked_text, is_recovery_text
 
         detail_text = str(dialog.get("detail") or "")
         if is_locked_text(detail_text):

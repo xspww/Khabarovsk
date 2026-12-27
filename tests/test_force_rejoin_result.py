@@ -7,13 +7,13 @@ from unittest.mock import patch
 
 from core import AccountState
 from domain.account_model import Account
-from runtime.farm import FarmController
-from runtime.recovery_reports import RecoveryReportsMixin
-from runtime.recovery_signal_router import RecoverySignalRouter
-from runtime.recovery_txn import RecoveryTxnMixin
-from runtime.runtime_state_manager import RuntimeStateManager
-from services.auth_gate import AuthGateDecision
-from services.captcha_guard import CAPTCHA_REASON, set_account_captcha_hold
+from runtime.farm.farm import FarmController
+from runtime.recovery.recovery_reports import RecoveryReportsMixin
+from runtime.recovery.recovery_signal_router import RecoverySignalRouter
+from runtime.recovery.recovery_txn import RecoveryTxnMixin
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from services.account.auth_gate import AuthGateDecision
+from services.guards.captcha_guard import CAPTCHA_REASON, set_account_captcha_hold
 
 
 class _FakeRecovery:
@@ -198,10 +198,10 @@ class RouterRouteGateTests(unittest.TestCase):
             category="banned",
         )
         with patch(
-            "runtime.recovery_signal_router.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_signal_router.evaluate_account_auth_gate",
             return_value=decision,
         ), patch(
-            "runtime.recovery_signal_router.mark_account_auth_quarantined",
+            "runtime.recovery.recovery_signal_router.mark_account_auth_quarantined",
         ):
             result = self._router({"ignored": False}).route(
                 fake,
@@ -217,7 +217,7 @@ class RouterRouteGateTests(unittest.TestCase):
     def test_captcha_hold_does_not_report_rejoin_success(self):
         acc = _rejoin_acc()
         fake = _FakeRecovery(True)
-        with patch("runtime.recovery_signal_router.set_account_captcha_hold"):
+        with patch("runtime.recovery.recovery_signal_router.set_account_captcha_hold"):
             result = self._router({"ignored": False}).route(
                 fake,
                 acc,
@@ -255,7 +255,7 @@ class BlockReasonTests(unittest.TestCase):
         acc = _rejoin_acc()
         acc.desired_state = AccountState.IDLE
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ):
             reason = _Reports().force_rejoin_block_reason(acc)
@@ -270,7 +270,7 @@ class BlockReasonTests(unittest.TestCase):
     def test_captcha_hold_is_blocked(self):
         acc = _rejoin_acc()
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(True, CAPTCHA_REASON, "captcha"),
         ):
             reason = _Reports().force_rejoin_block_reason(acc)
@@ -284,7 +284,7 @@ class BlockReasonTests(unittest.TestCase):
     def test_auth_hold_is_blocked(self):
         acc = _rejoin_acc()
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(True, "banned", "Account banned"),
         ):
             reason = _Reports().force_rejoin_block_reason(acc)
@@ -293,7 +293,7 @@ class BlockReasonTests(unittest.TestCase):
     def test_transient_failed_is_allowed(self):
         acc = _rejoin_acc()
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ):
             self.assertEqual(_Reports().force_rejoin_block_reason(acc), "")
@@ -308,7 +308,7 @@ class BlockReasonTests(unittest.TestCase):
         acc = _rejoin_acc()
         acc.last_crash_reason = "account_launched_elsewhere"
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ):
             reason = _Reports().force_rejoin_block_reason(acc)
@@ -319,7 +319,7 @@ class BlockReasonTests(unittest.TestCase):
         acc.state = AccountState.IN_GAME
         acc.last_crash_reason = "account_launched_elsewhere"
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ):
             self.assertEqual(_Reports().force_rejoin_block_reason(acc), "")
@@ -327,7 +327,7 @@ class BlockReasonTests(unittest.TestCase):
     def test_auth_gate_exception_fails_closed(self):
         acc = _rejoin_acc()
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             side_effect=RuntimeError("gate unavailable"),
         ):
             reason = _Reports().force_rejoin_block_reason(acc)
@@ -342,7 +342,7 @@ class CoordinatorForceRejoinTests(unittest.TestCase):
         acc.last_crash_reason = "max_fail"
         helper = _ForceRejoin(begin=None)
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ):
             self.assertFalse(helper.force_rejoin(acc))
@@ -358,7 +358,7 @@ class CoordinatorForceRejoinTests(unittest.TestCase):
     def test_successful_reset_returns_true(self):
         helper = _ForceRejoin(begin={"ok": True})
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ):
             self.assertTrue(helper.force_rejoin(_rejoin_acc()))
@@ -369,7 +369,7 @@ class CoordinatorForceRejoinTests(unittest.TestCase):
     def test_blocked_account_never_enters_recovery(self):
         helper = _ForceRejoin(begin={"ok": True})
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(True, "banned", "Account banned"),
         ):
             self.assertFalse(helper.force_rejoin(_rejoin_acc()))
@@ -384,10 +384,10 @@ class CoordinatorForceRejoinTests(unittest.TestCase):
             kill_result={"ok": False, "killed": False, "pid": 123, "reason": "access_denied"},
         )
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ), patch(
-            "runtime.recovery_reports.ProcessService.safe_kill_bound_process",
+            "runtime.recovery.recovery_reports.ProcessService.safe_kill_bound_process",
             return_value=helper.kill_result,
         ):
             self.assertFalse(helper.force_rejoin(acc))
@@ -408,10 +408,10 @@ class CoordinatorForceRejoinTests(unittest.TestCase):
             begin={"ok": True, "pid": 123, "runtime_generation": 5, "recovery_generation": 7},
         )
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ), patch(
-            "runtime.recovery_reports.ProcessService.safe_kill_bound_process",
+            "runtime.recovery.recovery_reports.ProcessService.safe_kill_bound_process",
             return_value=helper.kill_result,
         ):
             self.assertTrue(helper.force_rejoin(acc))
@@ -422,7 +422,7 @@ class CoordinatorForceRejoinTests(unittest.TestCase):
         acc = _rejoin_acc()
         helper = _ForceRejoin(begin={"ok": True}, evaluate_result=False)
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ):
             self.assertFalse(helper.force_rejoin(acc))
@@ -440,7 +440,7 @@ class CoordinatorForceRejoinTests(unittest.TestCase):
         acc = _rejoin_acc()
         helper = _ForceRejoin(begin={"ok": True}, evaluate_fails=True)
         with patch(
-            "runtime.recovery_reports.evaluate_account_auth_gate",
+            "runtime.recovery.recovery_reports.evaluate_account_auth_gate",
             return_value=_gate(),
         ):
             self.assertFalse(helper.force_rejoin(acc))

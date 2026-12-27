@@ -17,14 +17,14 @@ The file `desktop/ui_dashboard.py` serves this folder at `/` and `/ui/`. The ser
 | `panels/settingsPanels.js` | Configuration panels. | `api_routes/config_routes.py`, `api_routes/settings_state.py`. |
 | `panels/ramExtra.js` | Extra RAM panel. | `api_routes/performance_routes.py`. |
 | `runtime/api.js` | Fetch client for all routes. | `api_routes/*`. |
-| `runtime/status.js` | Status pills (Online/Queued/Finished/Captcha/Banned/… + Running timer). | `runtime/runtime_view_model.py` via `runtime_routes.py`. |
+| `runtime/status.js` | Status pills (Online/Queued/Finished/Captcha/Banned/… + Running timer). | `runtime/observability/runtime_view_model.py` via `runtime_routes.py`. |
 | `runtime/accountStatus.js` | Per-account status chips. |  |
 | `runtime/gamesManager.js` | Game library UI (assignment toast reports live switching). | `api_routes/games_routes.py` + `domain/games.py`. |
-| `runtime/executorCompatibility.js` | Executor compat badge + wait-for-patch hold banner. | `services/executor_compatibility.py` via `system_routes.py`. |
-| `runtime/cronusManager.js` | Client version/install card. | `services/roblox_install_manager.py` via `system_routes.py`. |
-| `runtime/robloxSettingsCard.js` | Graphics/FPS card. | `services/performance_settings.py` via `performance_routes.py`. |
-| `runtime/perfGuard.js` | Live CPU/RAM/VIRTUAL graphs. | `services/resource_monitor.py` via `system_routes.py`. |
-| `runtime/updateNotice.js` | Update toast. | `services/app_version_check.py`, `services/app_updater.py`. |
+| `runtime/executorCompatibility.js` | Executor compat badge + wait-for-patch hold banner. | `services/executor/executor_compatibility.py` via `system_routes.py`. |
+| `runtime/cronusManager.js` | Client version/install card. | `services/roblox/roblox_install_manager.py` via `system_routes.py`. |
+| `runtime/robloxSettingsCard.js` | Graphics/FPS card. | `services/performance/performance_settings.py` via `performance_routes.py`. |
+| `runtime/perfGuard.js` | Live CPU/RAM/VIRTUAL graphs. | `services/performance/resource_monitor.py` via `system_routes.py`. |
+| `runtime/updateNotice.js` | Update toast. | `services/app/app_version_check.py`, `services/app/app_updater.py`. |
 | `runtime/customUi.js` | Misc UI extracted from `ui_dashboard.py`. |  |
 | `runtime/hoverScrollbar.js`, `runtime/zoomLock.js` | Scroll/zoom polish. |  |
 | `runtime/sidebarFlyout.js` | Collapse the sidebar to an icon rail; hover shows a compact label tooltip. | `styles/sidebar-collapse.css`. |

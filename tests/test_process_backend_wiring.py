@@ -1,6 +1,6 @@
 """The binder seam holds: every bound name must resolve to a callable.
 
-Regression net for services/process_backend.py, a renamed or deleted
+Regression net for services/process/process_backend.py, a renamed or deleted
 fragment used to fail only at runtime on a Windows box. Pure AST plus
 one import; no processes, no Win32.
 """
@@ -8,12 +8,12 @@ import ast
 import unittest
 from pathlib import Path
 
-_BACKEND = Path(__file__).resolve().parents[1] / "services" / "process_backend.py"
+_BACKEND = Path(__file__).resolve().parents[1] / "services" / "process" / "process_backend.py"
 _ALIAS_TO_MODULE = {
-    "_processes": "services.roblox_processes",
-    "_windows": "services.roblox_windows",
-    "_liveness": "services.roblox_liveness",
-    "_launch_service": "services.roblox_launch_service",
+    "_processes": "services.roblox.roblox_processes",
+    "_windows": "services.roblox.roblox_windows",
+    "_liveness": "services.roblox.roblox_liveness",
+    "_launch_service": "services.roblox.roblox_launch_service",
 }
 
 
@@ -55,7 +55,7 @@ class TestBackendWiring(unittest.TestCase):
             self.assertTrue(callable(getattr(module, attr)), f"{alias}.{attr} is not callable")
 
     def test_bound_surface_matches_manager(self):
-        from services.process_backend import ProcessManager
+        from services.process.process_backend import ProcessManager
 
         for name, _kind, _alias, _attr in _bindings():
             self.assertTrue(hasattr(ProcessManager, name), f"ProcessManager.{name} is missing")

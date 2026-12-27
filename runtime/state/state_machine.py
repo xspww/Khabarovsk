@@ -7,8 +7,8 @@ from typing import Any
 from domain.account_model import Account
 from domain.states import LIFECYCLE_ALLOWED_TRANSITIONS, LIFECYCLE_STATE, AccountState, runtime_state_for_public
 from infra.core_logging import flog_kv
-from runtime.event_bus import EventBus, EventName
-from runtime.runtime_state_manager import RuntimeStateManager
+from runtime.state.event_bus import EventBus, EventName
+from runtime.state.runtime_state_manager import RuntimeStateManager
 
 ALLOWED_STATE_TRANSITIONS: dict[AccountState, set[AccountState]] = {
     AccountState.IDLE: {

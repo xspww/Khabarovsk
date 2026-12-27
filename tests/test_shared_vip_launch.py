@@ -7,7 +7,7 @@ Pure stdlib unittest, no network.
 import unittest
 from unittest.mock import patch
 
-from services.roblox_launcher import HybridLauncher, _LaunchPlan
+from services.roblox.roblox_launcher import HybridLauncher, _LaunchPlan
 
 PLACE = "8304191830"
 VIP_LINK = (
@@ -118,8 +118,8 @@ class TestShareLaunch(unittest.TestCase):
         opened = []
         plan = _LaunchPlan(place_id=PLACE, share_uri=SHARE_URI)
         with (
-            patch("services.roblox_launcher.open_roblox_uri", opened.append),
-            patch("services.roblox_launcher._store_launch_record"),
+            patch("services.roblox.roblox_launcher.open_roblox_uri", opened.append),
+            patch("services.roblox.roblox_launcher._store_launch_record"),
         ):
             result = HybridLauncher._start_client(
                 {"username": "user"},

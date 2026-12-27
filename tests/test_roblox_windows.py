@@ -1,7 +1,7 @@
 """Tests for the shared window-enumeration rules (pure, no Win32)."""
 import unittest
 
-from services.roblox_windows import (
+from services.roblox.roblox_windows import (
     _EnumRect,
     _collect_roblox_proc_meta,
     _dedupe_largest_per_pid,

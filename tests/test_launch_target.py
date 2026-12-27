@@ -5,7 +5,7 @@ unassigned-account and legacy branches sharing one finished tail.
 """
 import unittest
 
-from services.roblox_launch_service import (
+from services.roblox.roblox_launch_service import (
     AccountLaunchService,
     _checked_global_vip_link,
 )

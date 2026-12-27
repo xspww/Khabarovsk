@@ -9,7 +9,7 @@ from typing import Any
 
 from core import flog_kv
 from domain._util import start_thread_once
-from runtime.runtime_scheduler_dispatch import SchedulerDispatchPool
+from runtime.farm.runtime_scheduler_dispatch import SchedulerDispatchPool
 
 ScheduleCallback = Callable[["RuntimeScheduledJob"], Any]
 @dataclass

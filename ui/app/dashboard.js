@@ -20,7 +20,7 @@ import {
   applySolarStaticIcons,
   solarIcon,
 } from "../components/icons.js?v=icons-3";
-import { bindDashboardEvents } from "../events/bindings.js?v=grid-27";
+import { bindDashboardEvents } from "../events/bindings.js?v=grid-28";
 import {
   renderSettingsPanel,
   renderPerformancePanel,
@@ -45,7 +45,7 @@ import {
   rearrangeWindowSizePanel,
   saveCpuLimiterPanel,
   setReveal,
-} from "../panels/settingsPanels.js?v=grid-28";
+} from "../panels/settingsPanels.js?v=grid-29";
 import {
   renderRamCleanupPanel,
   saveRamCleanupPanel,
@@ -368,6 +368,7 @@ function queueLimitsChanged() {
         15,
       ),
     ) ||
+    checked("queue-autorejoin-enabled") !== (!1 !== CONFIG.auto_rejoin) ||
     checked("queue-autoclose-enabled") !== !!CONFIG.auto_close_enabled ||
     !sameNum(
       saveNumValue("queue-autoclose-minutes", 0),

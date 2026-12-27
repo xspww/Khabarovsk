@@ -7,8 +7,8 @@ from typing import Any, NamedTuple
 
 from core import Account, AccountState, EventName, flog, flog_kv
 from domain.session_identity import build_launch_intent
-from runtime.maintenance_performance import _apply_cpu_limiter_for_bound_process
-from services.process_service import ProcessManager, ProcessService
+from runtime.maintenance.maintenance_performance import _apply_cpu_limiter_for_bound_process
+from services.process.process_service import ProcessManager, ProcessService
 
 
 class _LaunchPrep(NamedTuple):
@@ -114,7 +114,7 @@ def _inject_cookie_for_direct_launch(
 ) -> tuple[bool, str]:
     if not acc.cookie:
         return False, "no cookie available"
-    from services.cookie_service import IsolationManager
+    from services.account.cookie_service import IsolationManager
 
     return IsolationManager.inject_cookie(
         acc.username,
@@ -202,7 +202,7 @@ def _handle_launch_failure(
         )
     if attempted_vip and acc._vip_tracker:
         try:
-            from runtime.recovery_policy import (
+            from runtime.recovery.recovery_policy import (
                 is_game_unavailable_detail as _is_game_down,
             )
 

@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
+from contextlib import nullcontext
 from typing import Any
 
 from domain._util import account_key
 from domain.states import RuntimeSignal
-from runtime.runtime_state_manager import RuntimeStateManager
+from runtime.state.runtime_state_manager import RuntimeStateManager
 
 Logger = Callable[..., None]
 
@@ -103,12 +104,7 @@ class AccountRuntimeController:
             )
             return False
         lock = getattr(acc, "_lock", None)
-        if lock:
-            with lock:
-                if bump_runtime_generation:
-                    self._state_manager.bump_runtime_generation(acc, f"{reason}_command")
-                owner = self.capture_owner(acc)
-        else:
+        with lock if lock else nullcontext():
             if bump_runtime_generation:
                 self._state_manager.bump_runtime_generation(acc, f"{reason}_command")
             owner = self.capture_owner(acc)

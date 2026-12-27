@@ -408,7 +408,7 @@ def banned_block_reason(*values: object) -> str:
             continue
         if lowered.strip() == "banned":
             try:
-                from services.ban_guard import BANNED_BLOCK_REASON as _BANNED_MSG
+                from services.guards.ban_guard import BANNED_BLOCK_REASON as _BANNED_MSG
             except Exception:
                 _BANNED_MSG = "Account banned (Roblox). Unmark to allow rejoin."
             return _BANNED_MSG
@@ -425,7 +425,7 @@ def suspended_block_reason(*values: object) -> str:
             continue
         if lowered.strip() == "suspended":
             try:
-                from services.ban_guard import SUSPENDED_BLOCK_REASON as _SUSPENDED_MSG
+                from services.guards.ban_guard import SUSPENDED_BLOCK_REASON as _SUSPENDED_MSG
             except Exception:
                 _SUSPENDED_MSG = "Account suspended by Roblox. Unmark to allow rejoin."
             return _SUSPENDED_MSG
@@ -436,7 +436,7 @@ def suspended_block_reason(*values: object) -> str:
 
 def is_account_banned(acc: Any) -> bool:
     try:
-        from services.ban_guard import is_account_banned as _is_banned
+        from services.guards.ban_guard import is_account_banned as _is_banned
 
         return bool(_is_banned(acc))
     except Exception:
@@ -445,7 +445,7 @@ def is_account_banned(acc: Any) -> bool:
 
 def is_account_suspended(acc: Any) -> bool:
     try:
-        from services.ban_guard import is_account_suspended as _is_suspended
+        from services.guards.ban_guard import is_account_suspended as _is_suspended
 
         return bool(_is_suspended(acc))
     except Exception:
@@ -454,7 +454,7 @@ def is_account_suspended(acc: Any) -> bool:
 
 def is_account_locked(acc: Any) -> bool:
     try:
-        from services.verify_guard import is_account_locked as _is_locked
+        from services.guards.verify_guard import is_account_locked as _is_locked
 
         return bool(_is_locked(acc))
     except Exception:
@@ -463,7 +463,7 @@ def is_account_locked(acc: Any) -> bool:
 
 def is_account_recovery(acc: Any) -> bool:
     try:
-        from services.verify_guard import is_account_recovery as _is_recovery
+        from services.guards.verify_guard import is_account_recovery as _is_recovery
 
         return bool(_is_recovery(acc))
     except Exception:
@@ -476,7 +476,7 @@ def locked_message() -> str:
 
 def _locked_text_match(values: tuple[object, ...]) -> str:
     try:
-        from services.verify_guard import is_locked_status_text
+        from services.guards.verify_guard import is_locked_status_text
     except Exception:
         return ""
     for value in values:
@@ -501,7 +501,7 @@ def locked_block_reason(*values: object) -> str:
 
 def _recovery_message() -> str:
     try:
-        from services.verify_guard import RECOVERY_BLOCK_REASON as message
+        from services.guards.verify_guard import RECOVERY_BLOCK_REASON as message
     except Exception:
         message = "Account recovery - passkey/2FA required. Complete recovery manually, then click Resume."
     return message
@@ -509,7 +509,7 @@ def _recovery_message() -> str:
 
 def _recovery_text_match(values: tuple[object, ...]) -> str:
     try:
-        from services.verify_guard import is_recovery_status_text
+        from services.guards.verify_guard import is_recovery_status_text
     except Exception:
         return ""
     for value in values:
@@ -561,8 +561,8 @@ def _suspended_launch_reason(acc: Account) -> str:
 
 def _banned_launch_reason(acc: Account) -> str:
     try:
-        from services.ban_guard import BANNED_BLOCK_REASON
-        from services.ban_guard import is_account_banned as _is_banned
+        from services.guards.ban_guard import BANNED_BLOCK_REASON
+        from services.guards.ban_guard import is_account_banned as _is_banned
 
         if _is_banned(acc):
             return BANNED_BLOCK_REASON
@@ -579,7 +579,7 @@ def _banned_launch_reason(acc: Account) -> str:
 
 def _manual_verification_reason(acc: Account) -> str:
     try:
-        from services.verify_guard import (
+        from services.guards.verify_guard import (
             LOCKED_BLOCK_REASON,
             RECOVERY_BLOCK_REASON,
             is_account_locked,
@@ -619,7 +619,7 @@ def _hold_text_reason(acc: Account) -> str:
 
 def _captcha_launch_reason(acc: Account) -> str:
     try:
-        from services.captcha_guard import CAPTCHA_BLOCK_REASON, is_account_captcha_required
+        from services.guards.captcha_guard import CAPTCHA_BLOCK_REASON, is_account_captcha_required
 
         if is_account_captcha_required(acc):
             return CAPTCHA_BLOCK_REASON

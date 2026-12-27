@@ -13,10 +13,10 @@ import time
 import unittest
 from types import SimpleNamespace
 
-from runtime.lua_identity import resolve_lua_account
-from runtime.lua_rejoin_events import _lua_session_binding_matches, handle_lua_rejoin_event
-from runtime.lua_server_detection import detect_lua_server
-from services.lua_session_tokens import (
+from runtime.lua.lua_identity import resolve_lua_account
+from runtime.lua.lua_rejoin_events import _lua_session_binding_matches, handle_lua_rejoin_event
+from runtime.lua.lua_server_detection import detect_lua_server
+from services.executor.lua_session_tokens import (
     DEFAULT_LUA_SESSION_TOKEN_TTL_SECONDS,
     LuaEventReplayCache,
     issue_lua_session_token,
@@ -359,7 +359,7 @@ class TestRejoinEventTokenRequired(unittest.TestCase):
 
 class TestForceRejoinResetsTeleportGrace(unittest.TestCase):
     def test_manual_rejoin_clears_teleport_suppression(self):
-        from runtime.recovery_reports import RecoveryReportsMixin
+        from runtime.recovery.recovery_reports import RecoveryReportsMixin
 
         acc = _FakeLockAcc()
         acc.teleport_suppress_until = time.time() + 180.0
@@ -373,7 +373,7 @@ class TestForceRejoinResetsTeleportGrace(unittest.TestCase):
 
 class TestTeleportGraceContract(unittest.TestCase):
     def test_python_and_lua_windows_match(self):
-        from runtime.lua_rejoin_events import TELEPORT_HANDOFF_GRACE_SECONDS
+        from runtime.lua.lua_rejoin_events import TELEPORT_HANDOFF_GRACE_SECONDS
 
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         with open(os.path.join(root, "lua", "internal", "rejoin_monitor.lua"),

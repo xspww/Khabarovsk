@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from fastapi import HTTPException, Request
 
-from services.account_hybrid import ACCOUNT_STORE
-from services.manual_login_service import (
+from services.account.account_hybrid import ACCOUNT_STORE
+from services.account.manual_login_service import (
     MANUAL_LOGIN_MANAGER,
     parse_userpass_entries,
 )

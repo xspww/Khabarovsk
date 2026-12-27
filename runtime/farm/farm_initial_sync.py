@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import Any, NamedTuple
 
 from core import Account, AccountState, flog, flog_kv
-from runtime.lua_liveness_policy import mark_waiting_for_lua
-from services.process_service import ProcessManager, ProcessService
+from runtime.lua.lua_liveness_policy import mark_waiting_for_lua
+from services.process.process_service import ProcessManager, ProcessService
 
 
 class _AccountSnapshot(NamedTuple):

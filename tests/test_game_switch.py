@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from core import Account
-from services.game_switch import (
+from services.roblox.game_switch import (
     capture_game_targets,
     effective_game_target,
     rejoin_changed_game_targets,

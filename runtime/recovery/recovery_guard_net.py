@@ -4,9 +4,9 @@ from __future__ import annotations
 import time
 
 from core import Account, AccountState, EventName, flog, flog_kv
-from runtime.runtime_scheduler import RuntimeScheduledJob
-from services.auth_gate import evaluate_account_auth_gate
-from services.process_service import ProcessService
+from runtime.farm.runtime_scheduler import RuntimeScheduledJob
+from services.account.auth_gate import evaluate_account_auth_gate
+from services.process.process_service import ProcessService
 
 
 class RecoveryGuardNetMixin:
@@ -100,7 +100,7 @@ class RecoveryGuardNetMixin:
                     wait_seconds=4.0,
                     reason="multi_roblox_guard_self_heal",
                 )
-            from services.roblox_multibox import ensure_multi_roblox_guard, release_multi_roblox_guard
+            from services.roblox.roblox_multibox import ensure_multi_roblox_guard, release_multi_roblox_guard
 
             release_multi_roblox_guard()
             time.sleep(1.0)

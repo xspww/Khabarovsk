@@ -7,9 +7,9 @@ from core import Account, flog_kv
 from domain._util import as_float as _entry_float
 from domain._util import as_int as _entry_int
 from domain._util import first_text as _first_text
-from runtime.runtime_state_manager import RuntimeStateManager
-from services.process_proof_policy import score_resource_signals
-from services.roblox_log_evidence import CachedLogEvidenceCollector, collect_recent_log_evidence
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from services.process.process_proof_policy import score_resource_signals
+from services.roblox.roblox_log_evidence import CachedLogEvidenceCollector, collect_recent_log_evidence
 
 _RUNTIME_STATE = RuntimeStateManager(logger=flog_kv)
 _POPUP_LOG_EVIDENCE_WINDOW_SECONDS = 120.0
@@ -516,7 +516,7 @@ def _inspect_liveness_dialog(
     if inspect_ui and dialog.get("matched") and not dialog.get("error_code"):
         log_evidence = _collect_popup_log_evidence()
         dialog = _merge_log_evidence_into_dialog(cls, dialog, log_evidence)
-    # Captcha is owned by runtime/captcha_detector.py, this dialog carries
+    # Captcha is owned by runtime/maintenance/captcha_detector.py, this dialog carries
     # disconnects only, never a captcha verdict.
     if dialog.get("matched") and dialog.get("recovery_allowed"):
         reason_key = str(dialog.get("reason_key") or "connection_error")

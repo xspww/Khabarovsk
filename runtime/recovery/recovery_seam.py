@@ -18,16 +18,16 @@ from typing import Any, Protocol
 class RouterRecoveryActions(Protocol):
     """The seven recovery entry points the signal router may invoke."""
 
-    def fail_account(self, acc: Any, reason: str, msg: str = "") -> Any: ...
+    def fail_account(self, acc: Any, reason: str, reason_msg: str = "") -> Any: ...
     def report_crash(
         self,
         acc: Any,
-        reason: str,
-        msg: str = "",
+        reason_key: str,
+        reason_msg: str = "",
         cooldown: Any = None,
         context: Any = None,
     ) -> Any: ...
-    def report_launch_failure(self, acc: Any, detail: str = "") -> Any: ...
+    def report_launch_failure(self, acc: Any, reason: str = "") -> Any: ...
     def report_launch_success(
         self,
         acc: Any,

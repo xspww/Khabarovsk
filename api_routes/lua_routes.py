@@ -12,8 +12,8 @@ from fastapi.responses import PlainTextResponse
 from core import flog_kv
 from domain.games import _text
 from infra.app_paths import resource_path
-from runtime.lua_identity import resolve_lua_account
-from services.lua_session_tokens import (
+from runtime.lua.lua_identity import resolve_lua_account
+from services.executor.lua_session_tokens import (
     DEFAULT_LUA_SESSION_TOKEN_TTL_SECONDS,
     LuaEventReplayCache,
     issue_lua_session_token,

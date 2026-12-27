@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from core import flog_kv
-from services.log_rate_limiter import LogRateLimiter
+from services.logging.log_rate_limiter import LogRateLimiter
 
 WATCHDOG_LOG_RATE_LIMITER = LogRateLimiter()
 _WATCHDOG_HOLD_LOG_INTERVAL_SECONDS = 15.0

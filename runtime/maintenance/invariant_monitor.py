@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from domain._util import account_key as _account_key
-from runtime.runtime_invariants import check_runtime_invariants, invariant_snapshot
+from runtime.maintenance.runtime_invariants import check_runtime_invariants, invariant_snapshot
 
 RecordEvent = Callable[..., None]
 PidValidator = Callable[[Any, int], bool]

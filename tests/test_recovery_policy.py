@@ -5,8 +5,8 @@ canonicalization/dedupe seam that every recovery caller now uses.
 """
 import unittest
 
-from runtime.recovery_context import RecoveryAttemptContext
-from runtime.recovery_policy import (
+from runtime.recovery.recovery_context import RecoveryAttemptContext
+from runtime.recovery.recovery_policy import (
     RecoveryDedupeTracker,
     RecoveryGate,
     canonical_launch_failure_reason,
@@ -252,7 +252,7 @@ class TestRecoveryGate(unittest.TestCase):
         self.assertFalse(again["ignored"])
 
     def test_real_owner_and_tracker(self):
-        from runtime.recovery_owner import RecoveryOwnerRegistry
+        from runtime.recovery.recovery_owner import RecoveryOwnerRegistry
 
         owner = RecoveryOwnerRegistry()
         owner.acquire(

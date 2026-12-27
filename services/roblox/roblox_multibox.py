@@ -250,7 +250,7 @@ def release_multi_roblox_guard() -> None:
         _terminate_multi_roblox_helper_locked("release")
         try:
             if _MULTI_ROBLOX.handles:
-                from services.multi_roblox_guard import close_handles
+                from services.roblox.multi_roblox_guard import close_handles
 
                 close_handles(_MULTI_ROBLOX.handles)
         finally:

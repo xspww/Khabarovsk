@@ -7,9 +7,9 @@ from typing import Any
 
 from core import flog_kv
 from domain._util import account_key
-from runtime.runtime_state_manager import RuntimeStateManager
-from services.hold_clear import run_under_account_lock as _with_account_lock
-from services.process_proof_policy import (
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from services.account.hold_clear import run_under_account_lock as _with_account_lock
+from services.process.process_proof_policy import (
     PROOF_STRONG,
     PROOF_UNTRUSTED,
     normalize_process_proof_level,

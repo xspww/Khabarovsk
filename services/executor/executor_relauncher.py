@@ -598,7 +598,7 @@ class ExecutorRelaunchService:
         except Exception:
             "intentional: ignore exception"
         try:
-            from services.process_service import ProcessManager
+            from services.process.process_service import ProcessManager
 
             if hasattr(ProcessManager, "kill_all_roblox_clients"):
                 ProcessManager.kill_all_roblox_clients(wait_seconds=4.0)
@@ -606,7 +606,7 @@ class ExecutorRelaunchService:
         except Exception:
             "intentional: ignore exception"
         try:
-            from services.roblox_processes import ProcessManager as _Backend
+            from services.roblox.roblox_processes import ProcessManager as _Backend
 
             if hasattr(_Backend, "kill_all_roblox_clients"):
                 _Backend.kill_all_roblox_clients(wait_seconds=4.0)

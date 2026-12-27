@@ -9,8 +9,8 @@ import urllib.request
 from typing import Any
 
 from infra import net_tls
-from services.captcha_guard import captcha_detail
-from services.roblox_install_manager import ROBLOX_EXE, _roblox_roots
+from services.guards.captcha_guard import captcha_detail
+from services.roblox.roblox_install_manager import ROBLOX_EXE, _roblox_roots
 
 USER_AGENT = "CronusLauncherHybrid/1.0"
 # Public (no-cookie) Roblox lookups get empty/filtered responses with a

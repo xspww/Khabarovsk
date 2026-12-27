@@ -192,7 +192,7 @@ class _CredentialOutcomes(NamedTuple):
 
 def _credential_outcomes() -> _CredentialOutcomes:
     try:
-        from services.credential_check import (
+        from services.account.credential_check import (
             BAD_CREDENTIALS,
             BANNED,
             CAPTCHA,
@@ -330,7 +330,7 @@ class ManualLoginManager:
     @property
     def store(self) -> Any:
         if self._store is None:
-            from services.account_hybrid import ACCOUNT_STORE
+            from services.account.account_hybrid import ACCOUNT_STORE
 
             self._store = ACCOUNT_STORE
         return self._store
@@ -338,7 +338,7 @@ class ManualLoginManager:
     @property
     def validator(self) -> Callable[[str], Any]:
         if self._validator is None:
-            from services.roblox_validation import validate_cookie_details as _validate
+            from services.roblox.roblox_validation import validate_cookie_details as _validate
 
             self._validator = _validate
         return self._validator
@@ -348,7 +348,7 @@ class ManualLoginManager:
             if self._audit is not None:
                 self._audit(action, username=username, ok=ok, **fields)
             else:
-                from services.account_hybrid import audit_event as _audit_event
+                from services.account.account_hybrid import audit_event as _audit_event
 
                 _audit_event(action, username=username, ok=ok, **fields)
         except Exception:
@@ -600,7 +600,7 @@ class ManualLoginManager:
                 return _unknown_credentials()
             return _credential_result(result) or _unknown_credentials()
         try:
-            from services.credential_check import check_credentials as _check
+            from services.account.credential_check import check_credentials as _check
         except Exception:
             return _unknown_credentials()
         try:

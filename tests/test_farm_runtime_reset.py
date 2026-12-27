@@ -2,7 +2,7 @@
 import unittest
 from types import SimpleNamespace
 
-from runtime.farm import FarmController
+from runtime.farm.farm import FarmController
 
 
 class _Lock:

@@ -2,7 +2,7 @@
 import unittest
 from types import SimpleNamespace
 
-from runtime.start_readiness import blocked_summary, decide_start
+from runtime.farm.start_readiness import blocked_summary, decide_start
 
 
 def _acc(username, **overrides):

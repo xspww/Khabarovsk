@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from domain._util import contains_any as _has_any_token
-from runtime.recovery_context import (
+from runtime.recovery.recovery_context import (
     SESSION_CONFLICT,
     RecoveryAttemptContext,
     normalize_disconnect_category,
@@ -187,7 +187,7 @@ def canonical_launch_failure_reason(detail: str) -> str:
     ``watchdog_timeout`` claimed an in-game freeze that never existed and
     pushed the retry into the crash bucket.
     """
-    from services.captcha_guard import is_captcha_status_text
+    from services.guards.captcha_guard import is_captcha_status_text
 
     reason_l = str(detail or "").lower()
     if is_captcha_status_text(reason_l):

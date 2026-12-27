@@ -4,8 +4,8 @@ import threading
 import time
 from typing import Any
 
-from runtime.recovery_context import RecoveryAttemptContext
-from runtime.recovery_policy import active_recovery_block_reason
+from runtime.recovery.recovery_context import RecoveryAttemptContext
+from runtime.recovery.recovery_policy import active_recovery_block_reason
 
 _REPLACE_REASONS = {"launch_fail", "game_unavailable", "watchdog_timeout"}
 _REPLACE_STATES = {"LAUNCHING", "VERIFY"}

@@ -12,11 +12,11 @@ from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from core import flog_kv
-from services import startup_manager
-from services.account_hybrid import audit_event
-from services.app_version_check import check_app_update
-from services.roblox_multibox import release_multi_roblox_guard
-from services.system_metrics import cpu_percent
+from services.app import startup_manager
+from services.account.account_hybrid import audit_event
+from services.app.app_version_check import check_app_update
+from services.roblox.roblox_multibox import release_multi_roblox_guard
+from services.performance.system_metrics import cpu_percent
 
 from .auth import require_api_token
 from .context import ApiContext

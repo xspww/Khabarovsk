@@ -7,29 +7,21 @@ from typing import Any, NamedTuple
 
 from core import Account, AccountState, EventBus, SmartQueue, StateManager, flog_kv
 from domain._util import clamped_float, config_bool
-from runtime.recovery_evaluator import RecoveryEvaluator
-from runtime.recovery_owner import RecoveryOwnerRegistry
-from runtime.recovery_policy import (
+from runtime.recovery.recovery_evaluator import RecoveryEvaluator
+from runtime.recovery.recovery_owner import RecoveryOwnerRegistry
+from runtime.recovery.recovery_policy import (
     RecoveryDedupeTracker,
     RecoveryGate,
     SessionConflictTracker,
 )
-from runtime.recovery_signal_router import RecoverySignalRouter
-from runtime.recovery_slots import RecoverySlotPolicy
-from runtime.recovery_storm import RecoveryStormController
-from runtime.recovery_support import should_suppress_recovery_schedule
-from runtime.runtime_orchestrator import RuntimeOrchestrator
-from runtime.runtime_scheduler import RuntimeScheduler
-from runtime.runtime_state_manager import RuntimeStateManager
-from services.network_monitor import NetworkMonitor
-
-ACTIVE_SLOT_STATES = {
-    AccountState.QUEUED,
-    AccountState.LAUNCHING,
-    AccountState.VERIFY,
-    AccountState.IN_GAME,
-}
-
+from runtime.recovery.recovery_signal_router import RecoverySignalRouter
+from runtime.recovery.recovery_slots import RecoverySlotPolicy
+from runtime.recovery.recovery_storm import RecoveryStormController
+from runtime.recovery.recovery_support import should_suppress_recovery_schedule
+from runtime.farm.runtime_orchestrator import RuntimeOrchestrator
+from runtime.farm.runtime_scheduler import RuntimeScheduler
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from services.performance.network_monitor import NetworkMonitor
 
 class _ExecutorPark(NamedTuple):
     key: str
@@ -258,7 +250,7 @@ class RecoveryCoreMixin:
 
 
     def _log_recovery_decision(self, event: str, acc: Account, reason: str, **fields):
-        from runtime.recovery_support import log_recovery_decision
+        from runtime.recovery.recovery_support import log_recovery_decision
 
         log_recovery_decision(event, acc, reason, **fields)
 
@@ -304,10 +296,6 @@ class RecoveryCoreMixin:
 
     def request_evaluate(self, acc: Account, trigger: str, force_restart: bool = False) -> bool:
         return self._runtime_orchestrator.request_evaluate(acc, trigger=trigger, force_restart=force_restart)
-
-
-    def request_rejoin(self, acc: Account, reason: str = "force_rejoin") -> bool:
-        return self._runtime_orchestrator.request_rejoin(acc, reason=reason, bump_runtime_generation=True)
 
 
     def evaluate(

@@ -11,7 +11,7 @@ from domain._util import _safe_hash
 from domain._util import attr_text as _account_text
 from domain._util import first_text as _first_text
 from domain._util import mapping_text as _mapping_text
-from services.browser_tracker import tracker_label
+from services.account.browser_tracker import tracker_label
 
 
 def _new_id(prefix: str) -> str:

@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from services import account_hybrid as hybrid
+from services.account import account_hybrid as hybrid
 
 UNREADABLE = "dpapi:v1:bm90LWEtcmVhbC1kcGFwaS1ibG9i"
 MALFORMED = "dpapi:v1:%%%not-base64%%%"

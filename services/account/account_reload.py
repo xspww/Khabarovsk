@@ -4,12 +4,12 @@ from dataclasses import dataclass
 from typing import Any, NamedTuple
 
 from core import Account, AccountState, flog_kv
-from services.auth_gate import (
+from services.account.auth_gate import (
     AuthGateDecision,
     evaluate_account_auth_gate,
     mark_account_auth_quarantined,
 )
-from services.ban_guard import (
+from services.guards.ban_guard import (
     BANNED_BLOCK_REASON,
     BANNED_REASON,
     SUSPENDED_BLOCK_REASON,
@@ -17,13 +17,13 @@ from services.ban_guard import (
     is_account_banned,
     is_account_suspended,
 )
-from services.captcha_guard import (
+from services.guards.captcha_guard import (
     CAPTCHA_BLOCK_REASON,
     CAPTCHA_REASON,
     is_account_captcha_required,
     set_account_captcha_hold,
 )
-from services.verify_guard import (
+from services.guards.verify_guard import (
     LOCKED_BLOCK_REASON,
     LOCKED_REASON,
     RECOVERY_BLOCK_REASON,
@@ -43,7 +43,7 @@ COOKIE_INVALID_IMPORT_STATUS = "cookie_invalid"
 
 
 def mark_banned_cookie_record(account_store: Any, record: dict[str, Any], detail: str = "") -> dict[str, Any]:
-    from services.ban_guard import (
+    from services.guards.ban_guard import (
         BANNED_BLOCK_REASON,
         BANNED_IMPORT_STATUS,
         SUSPENDED_BLOCK_REASON,
@@ -446,7 +446,7 @@ def _reset_removed_account_state(farm: Any, account: Account) -> None:
                 reason="reload_cookies_removed",
             )
         else:
-            from runtime.runtime_state_manager import RuntimeStateManager
+            from runtime.state.runtime_state_manager import RuntimeStateManager
 
             RuntimeStateManager(logger=flog_kv).set_desired(
                 account,
@@ -457,7 +457,7 @@ def _reset_removed_account_state(farm: Any, account: Account) -> None:
 
     if pid and state_writer:
         try:
-            from services.process_service import ProcessService
+            from services.process.process_service import ProcessService
 
             ProcessService.safe_kill_bound_process(
                 account,
@@ -520,7 +520,7 @@ def _prepare_added_runtime_account(farm: Any, account: Account) -> bool:
             "intentional: ignore exception"
     if account.vip_links:
         try:
-            from services.vip_tracker import VipTracker
+            from services.roblox.vip_tracker import VipTracker
 
             account._vip_tracker = VipTracker(account.vip_links)
         except Exception:
@@ -544,7 +544,7 @@ def _start_added_worker(farm: Any, account: Account) -> bool:
         worker.wake()
         return True
     try:
-        from runtime.account_worker import AccountWorker
+        from runtime.account.account_worker import AccountWorker
 
         worker = AccountWorker(
             acc=account,
@@ -705,7 +705,7 @@ def _kill_account_for_hold(farm: Any, account: Account, reason: str) -> None:
         pid, generation = None, 0
     if pid:
         try:
-            from services.process_service import ProcessService
+            from services.process.process_service import ProcessService
 
             ProcessService.safe_kill_bound_process(
                 account,
@@ -757,7 +757,7 @@ def _apply_existing_hold(
     flags: _HoldFlags,
 ) -> _HoldDeltas:
     if flags.now_suspended:
-        from services.ban_guard import set_account_suspended_hold
+        from services.guards.ban_guard import set_account_suspended_hold
 
         _apply_hold(
             farm,
@@ -771,7 +771,7 @@ def _apply_existing_hold(
         )
         return _HoldDeltas(banned=1)
     if flags.now_banned:
-        from services.ban_guard import set_account_banned_hold
+        from services.guards.ban_guard import set_account_banned_hold
 
         _apply_hold(
             farm,

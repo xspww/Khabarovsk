@@ -4,7 +4,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
-from services.process_proof_policy import PROOF_STRONG, is_at_least_process_proof
+from services.process.process_proof_policy import PROOF_STRONG, is_at_least_process_proof
 
 TRUTH_CONFIRMED = "confirmed"
 TRUTH_SUSPECT = "suspect"

@@ -43,8 +43,8 @@ from typing import Any, NamedTuple
 from urllib.parse import urlparse
 
 from infra import app_paths, net_tls
-from services.app_version_check import HTTP_TIMEOUT_SECONDS, UPDATE_USER_AGENT, check_app_update
-from services.release_signing import verify_signature_manifest
+from services.app.app_version_check import HTTP_TIMEOUT_SECONDS, UPDATE_USER_AGENT, check_app_update
+from services.app.release_signing import verify_signature_manifest
 
 CHECKSUMS_ASSET = "checksums.txt"
 EXE_ASSET_PREFIX = "CronusLauncher-"

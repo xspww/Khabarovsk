@@ -32,12 +32,15 @@ ruff check .                                     # configured; not in CI or requ
   registered in `api_routes/__init__.py` and wired through `ApiContext` in `main.py`.
 - `infra/` paths/logging, `config/` JSON config, `domain/` models/predicates,
   `services/` external boundaries, `runtime/` orchestration, `api_routes/` thin
-  FastAPI adapters, `desktop/` Windows shell, `ui/` frontend. The intended dependency
-  direction is `runtime/` → `services/`; a few legacy `services/` modules still import
-  `runtime/`, so avoid adding more reverse imports.
+  FastAPI adapters, `desktop/` Windows shell, `ui/` frontend. `runtime/` and
+  `services/` are split into system sub-packages (`runtime/farm/`, `runtime/recovery/`,
+  `runtime/maintenance/`, `services/roblox/`, `services/account/`, ...); package
+  READMEs list the file map. The intended dependency direction is `runtime/` →
+  `services/`; a few legacy `services/` modules still import `runtime/`, so avoid
+  adding more reverse imports.
 - `core.py` is the public facade re-exporting config/domain/runtime symbols.
-  `runtime/farm.py` (`FarmController`) is the control-plane entry point for START/STOP,
-  queue, launch, and recovery; `runtime/start_readiness.py` owns the START gate. Read
+  `runtime/farm/farm.py` (`FarmController`) is the control-plane entry point for START/STOP,
+  queue, launch, and recovery; `runtime/farm/start_readiness.py` owns the START gate. Read
   `runtime/README.md` before changing recovery or scheduling logic.
 - `ui/` is served by `desktop/ui_dashboard.py`; `main.py` middleware sets `no-store`.
   There is no bundler, `package.json`, or JS test runner; validate syntax with

@@ -6,7 +6,7 @@ _STATIC_SCRIPTS = (
     '<script src="/ui/runtime/theme.js?v=theme-5"></script>'
     '<script src="/ui/runtime/zoomLock.js?v=3"></script>'
     '<script src="/ui/runtime/perfGuard.js?v=11"></script>'
-    '<script src="/ui/runtime/language.js?v=lang-21"></script>'
+    '<script src="/ui/runtime/language.js?v=lang-22"></script>'
     '<script src="/ui/runtime/robloxSettingsCard.js?v=2"></script>'
     '<script src="/ui/runtime/executorCompatibility.js?v=exec-4"></script>'
     '<script type="module" src="/ui/runtime/gamesManager.js?v=23"></script>'

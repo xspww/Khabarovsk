@@ -6,7 +6,7 @@ from typing import Any, NamedTuple
 
 from domain._util import account_key as _account_id
 from domain.states import AccountState, RuntimeState, runtime_state_for_public
-from services.process_proof_policy import PROOF_STRONG, is_at_least_process_proof
+from services.process.process_proof_policy import PROOF_STRONG, is_at_least_process_proof
 
 PidValidator = Callable[[Any, int], bool]
 

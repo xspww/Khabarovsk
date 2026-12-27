@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 
 from core import AccountState, flog_kv
-from services.process_service import ProcessService
+from services.process.process_service import ProcessService
 
 
 class MaintenanceQueueMixin:

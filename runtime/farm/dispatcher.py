@@ -6,15 +6,15 @@ from typing import Any
 
 from core import Account, AccountState, EventBus, SmartQueue, StateManager, flog, flog_kv
 from domain.session_identity import build_launch_intent
-from runtime.account_worker import AccountWorker
-from runtime.launch_controller import LaunchController
-from runtime.maintenance_performance import _window_arrange_settings_from_config, _window_resize_target_from_config
-from runtime.recovery_engine import RecoveryEngine
-from runtime.runtime_state_manager import RuntimeStateManager
-from runtime.runtime_store import RuntimeStore
-from runtime.supervisor_runtime import SupervisorRuntime
-from services.network_monitor import NetworkMonitor
-from services.process_service import ProcessManager, ProcessService
+from runtime.account.account_worker import AccountWorker
+from runtime.launch.launch_controller import LaunchController
+from runtime.maintenance.maintenance_performance import _window_arrange_settings_from_config, _window_resize_target_from_config
+from runtime.recovery.recovery_engine import RecoveryEngine
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from runtime.state.runtime_store import RuntimeStore
+from runtime.account.supervisor_runtime import SupervisorRuntime
+from services.performance.network_monitor import NetworkMonitor
+from services.process.process_service import ProcessManager, ProcessService
 
 
 def _intent_text(intent: dict[str, Any], key: str, upper: bool = False) -> str:

@@ -9,10 +9,10 @@ from fastapi import HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from core import flog_kv
-from runtime.farm_messages import stop_message
+from runtime.farm.farm_messages import stop_message
 from runtime.popup_detector.popup_sampler import PopupWindowSampler
-from runtime.start_readiness import decide_start
-from services.process_service import ProcessManager
+from runtime.farm.start_readiness import decide_start
+from services.process.process_service import ProcessManager
 
 from .auth import require_api_token
 from .context import ApiContext
@@ -262,6 +262,17 @@ def _api_account(ctx: ApiContext, username: str) -> dict[str, Any]:
     return data
 
 
+def _executor_start_error(ctx: ApiContext, fallback: str) -> str:
+    try:
+        status = ctx.executor_relauncher.status() or {}
+        reason = str(status.get("message") or "").strip()
+        if reason:
+            return reason
+    except Exception:
+        "intentional: ignore exception"
+    return fallback
+
+
 async def _api_start(ctx: ApiContext, request: Request) -> dict[str, Any]:
     farm = ctx.farm
     body = {}
@@ -272,7 +283,7 @@ async def _api_start(ctx: ApiContext, request: Request) -> dict[str, Any]:
     except Exception:
         body = {}
     try:
-        from services.roblox_http import set_selected_roblox_version
+        from services.roblox.roblox_http import set_selected_roblox_version
 
         set_selected_roblox_version(str(body.get("roblox_version") or "").strip())
     except Exception:
@@ -313,6 +324,15 @@ async def _api_start(ctx: ApiContext, request: Request) -> dict[str, Any]:
                 "command_id": command["command_id"],
                 "msg": error,
                 "multi_roblox_guard_state": "failed",
+            }
+            return result
+        if "Selected Roblox Executor could not be started" in error:
+            result = {
+                "ok": False,
+                "accepted": False,
+                "command_id": command["command_id"],
+                "error_code": "executor_start_failed",
+                "msg": _executor_start_error(ctx, error),
             }
             return result
         raise
@@ -796,7 +816,7 @@ def _bulk_message(
 
 def _captcha_guard():
     try:
-        from services.captcha_guard import is_account_captcha_required
+        from services.guards.captcha_guard import is_account_captcha_required
     except Exception:
         return lambda _a: False
     return is_account_captcha_required
@@ -857,8 +877,8 @@ async def _api_resume_captcha_bulk(
 
 def _verify_guards():
     try:
-        from services.captcha_guard import is_account_captcha_required as _is_cap
-        from services.verify_guard import is_account_locked, is_account_recovery
+        from services.guards.captcha_guard import is_account_captcha_required as _is_cap
+        from services.guards.verify_guard import is_account_locked, is_account_recovery
     except Exception:
         return (lambda _a: False, lambda _a: False, lambda _a: False)
     return is_account_locked, is_account_recovery, _is_cap

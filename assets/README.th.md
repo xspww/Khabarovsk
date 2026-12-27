@@ -2,7 +2,7 @@
 
 | เส้นทาง | ทำอะไร | เชื่อมกับ |
 | ---- | --------- | ----------- |
-| `cronus_icon.png` | ไอคอนแอป/tray, ภาพ Discord Rich Presence, ต้นฉบับ `.ico` ของ exe | `desktop/console_icon.py`, `services/discord_presence.py`, `cronus_launcher.spec` (`icon=`), `release.yml` (PIL → `.ico`) |
+| `cronus_icon.png` | ไอคอนแอป/tray, ภาพ Discord Rich Presence, ต้นฉบับ `.ico` ของ exe | `desktop/console_icon.py`, `services/app/discord_presence.py`, `cronus_launcher.spec` (`icon=`), `release.yml` (PIL → `.ico`) |
 | `fonts/Kanit-*.ttf`, `fonts/Inter-*.ttf` | ฟอนต์ UI ที่ bundle | `ui/styles/*`, `ui/fonts/*.woff2` |
 | `fonts/OFL.txt` | ไลเซนส์ฟอนต์ (SIL OFL) | ติดไปดิบๆ |
 

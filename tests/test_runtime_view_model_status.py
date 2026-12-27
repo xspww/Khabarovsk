@@ -10,7 +10,7 @@ import unittest
 from types import SimpleNamespace
 
 from core import AccountState
-from runtime.runtime_view_model import _game_closed, _hold_label
+from runtime.observability.runtime_view_model import _game_closed, _hold_label
 
 
 def _acc(**overrides):

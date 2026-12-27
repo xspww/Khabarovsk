@@ -30,10 +30,10 @@ from domain.roblox_private_servers import (
 from domain.roblox_private_servers import (
     ensure_owned_private_server as _ensure_owned_private_server,
 )
-from services.account_hybrid import ACCOUNT_STORE, COOKIE_UNREADABLE_REASON, decrypt_cookie
-from services.roblox_http import RobloxHTTP, open_roblox_uri
-from services.roblox_multibox import ensure_multi_roblox_guard, release_multi_roblox_guard
-from services.roblox_validation import validate_record_cookie_identity
+from services.account.account_hybrid import ACCOUNT_STORE, COOKIE_UNREADABLE_REASON, decrypt_cookie
+from services.roblox.roblox_http import RobloxHTTP, open_roblox_uri
+from services.roblox.roblox_multibox import ensure_multi_roblox_guard, release_multi_roblox_guard
+from services.roblox.roblox_validation import validate_record_cookie_identity
 
 
 def ensure_owned_private_server(
@@ -153,7 +153,7 @@ class HybridLauncher:
             # Stays lazy on purpose: launcher → process_service →
             # process_backend → launch_service → hybrid → launcher is a
             # cycle at import time.
-            from services.process_service import ProcessManager
+            from services.process.process_service import ProcessManager
         except Exception:
             return []
         pids: list[int] = []
@@ -168,7 +168,7 @@ class HybridLauncher:
     def kill_duplicate_instances(cls, browser_tracker_id: str) -> dict[str, Any]:
         try:
             # Stays lazy on purpose: see duplicate_pids_for_tracker above.
-            from services.process_service import ProcessManager
+            from services.process.process_service import ProcessManager
         except Exception as exc:
             return {"ok": False, "killed": [], "msg": str(exc)}
         killed: list[int] = []
@@ -214,7 +214,7 @@ class HybridLauncher:
         release_multi_roblox_guard()
         # Stays lazy on purpose: launcher → process_service → process_backend
         # → launch_service → hybrid → launcher is a cycle at import time.
-        from services.process_service import ProcessManager
+        from services.process.process_service import ProcessManager
 
         killed_count = ProcessManager.kill_all_roblox_clients(wait_seconds=2.5)
         return False, "", {"ok": True, "killed": [], "count": int(killed_count), "all_instances_closed": int(killed_count)}

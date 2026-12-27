@@ -6,11 +6,11 @@ still leaves a usable contract.
 import threading
 import unittest
 
-from runtime.recovery_seam import EvaluatorRecovery, RouterRecoveryActions
-from runtime.recovery_signal_router import RecoverySignalRouter
-from runtime.recovery_support import should_suppress_recovery_schedule
-from runtime.runtime_state_manager import RuntimeStateManager
-from services.captcha_guard import CAPTCHA_REASON
+from runtime.recovery.recovery_seam import EvaluatorRecovery, RouterRecoveryActions
+from runtime.recovery.recovery_signal_router import RecoverySignalRouter
+from runtime.recovery.recovery_support import should_suppress_recovery_schedule
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from services.guards.captcha_guard import CAPTCHA_REASON
 from types import SimpleNamespace
 
 
@@ -109,7 +109,7 @@ class TestSlotPolicy(unittest.TestCase):
         import threading
 
         from core import AccountState
-        from runtime.recovery_slots import RecoverySlotPolicy, describe_slot_full
+        from runtime.recovery.recovery_slots import RecoverySlotPolicy, describe_slot_full
 
         def _item(desired, state):
             return SimpleNamespace(

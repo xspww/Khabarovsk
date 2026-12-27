@@ -102,7 +102,7 @@ class RecoveryStormController:
             self._accounts = list(accounts or [])
 
     def enabled(self) -> bool:
-        return _bool(self._cfg, "recovery_storm_enabled", False)
+        return _bool(self._cfg, "recovery_storm_enabled", True)
 
     def _active_recovery_count(self, accounts=None, excluding: Any = None) -> int:
         count = 0
@@ -123,7 +123,7 @@ class RecoveryStormController:
         with self._lock:
             cfg = dict(self._cfg)
             accounts = list(self._accounts)
-            if not _bool(cfg, "recovery_storm_enabled", False):
+            if not _bool(cfg, "recovery_storm_enabled", True):
                 # Fast path: disabled keeps requested delay verbatim.
                 decision = RecoveryStormDecision(requested, requested, "disabled", 0, bool(net_online))
                 self._last_decision = decision
@@ -164,7 +164,7 @@ class RecoveryStormController:
             last_decision = self._last_decision
         # Count outside the lock, same result, shorter critical section.
         return {
-            "enabled": _bool(cfg, "recovery_storm_enabled", False),
+            "enabled": _bool(cfg, "recovery_storm_enabled", True),
             "next_due_at": next_due_at,
             "active_recovery_count": self._active_recovery_count(accounts),
             "last_decision": last_decision.to_log_fields(),

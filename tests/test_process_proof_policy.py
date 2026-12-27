@@ -1,7 +1,7 @@
 """Tests for the single-owner resource-signal scorer."""
 import unittest
 
-from services.process_proof_policy import score_resource_signals
+from services.process.process_proof_policy import score_resource_signals
 
 
 def _legacy(windows, rss_mb, cpu):

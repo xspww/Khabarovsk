@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from services.process_service import (
+from services.process.process_service import (
     ProcessService,
     _has_binding_evidence,
     _validate_process_ownership,
@@ -111,24 +111,24 @@ class TestSafeKillBoundProcessBinding(unittest.TestCase):
     def _kill(self, killed):
         acc = self._account()
         with patch(
-            "services.process_service._bound_process_snapshot",
+            "services.process.process_service._bound_process_snapshot",
             return_value=(4242, "robloxplayerbeta.exe|1|2"),
         ), patch(
-            "services.process_service._runtime_generation_matches",
+            "services.process.process_service._runtime_generation_matches",
             return_value=True,
         ), patch(
-            "services.process_service._bound_validation",
+            "services.process.process_service._bound_validation",
             return_value={"ok": True},
         ), patch(
-            "services.process_service._bound_proof_rejection",
+            "services.process.process_service._bound_proof_rejection",
             return_value=None,
         ), patch(
-            "services.process_service._ProcessBackend.kill_pid",
+            "services.process.process_service._ProcessBackend.kill_pid",
             return_value=killed,
         ), patch(
-            "services.process_service._clear_bound_process_binding",
+            "services.process.process_service._clear_bound_process_binding",
         ) as clear, patch(
-            "services.process_service._log_bound_kill_allowed",
+            "services.process.process_service._log_bound_kill_allowed",
         ):
             result = ProcessService.safe_kill_bound_process(acc, state_manager=object())
         return result, clear

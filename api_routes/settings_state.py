@@ -3,13 +3,13 @@ from __future__ import annotations
 from typing import Any
 
 from core import Account, flog_kv
-from services.cpu_limiter import CPU_LIMITER, normalize_cpu_limiter_settings
-from services.performance_settings import (
+from services.performance.cpu_limiter import CPU_LIMITER, normalize_cpu_limiter_settings
+from services.performance.performance_settings import (
     DEFAULT_ROBLOX_SETTINGS_PATH,
     normalize_fps_limit,
     read_fps_settings,
 )
-from services.process_service import ProcessManager
+from services.process.process_service import ProcessManager
 
 from .context import ApiContext
 
@@ -303,7 +303,7 @@ def _cpu_limiter_status(ctx: ApiContext) -> dict[str, Any]:
 
 def _ram_cleanup_status(ctx: ApiContext) -> dict[str, Any]:
     try:
-        from services.ram_cleanup import RAM_CLEANUP
+        from services.performance.ram_cleanup import RAM_CLEANUP
     except Exception as exc:
         return {"ok": False, "msg": f"ram cleanup unavailable: {exc}"}
     cfg = {
@@ -319,7 +319,7 @@ def _ram_cleanup_status(ctx: ApiContext) -> dict[str, Any]:
 
 def _process_trim_status(ctx: ApiContext) -> dict[str, Any]:
     try:
-        from services.process_trim import PROCESS_TRIM
+        from services.performance.process_trim import PROCESS_TRIM
     except Exception as exc:
         return {"ok": False, "msg": f"process trim unavailable: {exc}"}
     cfg = {
@@ -336,7 +336,7 @@ def _process_trim_status(ctx: ApiContext) -> dict[str, Any]:
 
 def _virtual_memory_status(ctx: ApiContext) -> dict[str, Any]:
     try:
-        from services import virtual_memory as _vm
+        from services.performance import virtual_memory as _vm
     except Exception as exc:
         return {"ok": False, "msg": f"virtual memory unavailable: {exc}"}
     try:

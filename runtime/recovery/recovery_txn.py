@@ -5,13 +5,30 @@ import time
 from typing import Any
 
 from core import Account, AccountState, EventName, flog_kv
-from runtime.recovery_context import RecoveryAttemptContext
-from runtime.recovery_policy import (
+from runtime.recovery.recovery_context import RecoveryAttemptContext
+from runtime.recovery.recovery_policy import (
     adaptive_recovery_delay,
     policy_for,
 )
-from runtime.recovery_support import compute_backoff, should_suppress_recovery_schedule
-from runtime.runtime_scheduler import RuntimeScheduledJob
+from runtime.recovery.recovery_support import compute_backoff, should_suppress_recovery_schedule
+from runtime.farm.runtime_scheduler import RuntimeScheduledJob
+
+
+_AUTO_REJOIN_BYPASS_TRIGGERS = frozenset(
+    {
+        "farm_start",
+        "initial_boot",
+        "cookie_validated",
+        "cookie_validation_retry",
+        "account_unfinished",
+        "manual_resume",
+        "force_rejoin",
+        "game_changed",
+        "moderation_cleared",
+        "wait_session_check",
+        "queue_slot_wait",
+    }
+)
 
 
 class RecoveryTxnMixin:
@@ -24,7 +41,7 @@ class RecoveryTxnMixin:
         enabled = bool(cfg.get("recovery_budget_enabled", True))
         max_attempts = max(
             1,
-            int(cfg.get("recovery_budget_max_attempts", cfg.get("max_retry", 10)) or 10),
+            int(cfg.get("recovery_budget_max_attempts", 8) or 8),
         )
         window_seconds = max(1.0, float(cfg.get("recovery_budget_window_seconds", 300) or 300))
         if not enabled or bucket == "manual" or bool(policy_for(canonical).get("fatal")):
@@ -303,7 +320,44 @@ class RecoveryTxnMixin:
         )
 
 
+    def _auto_rejoin_reason_allowed(self, reason: str) -> bool:
+        """True when scheduling or enqueueing may proceed with auto_rejoin off.
+
+        Initial start, explicit user actions, and startup session/slot waits
+        stay available; automatic recovery, reconcile, and timer-driven
+        rejoins are blocked when ``auto_rejoin`` is False.
+        """
+        cfg = getattr(self, "_cfg", None) or {}
+        if bool(cfg.get("auto_rejoin", True)):
+            return True
+        raw = str(reason or "").strip().lower()
+        if not raw:
+            return False
+        if raw.startswith("recover:"):
+            raw = raw.split(":", 1)[1]
+        base = raw.split(":", 1)[0]
+        if base in _AUTO_REJOIN_BYPASS_TRIGGERS:
+            if raw.endswith(":transient_failed_revive"):
+                return base in {"manual_resume", "force_rejoin"}
+            return True
+        return False
+
+    def _reject_auto_rejoin(self, acc: Account, event: str, reason: str) -> None:
+        already_disabled = (
+            acc.recovery_status == "disabled"
+            and acc.last_recovery_reason == "auto_rejoin_disabled"
+            and not acc.recovery_inflight
+        )
+        if already_disabled:
+            return
+        self._log_recovery_decision(event, acc, reason, reject="auto_rejoin_disabled")
+        self._clear_recovery(acc, status="disabled", reason="auto_rejoin_disabled", inflight=False)
+        self._persist_runtime()
+
     def _schedule_cooldown(self, acc: Account, delay: float, reason: str, transition_reason: str, display_reason: str = ""):
+        if not self._auto_rejoin_reason_allowed(reason):
+            self._reject_auto_rejoin(acc, "cooldown_rejected", reason)
+            return
         until = time.time() + max(0.0, float(delay or 0.0))
         self._state_mgr.set_cooldown(acc, until, reason=transition_reason)
         self._state_mgr.set_recovery(acc, status="cooldown", reason=reason, inflight=True)
@@ -345,6 +399,9 @@ class RecoveryTxnMixin:
         if self._closed or self._stop.is_set():
             self._log_recovery_decision("queue_rejected", acc, reason, reject="coordinator_closed")
             return
+        if not self._auto_rejoin_reason_allowed(reason):
+            self._reject_auto_rejoin(acc, "queue_rejected", reason)
+            return
         if acc.state != AccountState.READY:
             self._state_mgr.transition(acc, AccountState.READY, reason=reason, force=True)
         self._state_mgr.transition(acc, AccountState.QUEUED, reason=reason)
@@ -375,6 +432,9 @@ class RecoveryTxnMixin:
 
 
     def _schedule_recovery(self, acc: Account, delay: float, reason: str) -> None:
+        if not self._auto_rejoin_reason_allowed(reason):
+            self._reject_auto_rejoin(acc, "schedule_rejected", reason)
+            return
         key = f"recovery:{acc._config_username}"
         storm = self._storm.reserve_delay(acc, delay, reason, net_online=self._net.is_online())
         if storm.delayed:

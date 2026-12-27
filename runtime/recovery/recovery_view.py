@@ -5,7 +5,7 @@ from typing import Any, NamedTuple
 
 from core import AccountState
 from domain._util import contains_any as _contains_any
-from services.network_monitor import NET_ONLINE
+from services.performance.network_monitor import NET_ONLINE
 
 RECOVERY_MARKERS = (
     "rejoin",

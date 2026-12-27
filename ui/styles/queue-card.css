@@ -7,6 +7,7 @@
 }
 
 .queue-card-head{
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -15,7 +16,8 @@
   border-bottom: 0;
 }
 
-/* Section icon in front of the header text. */
+/* Section icon in front of the header text: the ::before is the tile and the
+   ::after is the mask-coloured glyph. Each card sets --card-icon. */
 .queue-card-head::before{
   content: "";
   width: 30px;
@@ -24,11 +26,47 @@
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   background-color: var(--surface-raised);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='10' r='2' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Ccircle cx='2' cy='2' r='2' transform='matrix(1 0 0 -1 14 16)' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Cpath d='M8 14V19' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 10V5' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M8 5V6' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 19V18' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-position: center;
-  background-size: 16px 16px;
-  background-repeat: no-repeat;
 }
+.queue-card-head::after{
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0;
+  bottom: 10px;
+  width: 32px;
+  pointer-events: none;
+  background-color: var(--sub);
+  -webkit-mask-image: var(--card-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='10' r='2' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Ccircle cx='2' cy='2' r='2' transform='matrix(1 0 0 -1 14 16)' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Cpath d='M8 14V19' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 10V5' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M8 5V6' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 19V18' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"));
+  -webkit-mask-position: center;
+  -webkit-mask-size: var(--card-icon-size, 16px) var(--card-icon-size, 16px);
+  -webkit-mask-repeat: no-repeat;
+  mask-image: var(--card-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Ccircle cx='8' cy='10' r='2' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Ccircle cx='2' cy='2' r='2' transform='matrix(1 0 0 -1 14 16)' stroke='%239aa0ab' stroke-width='1.5'/%3E%3Cpath d='M8 14V19' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 10V5' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M8 5V6' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M16 19V18' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"));
+  mask-position: center;
+  mask-size: var(--card-icon-size, 16px) var(--card-icon-size, 16px);
+  mask-repeat: no-repeat;
+}
+
+#game-card{--card-icon:url("/assets/Icon/console-controller.svg");--card-icon-size:16.5px}
+#server-card{--card-icon:url("/assets/Icon/server.svg");--card-icon-size:14px}
+#game-pool-card{--card-icon:url("/assets/Icon/folder.svg");--card-icon-size:16px}
+#limiter-performance-card{--card-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d=%22M11.24,24a2.262,2.262,0,0,1-.948-.212,2.18,2.18,0,0,1-1.2-2.622L10.653,16H6.975A3,3,0,0,1,4.1,12.131l3.024-10A2.983,2.983,0,0,1,10,0h3.693a2.6,2.6,0,0,1,2.433,3.511L14.443,8H17a3,3,0,0,1,2.483,4.684l-6.4,10.3A2.2,2.2,0,0,1,11.24,24ZM10,2a1,1,0,0,0-.958.71l-3.024,10A1,1,0,0,0,6.975,14H12a1,1,0,0,1,.957,1.29L11.01,21.732a.183.183,0,0,0,.121.241A.188.188,0,0,0,11.4,21.9l6.4-10.3a1,1,0,0,0,.078-1.063A.979.979,0,0,0,17,10H13a1,1,0,0,1-.937-1.351l2.19-5.84A.6.6,0,0,0,13.693,2Z%22 fill=%22%239aa0ab%22/%3E%3C/svg%3E");--card-icon-size:18px}
+#limiter-graphics-card{--card-icon:url("/assets/Icon/displayGPU.svg");--card-icon-size:15px}
+#limiter-volume-card{--card-icon:url("/assets/Icon/speaker.svg");--card-icon-size:17px}
+#roblox-settings-card{--card-icon:url("/assets/Icon/settings.svg");--card-icon-size:16px}
+#ram-limit-card{--card-icon:url("/assets/Icon/memory.svg");--card-icon-size:14px}
+#ram-cleanup-card{--card-icon:url("/assets/Icon/broom.svg");--card-icon-size:17px}
+#virtual-memory-card{--card-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d=%22M22.485,10.975,12,17.267,1.515,10.975A1,1,0,1,0,.486,12.69l11,6.6a1,1,0,0,0,1.03,0l11-6.6a1,1,0,1,0-1.029-1.715Z%22 fill=%22%239aa0ab%22/%3E%3Cpath d=%22M22.485,15.543,12,21.834,1.515,15.543A1,1,0,1,0,.486,17.258l11,6.6a1,1,0,0,0,1.03,0l11-6.6a1,1,0,1,0-1.029-1.715Z%22 fill=%22%239aa0ab%22/%3E%3Cpath d=%22M12,14.773a2.976,2.976,0,0,1-1.531-.425L.485,8.357a1,1,0,0,1,0-1.714L10.469.652a2.973,2.973,0,0,1,3.062,0l9.984,5.991a1,1,0,0,1,0,1.714l-9.984,5.991A2.976,2.976,0,0,1,12,14.773ZM2.944,7.5,11.5,12.633a.974.974,0,0,0,1,0L21.056,7.5,12.5,2.367a.974.974,0,0,0-1,0h0Z%22 fill=%22%239aa0ab%22/%3E%3C/svg%3E");--card-icon-size:15px}
+#window-settings-card{--card-icon:url("/assets/Icon/computer.svg");--card-icon-size:15.5px}
+#window-visibility-card{--card-icon:url("/assets/Icon/eye.svg");--card-icon-size:17px}
+#queue-card{--card-icon:url("/assets/Icon/list.svg");--card-icon-size:18px}
+#queue-automation-card{--card-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d=%22M21.962,12.875A10.03,10.03,0,1,1,19.122,5H16a1,1,0,0,0-1,1h0a1,1,0,0,0,1,1h4.143A1.858,1.858,0,0,0,22,5.143V1a1,1,0,0,0-1-1h0a1,1,0,0,0-1,1V3.078A11.985,11.985,0,1,0,23.95,13.1a1.007,1.007,0,0,0-1-1.1h0A.982.982,0,0,0,21.962,12.875Z%22 fill=%22%239aa0ab%22 stroke=%22none%22/%3E%3C/svg%3E");--card-icon-size:18px}
+#troubleshoot-install-card{--card-icon:url("/assets/Icon/download.svg");--card-icon-size:15.5px}
+#executor-compatibility-card{--card-icon:url("/assets/Icon/shield-check.svg");--card-icon-size:15px}
+#cronus-manager-card{--card-icon:url("/assets/Icon/settings-sliders.svg");--card-icon-size:15.5px}
+#cronus-privacy-card{--card-icon:url("/assets/Icon/lock.svg");--card-icon-size:14.5px}
+#cronus-discord-card{--card-icon:url("/assets/Icon/discord.svg");--card-icon-size:13px}
+#cronus-theme-card{--card-icon:url("/assets/Icon/theme.svg");--card-icon-size:13px}
+#developer-lua-card{--card-icon:url("/assets/Icon/file-code.svg");--card-icon-size:15px}
 
 .queue-card-drag{
   display: none !important;
@@ -757,13 +795,6 @@ input.input[type=number]:focus{
   color:var(--text);
 }
 
-/* Distinct header icons so the two Troubleshoot cards read apart. */
-#view-troubleshoot #troubleshoot-install-card .queue-card-head::before{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2'/%3E%3C/svg%3E");
-}
-#view-troubleshoot #executor-compatibility-card .queue-card-head::before{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa0ab' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
-}
 
 /* Two side-by-side action tiles instead of a narrow nested box. */
 #view-troubleshoot #troubleshoot-install-card .install-actions{

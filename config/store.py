@@ -30,7 +30,7 @@ DEFAULTS: dict[str, Any] = {
     "executor_selected":        "",
     "executor_check_interval_seconds": 30,
     "roblox_auto_update_enabled": False,
-    "executor_relaunch_enabled": True,
+    "executor_relaunch_enabled": False,
     "executor_path_volt": "",
     "executor_path_potassium": "",
     "executor_path_real": "",
@@ -453,6 +453,25 @@ def _migrate_games(cfg: dict[str, Any]) -> None:
             cfg["games"] = []
 
 
+def _disable_broken_relaunch(cfg: dict[str, Any]) -> None:
+    """Clear Auto Relaunch when no usable Executor is configured.
+
+    Old configs and the previous default could keep it True with an empty
+    executor selection, which blocked every START in the executor start
+    guard.
+    """
+    if not cfg.get("executor_relaunch_enabled"):
+        return
+    selected = str(cfg.get("executor_selected") or "").strip()
+    path = str(cfg.get(f"executor_path_{selected.lower()}") or "").strip() if selected else ""
+    if (
+        selected not in ("Volt", "Potassium", "Real", "Madium")
+        or not path
+        or not os.path.isfile(path)
+    ):
+        cfg["executor_relaunch_enabled"] = False
+
+
 def _read_json_body(path: str) -> tuple[bool, Any]:
     """Return (has_body, parsed) for a JSON file; an empty file parses to nothing."""
     with open(path, encoding="utf-8") as handle:
@@ -497,6 +516,7 @@ class ConfigManager:
             self._cfg = {k: raw.get(k, v) for k, v in DEFAULTS.items()}
             self._cfg["schema_version"] = int(raw.get("schema_version") or CONFIG_SCHEMA_VERSION)
             _migrate_games(self._cfg)
+            _disable_broken_relaunch(self._cfg)
 
     def save(self):
         with self._lock:

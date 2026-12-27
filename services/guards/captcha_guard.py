@@ -5,7 +5,7 @@ from typing import Any
 
 from services._util import _lower
 from services._util import is_cookie_auth_status_text as _is_cookie_auth_status_text
-from services.hold_clear import clear_account_hold
+from services.account.hold_clear import clear_account_hold
 
 CAPTCHA_REASON = "captcha_required"
 CAPTCHA_LABEL = "Captcha"
@@ -67,8 +67,8 @@ def is_captcha_text(*values: Any, headers: Mapping[str, Any] | None = None) -> b
     # screens share generic "verify/prove you" wording, so an account-level
     # hold must never read as a captcha puzzle.
     try:
-        from services.verify_guard import is_locked_text as _is_locked
-        from services.verify_guard import is_recovery_text as _is_recovery
+        from services.guards.verify_guard import is_locked_text as _is_locked
+        from services.guards.verify_guard import is_recovery_text as _is_recovery
 
         if _is_locked(combined) or _is_recovery(combined):
             # A pure challenge header (rblx-challenge-type: captcha/arkose)
@@ -141,7 +141,7 @@ def is_account_captcha_required(account: Any) -> bool:
 
 def persist_account_captcha_status(account: Any, active: bool = True) -> None:
     try:
-        from services.account_hybrid import ACCOUNT_STORE
+        from services.account.account_hybrid import ACCOUNT_STORE
 
         username = ""
         for attr in ("_config_username", "username"):

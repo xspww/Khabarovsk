@@ -3,23 +3,23 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple
 
-from services.account_hybrid import ACCOUNT_STORE
-from services.captcha_guard import CAPTCHA_BLOCK_REASON, CAPTCHA_REASON, is_captcha_text
-from services.roblox_http import RobloxHTTP
-from services.roblox_identity import (
+from services.account.account_hybrid import ACCOUNT_STORE
+from services.guards.captcha_guard import CAPTCHA_BLOCK_REASON, CAPTCHA_REASON, is_captcha_text
+from services.roblox.roblox_http import RobloxHTTP
+from services.roblox.roblox_identity import (
     cookie_embedded_identity,
     moderated_only_detail,
     resolve_ban_for_dead_cookie,
     resolve_moderated_dead_cookie,
 )
-from services.roblox_moderation import fetch_moderation_status, fetch_user_ban_status
+from services.roblox.roblox_moderation import fetch_moderation_status, fetch_user_ban_status
 
 try:
-    from services.ban_guard import BANNED_BLOCK_REASON as _BANNED_MSG
-    from services.ban_guard import BANNED_IMPORT_STATUS as _BANNED_STATUS
-    from services.ban_guard import is_banned_status_text as _is_banned_status_text
-    from services.ban_guard import is_banned_text as _is_banned_text
-    from services.ban_guard import is_suspended_text as _is_suspended_text
+    from services.guards.ban_guard import BANNED_BLOCK_REASON as _BANNED_MSG
+    from services.guards.ban_guard import BANNED_IMPORT_STATUS as _BANNED_STATUS
+    from services.guards.ban_guard import is_banned_status_text as _is_banned_status_text
+    from services.guards.ban_guard import is_banned_text as _is_banned_text
+    from services.guards.ban_guard import is_suspended_text as _is_suspended_text
 except Exception:
     _BANNED_MSG = "Account banned (Roblox). Unmark to allow rejoin."
     _BANNED_STATUS = "banned"
@@ -27,18 +27,18 @@ except Exception:
     _is_banned_text = lambda *a, **k: False
     _is_suspended_text = lambda *a, **k: False
 try:
-    from services.ban_guard import SUSPENDED_BLOCK_REASON as _SUSP_MSG
+    from services.guards.ban_guard import SUSPENDED_BLOCK_REASON as _SUSP_MSG
 except Exception:
     _SUSP_MSG = "Account suspended by Roblox. Unmark to allow rejoin."
 try:
-    from services.verify_guard import LOCKED_BLOCK_REASON as _LOCKED_MSG
-    from services.verify_guard import LOCKED_REASON as _LOCKED_STATUS
-    from services.verify_guard import RECOVERY_BLOCK_REASON as _RECOVERY_MSG
-    from services.verify_guard import RECOVERY_REASON as _RECOVERY_STATUS
-    from services.verify_guard import is_locked_status_text as _is_locked_status
-    from services.verify_guard import is_locked_text as _is_locked_text
-    from services.verify_guard import is_recovery_status_text as _is_recovery_status
-    from services.verify_guard import is_recovery_text as _is_recovery_text
+    from services.guards.verify_guard import LOCKED_BLOCK_REASON as _LOCKED_MSG
+    from services.guards.verify_guard import LOCKED_REASON as _LOCKED_STATUS
+    from services.guards.verify_guard import RECOVERY_BLOCK_REASON as _RECOVERY_MSG
+    from services.guards.verify_guard import RECOVERY_REASON as _RECOVERY_STATUS
+    from services.guards.verify_guard import is_locked_status_text as _is_locked_status
+    from services.guards.verify_guard import is_locked_text as _is_locked_text
+    from services.guards.verify_guard import is_recovery_status_text as _is_recovery_status
+    from services.guards.verify_guard import is_recovery_text as _is_recovery_text
 except Exception:
     _LOCKED_MSG = "Account locked - face/ID verification required. Verify manually, then click Resume."
     _LOCKED_STATUS = "identity_locked"

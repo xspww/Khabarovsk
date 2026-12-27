@@ -7,7 +7,7 @@ from typing import Any
 
 from core import flog, flog_kv
 from runtime.popup_detector import DEFAULT_POPUP_OBSERVER, classify_texts, is_inspection_held
-from services.window_control import (
+from services.roblox.window_control import (
     TASKBAR_HIDDEN_PROP,
     arrange_windows,
     minimize_windows,
@@ -343,7 +343,7 @@ def unminimize_roblox_windows(cls, exclude_pids: list[int] | None = None) -> dic
 
     Auto cycles must NOT call this (would flicker + defeat auto-minimize).
     """
-    from services.window_control import unminimize_windows
+    from services.roblox.window_control import unminimize_windows
 
     excluded = {int(pid) for pid in (exclude_pids or []) if pid}
     windows = [item for item in cls._visible_roblox_windows(include_minimized=True) if int(item.get("pid") or 0) not in excluded]
@@ -396,7 +396,7 @@ def _merge_hidden_windows(
 
 
 def hide_roblox_windows(cls, exclude_pids: list[int] | None = None) -> dict[str, Any]:
-    from services.window_control import hide_windows
+    from services.roblox.window_control import hide_windows
 
     excluded = {int(pid) for pid in (exclude_pids or []) if pid}
     windows = [item for item in cls._visible_roblox_windows(include_minimized=True) if int(item.get("pid") or 0) not in excluded]
@@ -407,7 +407,7 @@ def hide_roblox_windows(cls, exclude_pids: list[int] | None = None) -> dict[str,
     return hide_windows(windows)
 
 def show_roblox_windows(cls, exclude_pids: list[int] | None = None) -> dict[str, Any]:
-    from services.window_control import show_windows
+    from services.roblox.window_control import show_windows
 
     excluded = {int(pid) for pid in (exclude_pids or []) if pid}
     windows = [item for item in cls._hidden_roblox_windows() if int(item.get("pid") or 0) not in excluded]

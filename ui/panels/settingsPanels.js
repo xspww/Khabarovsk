@@ -154,6 +154,7 @@ const GAME_FIELDS = [
 const QUEUE_FIELDS = [
   "queue-max",
   "queue-delay",
+  "queue-autorejoin-enabled",
   "queue-autoclose-enabled",
   "queue-autoclose-minutes",
   "popup-disconnected-enabled",
@@ -189,6 +190,7 @@ function fillQueueFields(e, config) {
   e("queue-max").value = config.max_concurrent_accounts ?? 40;
   e("queue-delay").value =
     config.queue_delay_seconds ?? config.launch_rate_interval ?? 15;
+  e("queue-autorejoin-enabled").checked = !1 !== config.auto_rejoin;
   e("queue-autoclose-enabled").checked = !!config.auto_close_enabled;
   e("queue-autoclose-minutes").value = config.auto_close_minutes ?? 0;
 }
@@ -679,6 +681,7 @@ export async function saveQueuePanel(e) {
     l = {
       max_concurrent_accounts: Number(a("queue-max").value) || 1,
       queue_delay_seconds: Number(a("queue-delay").value) || 0,
+      auto_rejoin: a("queue-autorejoin-enabled").checked,
       auto_close_enabled: a("queue-autoclose-enabled").checked,
       auto_close_minutes: Number(a("queue-autoclose-minutes").value) || 0,
       popup_disconnected_enabled: a("popup-disconnected-enabled").checked,

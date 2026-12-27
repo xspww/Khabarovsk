@@ -15,7 +15,7 @@ import unittest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from services import release_signing
+from services.app import release_signing
 
 VERSION = "3.1.3"
 FILENAME = "CronusLauncher-3.1.3.exe"

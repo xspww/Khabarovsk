@@ -7,7 +7,7 @@ from typing import Any, NamedTuple
 
 from runtime.popup_detector.popup_confidence import popup_confidence_score
 from runtime.popup_detector.popup_text_detector import detect_text_features
-from runtime.recovery_context import (
+from runtime.recovery.recovery_context import (
     NETWORK_DISCONNECT,
     SERVER_FULL,
     SESSION_CONFLICT,
@@ -423,13 +423,13 @@ def classify_popup_observation(
     if not matched:
         return _non_match(ctx, _soft_breakdown(ctx))
 
-    # Captcha is owned by runtime/captcha_detector.py, popup detector must
+    # Captcha is owned by runtime/maintenance/captcha_detector.py, popup detector must
     # never claim it, otherwise a Security Verification page would trigger
     # a disconnect rejoin (or a captcha hold from the wrong pipeline).
     if ctx.text_features.get("has_captcha") and not ctx.code:
         return _non_match(ctx, _soft_breakdown(ctx))
     # Locked (face/ID) and Recovery (passkey/2FA) are owned by
-    # runtime/verify_detector.py, same rule: never a disconnect rejoin.
+    # runtime/maintenance/verify_detector.py, same rule: never a disconnect rejoin.
     if (
         ctx.text_features.get("has_locked")
         or ctx.text_features.get("has_recovery")

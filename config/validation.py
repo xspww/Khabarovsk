@@ -44,7 +44,7 @@ _INT_RANGES: dict[str, tuple[int, int]] = {
     "process_trim_cooldown_sec": (60, 3600),
     "process_trim_max_per_cycle": (1, 10),
     # ram_cleanup_interval_min: intentionally unbounded above (min 5 enforced
-    # in services/ram_cleanup + API write paths), user-adjustable freely.
+    # in services/performance/ram_cleanup + API write paths), user-adjustable freely.
     "virtual_memory_size_gb": (1, 64),
 }
 

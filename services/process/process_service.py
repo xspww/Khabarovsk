@@ -9,43 +9,43 @@ from typing import Any, NamedTuple
 from core import flog_kv
 from domain._util import identity_matches as _identity_evidence
 from domain._util import int_or_zero as _int_or_zero
-from services.browser_tracker import tracker_matches
-from services.process_account_runtime import (
+from services.account.browser_tracker import tracker_matches
+from services.process.process_account_runtime import (
     account_browser_tracker_id as _account_browser_tracker_id,
 )
-from services.process_account_runtime import (
+from services.process.process_account_runtime import (
     account_key as _account_key,
 )
-from services.process_account_runtime import (
+from services.process.process_account_runtime import (
     account_name as _account_name,
 )
-from services.process_account_runtime import (
+from services.process.process_account_runtime import (
     mark_account_process_proof as _mark_account_process_proof,
 )
-from services.process_account_runtime import (
+from services.process.process_account_runtime import (
     process_log_fields as _process_log_fields,
 )
-from services.process_account_runtime import (
+from services.process.process_account_runtime import (
     quarantine_process_match as _quarantine_process_match,
 )
-from services.process_account_runtime import (
+from services.process.process_account_runtime import (
     runtime_generation_matches as _runtime_generation_matches,
 )
-from services.process_account_runtime import (
+from services.process.process_account_runtime import (
     set_adopt_diagnostics as _set_adopt_diagnostics,
 )
-from services.process_account_runtime import (
+from services.process.process_account_runtime import (
     set_process_diagnostics as _set_process_diagnostics,
 )
-from services.process_backend import ProcessManager as _ProcessBackend
-from services.process_proof_policy import (
+from services.process.process_backend import ProcessManager as _ProcessBackend
+from services.process.process_proof_policy import (
     PROOF_UNTRUSTED,
     allows_destructive_process_action,
     classify_process_proof,
     process_proof_allowed_for_state,
     required_process_proof_for_state,
 )
-from services.resource_monitor import get_rt_monitor
+from services.performance.resource_monitor import get_rt_monitor
 
 
 def _lower_path(value: Any) -> str:

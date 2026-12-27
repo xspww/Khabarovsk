@@ -16,20 +16,20 @@ from core import (
     flog_kv,
 )
 from infra import net_tls
-from runtime.account_worker_disconnects import handle_disconnect_checks
-from runtime.maintenance_performance import _apply_cpu_limiter_for_bound_process
-from runtime.recovery_support import RECOVERY_REASON_MESSAGES, _set_account_cookie_block, compute_backoff
-from runtime.supervisor_runtime import SupervisorRuntime
-from services.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
-from services.captcha_guard import (
+from runtime.account.account_worker_disconnects import handle_disconnect_checks
+from runtime.maintenance.maintenance_performance import _apply_cpu_limiter_for_bound_process
+from runtime.recovery.recovery_support import RECOVERY_REASON_MESSAGES, _set_account_cookie_block, compute_backoff
+from runtime.account.supervisor_runtime import SupervisorRuntime
+from services.account.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
+from services.guards.captcha_guard import (
     CAPTCHA_BLOCK_REASON,
     CAPTCHA_REASON,
     captcha_detail,
     is_captcha_text,
     set_account_captcha_hold,
 )
-from services.process_service import ProcessManager, ProcessService
-from services.verify_guard import (
+from services.process.process_service import ProcessManager, ProcessService
+from services.guards.verify_guard import (
     LOCKED_BLOCK_REASON,
     LOCKED_REASON,
     RECOVERY_BLOCK_REASON,
@@ -41,13 +41,13 @@ from services.verify_guard import (
 )
 
 if TYPE_CHECKING:
-    from runtime.recovery_engine import RecoveryEngine
+    from runtime.recovery.recovery_engine import RecoveryEngine
 
 
 def _is_banned_detail(detail: str) -> bool:
     """True when the validation detail reads as a ban."""
     try:
-        from services.ban_guard import is_banned_text as _is_banned_text
+        from services.guards.ban_guard import is_banned_text as _is_banned_text
     except Exception:
         return False
     try:
@@ -63,8 +63,8 @@ def _resolve_moderation_locked(worker: Any, acc: Any, detail: str) -> bool:
     confirms a lock, then returns True so the caller stops the worker.
     """
     try:
-        from services.roblox_identity import moderated_only_detail as _mod_only
-        from services.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod
+        from services.roblox.roblox_identity import moderated_only_detail as _mod_only
+        from services.roblox.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod
 
         mod_hit = bool(_mod_only(detail))
     except Exception:
@@ -91,8 +91,8 @@ def _resolve_moderation_locked(worker: Any, acc: Any, detail: str) -> bool:
 def _apply_banned_hold(worker: Any, acc: Any, detail: str) -> None:
     """Apply the banned hold (with a safe local fallback) and stop the worker."""
     try:
-        from services.ban_guard import BANNED_BLOCK_REASON as _BANNED_MSG
-        from services.ban_guard import set_account_banned_hold as _set_hold
+        from services.guards.ban_guard import BANNED_BLOCK_REASON as _BANNED_MSG
+        from services.guards.ban_guard import set_account_banned_hold as _set_hold
     except Exception:
         _BANNED_MSG = "Account banned (Roblox). Unmark to allow rejoin."
         _set_hold = None
@@ -298,7 +298,7 @@ def _multi_timing_ok(
 
 def _moderation_probe(kind: str, value: str) -> tuple[Any, str]:
     try:
-        from services.roblox_moderation import (
+        from services.roblox.roblox_moderation import (
             fetch_moderation_status,
             fetch_user_ban_status,
         )
@@ -313,7 +313,7 @@ def _moderation_probe(kind: str, value: str) -> tuple[Any, str]:
 
 def _banned_message() -> str:
     try:
-        from services.ban_guard import BANNED_BLOCK_REASON
+        from services.guards.ban_guard import BANNED_BLOCK_REASON
 
         return BANNED_BLOCK_REASON
     except Exception:
@@ -775,7 +775,7 @@ class AccountWorker(threading.Thread):
     ) -> None:
         msg = self.REASON_MESSAGES["multi_roblox_guard_failed"]
         try:
-            from services.roblox_multibox import record_multi_roblox_guard_failure
+            from services.roblox.roblox_multibox import record_multi_roblox_guard_failure
 
             record_multi_roblox_guard_failure(f"{acc.display_name}: {extra}")
         except Exception:
@@ -1076,9 +1076,9 @@ class AccountWorker(threading.Thread):
             from domain.account_model import is_account_finished as _is_finished
             from domain.account_model import is_account_locked as _is_locked_mid
             from domain.account_model import is_account_recovery as _is_recovery_mid
-            from services.ban_guard import is_account_banned as _is_banned_mid
-            from services.ban_guard import is_account_suspended as _is_suspended_mid
-            from services.captcha_guard import is_account_captcha_required as _is_captcha_mid
+            from services.guards.ban_guard import is_account_banned as _is_banned_mid
+            from services.guards.ban_guard import is_account_suspended as _is_suspended_mid
+            from services.guards.captcha_guard import is_account_captcha_required as _is_captcha_mid
 
             return bool(
                 _is_finished(acc)

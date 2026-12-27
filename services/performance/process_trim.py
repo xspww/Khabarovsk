@@ -1,6 +1,6 @@
 """Per-process trim. EmptyWorkingSet เฉพาะ PID Roblox.
 
-ต่างจาก services/ram_cleanup.py ที่ล้างทั้งเครื่อง (global clean ต้อง admin
+ต่างจาก services/performance/ram_cleanup.py ที่ล้างทั้งเครื่อง (global clean ต้อง admin
 และสะเทือนทุกโปรเซส) ตัวนี้เลือก trim ทีละจอ:
 
     psapi.EmptyWorkingSet(hProcess) -> เอาเพจที่ไม่ได้ใช้ของ PID นั้น
@@ -144,7 +144,7 @@ class ProcessTrimService:
 
     def _global_clean_recent(self, now: float) -> float:
         try:
-            from services.ram_cleanup import RAM_CLEANUP
+            from services.performance.ram_cleanup import RAM_CLEANUP
 
             last_global = float(RAM_CLEANUP.get_last_run_at() or 0.0)
             if last_global and (now - last_global) < TRIM_GLOBAL_CLEAN_GAP_SEC:

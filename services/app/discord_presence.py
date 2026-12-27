@@ -297,7 +297,7 @@ class DiscordPresenceService:
         """One-shot connect + sample activity. Used by the Test button."""
         cid = str(client_id or "").strip() or self._current_client_id()
         if not cid:
-            return {"ok": False, "msg": "Discord app not configured yet. Set DEFAULT_DISCORD_CLIENT_ID in services/discord_presence.py"}
+            return {"ok": False, "msg": "Discord app not configured yet. Set DEFAULT_DISCORD_CLIENT_ID in services/app/discord_presence.py"}
         ipc = _DiscordIpc(cid)
         try:
             ipc.connect(timeout=5.0)

@@ -22,9 +22,9 @@ from domain.roblox_private_servers import (
     shared_direct_vip_link,
 )
 from infra import net_tls
-from services.account_hybrid import ACCOUNT_STORE, audit_event
-from services.account_reload import emit_reload_cookie_events
-from services.ban_guard import (
+from services.account.account_hybrid import ACCOUNT_STORE, audit_event
+from services.account.account_reload import emit_reload_cookie_events
+from services.guards.ban_guard import (
     BANNED_BLOCK_REASON,
     BANNED_REASON,
     SUSPENDED_BLOCK_REASON,
@@ -34,15 +34,15 @@ from services.ban_guard import (
     is_suspended_status_text,
     is_suspended_text,
 )
-from services.captcha_guard import (
+from services.guards.captcha_guard import (
     CAPTCHA_BLOCK_REASON,
     CAPTCHA_REASON,
     is_captcha_status_text,
     set_account_captcha_hold,
 )
-from services.roblox_launch_service import AccountLaunchService, parse_vip_link
-from services.roblox_validation import validate_cookie_details
-from services.verify_guard import (
+from services.roblox.roblox_launch_service import AccountLaunchService, parse_vip_link
+from services.roblox.roblox_validation import validate_cookie_details
+from services.guards.verify_guard import (
     LOCKED_BLOCK_REASON,
     LOCKED_REASON,
     RECOVERY_BLOCK_REASON,
@@ -91,7 +91,7 @@ def _dead_cookie_ban_payload(
 ) -> tuple[dict[str, Any] | None, str, str]:
     """Resolve a dead cookie's ban state through the public API."""
     try:
-        from services.roblox_identity import resolve_ban_for_dead_cookie as _resolve_dead
+        from services.roblox.roblox_identity import resolve_ban_for_dead_cookie as _resolve_dead
 
         _b, _name, _uid = _resolve_dead(cookie, username_hint)
     except Exception:
@@ -143,8 +143,8 @@ def _locked_cookie_payload(
 ) -> dict[str, Any] | None:
     """Classify a challenge-gated login; returns a locked payload or None."""
     try:
-        from services.roblox_identity import reprobe_moderation_response as _reprobe_t
-        from services.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod_t2
+        from services.roblox.roblox_identity import reprobe_moderation_response as _reprobe_t
+        from services.roblox.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod_t2
     except Exception:
         return None
     try:
@@ -181,7 +181,7 @@ def _dead_cookie_password_payload(
     if not target:
         return None, ""
     try:
-        from services.credential_check import check_credentials as _check_creds
+        from services.account.credential_check import check_credentials as _check_creds
 
         _cc = _check_creds(target, password_hint)
     except Exception:
@@ -920,7 +920,7 @@ def _apply_banned_result(
     runtime = _runtime_account(farm, username)
     if runtime:
         try:
-            from services.ban_guard import set_account_banned_hold
+            from services.guards.ban_guard import set_account_banned_hold
 
             set_account_banned_hold(
                 runtime,
@@ -1177,7 +1177,7 @@ def _cookie_identity(
     # Cookie-only paste: the token embeds its owner, so the preview
     # can name the account (and resolve a 403) with no prefix typed.
     try:
-        from services.roblox_identity import cookie_embedded_identity
+        from services.roblox.roblox_identity import cookie_embedded_identity
 
         embedded_name, embedded_uid = cookie_embedded_identity(cookie)
     except Exception:
@@ -1233,8 +1233,8 @@ def _moderated_locked_payload(
     # as a ban. Resolve it BEFORE the banned label below so the preview
     # shows Locked instead of Banned, same rule as the import path.
     try:
-        from services.roblox_identity import moderated_only_detail as _mod_only_t
-        from services.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod_t
+        from services.roblox.roblox_identity import moderated_only_detail as _mod_only_t
+        from services.roblox.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod_t
     except Exception:
         _mod_only_t = lambda *a, **k: False
         _resolve_mod_t = lambda *a, **k: (None, "", "", "")
@@ -1511,7 +1511,7 @@ def _restart_unbanned_worker(farm: Any, username: str) -> None:
     try:
         if not bool(getattr(farm, "running", False)):
             return
-        from services.account_reload import _start_added_worker as restart
+        from services.account.account_reload import _start_added_worker as restart
 
         try:
             acc2 = (
@@ -1532,7 +1532,7 @@ def _restart_unbanned_workers(farm: Any, cleared: list[str]) -> None:
     try:
         if not bool(getattr(farm, "running", False)) or not cleared:
             return
-        from services.account_reload import _start_added_worker as restart
+        from services.account.account_reload import _start_added_worker as restart
 
         orchestrator = getattr(farm, "_runtime_orchestrator", None)
         workers = getattr(farm, "_workers", None) or {}

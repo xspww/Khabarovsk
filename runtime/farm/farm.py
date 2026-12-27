@@ -17,59 +17,59 @@ from core import (
     flog,
     flog_kv,
 )
-from runtime.account_worker import AccountWorker
-from runtime.command_rate_limit import FORCE_REJOIN_INTERVAL_SECONDS, PerAccountRateLimiter
-from runtime.command_tracker import RuntimeCommandTracker
-from runtime.dispatcher import Dispatcher
-from runtime.farm_health import (
+from runtime.account.account_worker import AccountWorker
+from runtime.farm.command_rate_limit import FORCE_REJOIN_INTERVAL_SECONDS, PerAccountRateLimiter
+from runtime.farm.command_tracker import RuntimeCommandTracker
+from runtime.farm.dispatcher import Dispatcher
+from runtime.farm.farm_health import (
     build_farm_status,
 )
-from runtime.farm_health import (
+from runtime.farm.farm_health import (
     get_account as get_farm_account,
 )
-from runtime.farm_health import (
+from runtime.farm.farm_health import (
     get_detailed_farm_health as get_detailed_farm_health_payload,
 )
-from runtime.farm_health import (
+from runtime.farm.farm_health import (
     get_public_farm_health as get_public_farm_health_payload,
 )
-from runtime.farm_health import (
+from runtime.farm.farm_health import (
     get_runtime_diagnostics as get_runtime_diagnostics_payload,
 )
-from runtime.farm_health import (
+from runtime.farm.farm_health import (
     get_runtime_events as get_runtime_events_payload,
 )
-from runtime.farm_health import (
+from runtime.farm.farm_health import (
     get_runtime_health as get_runtime_health_payload,
 )
-from runtime.farm_health import (
+from runtime.farm.farm_health import (
     get_runtime_telemetry as get_runtime_telemetry_payload,
 )
-from runtime.farm_initial_sync import initial_state_sync
-from runtime.farm_lifecycle import FarmLifecycleService
-from runtime.lua_event_guard import lua_event_handler_error_response, validate_lua_event_payload
-from runtime.lua_identity import resolve_lua_account
-from runtime.lua_liveness_policy import lua_liveness_required, mark_waiting_for_lua
-from runtime.lua_rejoin_events import handle_lua_rejoin_event as _handle_lua_rejoin_event
-from runtime.lua_server_detection import LuaServerDetection, detect_lua_server
-from runtime.machine_supervisor import MachineSupervisor
-from runtime.recovery_engine import RecoveryEngine
-from runtime.recovery_support import _clear_account_cookie_block
-from runtime.recovery_view import recovery_step_for_account
-from runtime.runtime_orchestrator import RuntimeOrchestrator
-from runtime.runtime_state_manager import RuntimeStateManager
-from runtime.runtime_store import RuntimeStore
-from runtime.runtime_timeline import RuntimeTimeline
-from runtime.supervisor_runtime import SupervisorRuntime
-from runtime.system_maintenance import SystemMaintenance
-from services.account_hybrid import ACCOUNT_STORE, audit_event
-from services.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
-from services.captcha_guard import (
+from runtime.farm.farm_initial_sync import initial_state_sync
+from runtime.farm.farm_lifecycle import FarmLifecycleService
+from runtime.lua.lua_event_guard import lua_event_handler_error_response, validate_lua_event_payload
+from runtime.lua.lua_identity import resolve_lua_account
+from runtime.lua.lua_liveness_policy import lua_liveness_required, mark_waiting_for_lua
+from runtime.lua.lua_rejoin_events import handle_lua_rejoin_event as _handle_lua_rejoin_event
+from runtime.lua.lua_server_detection import LuaServerDetection, detect_lua_server
+from runtime.account.machine_supervisor import MachineSupervisor
+from runtime.recovery.recovery_engine import RecoveryEngine
+from runtime.recovery.recovery_support import _clear_account_cookie_block
+from runtime.recovery.recovery_view import recovery_step_for_account
+from runtime.farm.runtime_orchestrator import RuntimeOrchestrator
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from runtime.state.runtime_store import RuntimeStore
+from runtime.observability.runtime_timeline import RuntimeTimeline
+from runtime.account.supervisor_runtime import SupervisorRuntime
+from runtime.maintenance.system_maintenance import SystemMaintenance
+from services.account.account_hybrid import ACCOUNT_STORE, audit_event
+from services.account.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
+from services.guards.captcha_guard import (
     clear_account_captcha_hold,
 )
-from services.network_monitor import NET_OFFLINE, NET_ONLINE, NetworkMonitor
-from services.process_service import ProcessManager, ProcessService
-from services.verify_guard import clear_account_locked_hold, clear_account_recovery_hold
+from services.performance.network_monitor import NET_OFFLINE, NET_ONLINE, NetworkMonitor
+from services.process.process_service import ProcessManager, ProcessService
+from services.guards.verify_guard import clear_account_locked_hold, clear_account_recovery_hold
 
 
 class FarmController:
@@ -378,7 +378,7 @@ class FarmController:
 
     def _clear_stale_pid(self, acc: Account) -> None:
         try:
-            from services.process_service import ProcessManager
+            from services.process.process_service import ProcessManager
 
             with acc._lock:
                 pid = acc.pid
@@ -499,7 +499,7 @@ class FarmController:
         self._clear_stale_pid(acc)
         self._reset_unfinished_runtime(acc)
         try:
-            from services.account_reload import (
+            from services.account.account_reload import (
                 _prepare_added_runtime_account,
                 _start_added_worker,
             )
@@ -949,8 +949,8 @@ class FarmController:
         if not acc:
             return False, "Account not found"
         try:
-            from services.captcha_guard import is_account_captcha_required
-            from services.verify_guard import is_account_locked, is_account_recovery
+            from services.guards.captcha_guard import is_account_captcha_required
+            from services.guards.verify_guard import is_account_locked, is_account_recovery
 
             if is_account_locked(acc):
                 return self.resume_locked_account(username)
@@ -1214,7 +1214,7 @@ class FarmController:
     def _hop_same_server(self, acc: Account, detection: LuaServerDetection) -> None:
         try:
             if detection.job_id and not detection.is_vip:
-                from services.same_server_guard import check_and_hop_same_server
+                from services.guards.same_server_guard import check_and_hop_same_server
 
                 check_and_hop_same_server(
                     self,

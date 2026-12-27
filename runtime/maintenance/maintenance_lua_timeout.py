@@ -3,10 +3,10 @@ from __future__ import annotations
 from typing import Any
 
 from core import AccountState, flog_kv
-from runtime.lua_liveness_policy import account_lua_online, lua_liveness_required, lua_wait_timeout_seconds
-from runtime.maintenance_captcha import detect_and_hold_captcha
-from services.captcha_guard import CAPTCHA_REASON
-from services.process_service import ProcessManager
+from runtime.lua.lua_liveness_policy import account_lua_online, lua_liveness_required, lua_wait_timeout_seconds
+from runtime.maintenance.maintenance_captcha import detect_and_hold_captcha
+from services.guards.captcha_guard import CAPTCHA_REASON
+from services.process.process_service import ProcessManager
 
 
 def emit_lua_wait_timeout_recovery(
@@ -29,7 +29,7 @@ def emit_lua_wait_timeout_recovery(
     if detect_and_hold_captcha(owner, acc, pid, captcha_probe):
         return True
     try:
-        from runtime.maintenance_verify import detect_and_hold_verify
+        from runtime.maintenance.maintenance_verify import detect_and_hold_verify
 
         if detect_and_hold_verify(owner, acc, pid, captcha_probe):
             return True
@@ -64,8 +64,8 @@ def emit_lua_wait_timeout_recovery(
 
 def _verify_reasons() -> set[str]:
     try:
-        from services.verify_guard import LOCKED_REASON as _LOCKED_R
-        from services.verify_guard import RECOVERY_REASON as _REC_R
+        from services.guards.verify_guard import LOCKED_REASON as _LOCKED_R
+        from services.guards.verify_guard import RECOVERY_REASON as _REC_R
 
         return {_LOCKED_R, _REC_R}
     except Exception:

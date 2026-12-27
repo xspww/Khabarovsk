@@ -5,27 +5,27 @@ import time
 from typing import Any, NamedTuple
 
 from core import Account, AccountState, EventName, flog, flog_kv
-from runtime.lua_liveness_policy import lua_liveness_required, mark_waiting_for_lua
-from runtime.recovery_context import RecoveryAttemptContext
-from runtime.recovery_policy import (
+from runtime.lua.lua_liveness_policy import lua_liveness_required, mark_waiting_for_lua
+from runtime.recovery.recovery_context import RecoveryAttemptContext
+from runtime.recovery.recovery_policy import (
     canonical_launch_failure_reason,
     canonical_reason,
     is_transient_recovery_mark,
     kill_local_duplicate_for_session_conflict,
     policy_for,
 )
-from runtime.recovery_policy import canonical_recovery_reason as _canonical_recovery_reason
-from runtime.recovery_policy import display_recovery_reason as _display_recovery_reason
-from runtime.recovery_policy import is_game_unavailable_detail as _is_game_unavailable_detail
-from runtime.recovery_support import RECOVERY_REASON_MESSAGES
-from services.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
-from services.captcha_guard import (
+from runtime.recovery.recovery_policy import canonical_recovery_reason as _canonical_recovery_reason
+from runtime.recovery.recovery_policy import display_recovery_reason as _display_recovery_reason
+from runtime.recovery.recovery_policy import is_game_unavailable_detail as _is_game_unavailable_detail
+from runtime.recovery.recovery_support import RECOVERY_REASON_MESSAGES, reset_recovery_counters
+from services.account.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
+from services.guards.captcha_guard import (
     CAPTCHA_BLOCK_REASON,
     CAPTCHA_REASON,
     is_captcha_status_text,
     set_account_captcha_hold,
 )
-from services.process_service import ProcessManager, ProcessService
+from services.process.process_service import ProcessManager, ProcessService
 
 
 class _CrashPlan(NamedTuple):
@@ -137,12 +137,7 @@ def _counts_as_rejoin(previous_trigger: str) -> bool:
 
 
 def _reset_launch_success_counters(acc: Account) -> None:
-    acc.retry_count = 0
-    acc.fail_count = 0
-    acc.launch_fail_count = 0
-    acc.crash_retry_count = 0
-    acc.network_retry_count = 0
-    acc.session_retry_count = 0
+    reset_recovery_counters(acc)
     acc.recovery_budget_attempts.clear()
     acc.session_wait_started_at = 0.0
     acc.last_network_lost_at = None
@@ -332,23 +327,13 @@ class RecoveryReportsMixin:
 
     def _reset_fail_counters_keep_active(self, acc: Account, max_fail: int) -> None:
         with acc._lock:
-            acc.fail_count = 0
-            acc.retry_count = 0
-            acc.crash_retry_count = 0
-            acc.launch_fail_count = 0
-            acc.network_retry_count = 0
-            acc.session_retry_count = 0
+            reset_recovery_counters(acc)
         self._log_recovery_decision(
             "max_fail_reset_keep_active",
             acc,
             "max_fail",
             reason_msg=f"fail limit {max_fail} reached - counters reset, account stays active",
         )
-
-    def _stop_auto_rejoin(self, acc: Account, canonical: str, message: str) -> None:
-        self._clear_recovery(acc, status="disabled", reason=canonical, inflight=False)
-        flog(message, "warning")
-        self._persist_runtime()
 
     def _schedule_crash_recovery(
         self,
@@ -413,13 +398,6 @@ class RecoveryReportsMixin:
             return
         if fail_count >= max_fail:
             self._reset_fail_counters_keep_active(acc, max_fail)
-        if not self._cfg.get("auto_rejoin", True):
-            self._stop_auto_rejoin(
-                acc,
-                plan.canonical,
-                f"[RECOVERY] Auto rejoin disabled - not scheduling recovery for {acc.display_name}",
-            )
-            return
         if self._executor_held():
             self._park_for_executor_hold(acc, plan.canonical)
             return
@@ -475,11 +453,6 @@ class RecoveryReportsMixin:
         )
         if bool(policy.get("fatal")):
             self.fail_account(acc, canonical, RECOVERY_REASON_MESSAGES.get(canonical, canonical))
-            return
-        if not self._cfg.get("auto_rejoin", True):
-            self._clear_recovery(acc, status="disabled", reason=canonical, inflight=False)
-            flog(f"[RECOVERY] Auto rejoin disabled - not scheduling launch retry for {acc.display_name}", "warning")
-            self._persist_runtime()
             return
         if self._executor_held():
             self._park_for_executor_hold(acc, canonical)
@@ -587,11 +560,7 @@ class RecoveryReportsMixin:
                     for ts in list(getattr(acc, "recovery_budget_attempts", []) or [])
                     if (now - float(ts)) <= window_seconds
                 ]
-                acc.fail_count = 0
-                acc.retry_count = 0
-                acc.crash_retry_count = 0
-                acc.network_retry_count = 0
-                acc.session_retry_count = 0
+                reset_recovery_counters(acc)
                 _clamp_revive_launch_failures(acc)
                 self._runtime_state.set_cooldown(acc, 0.0, reason="transient_failed_revive")
                 self._runtime_state.set_recovery(acc, status="queued", reason="transient_failed_revive", inflight=True)
@@ -630,6 +599,8 @@ class RecoveryReportsMixin:
         """
         state = self._revive_state(acc)
         if state is None:
+            return False
+        if not self._auto_rejoin_reason_allowed(f"{trigger}:transient_failed_revive"):
             return False
         if not is_transient_recovery_mark(state.crash_reason, state.recovery_reason):
             return False
@@ -777,12 +748,7 @@ class RecoveryReportsMixin:
 
     def _reset_force_rejoin_state(self, acc: Account) -> None:
         with acc._lock:
-            acc.retry_count = 0
-            acc.fail_count = 0
-            acc.launch_fail_count = 0
-            acc.crash_retry_count = 0
-            acc.network_retry_count = 0
-            acc.session_retry_count = 0
+            reset_recovery_counters(acc)
             acc.recovery_budget_attempts.clear()
             acc.session_wait_started_at = 0.0
             acc.last_network_lost_at = None
@@ -800,9 +766,8 @@ class RecoveryReportsMixin:
     def _stop_old_client(self, acc: Account, pid: Any, runtime_generation: int) -> bool:
         if not pid:
             return True
-        # request_rejoin already bumped the runtime generation. Do not bump it
-        # again here: the recovery owner was acquired against the current
-        # generation and a second bump would make its release stale.
+        # The recovery owner was acquired against the current runtime
+        # generation; bumping it here would make the owner release stale.
         kill_result = ProcessService.safe_kill_bound_process(
             acc,
             self._state_mgr,

@@ -3,24 +3,24 @@
 The 1488-line coordinator was divided by concern; new code should import
 from the canonical modules directly:
 
-- runtime.recovery_core (wiring, lifecycle, slots, public entry points)
-- runtime.recovery_txn (budget, begin/clear, cooldown, scheduling)
-- runtime.recovery_reports (crash, launch, fail, revive, force-rejoin)
-- runtime.recovery_guard_net (guard self-heal, network, hold logging)
-- runtime.recovery_seam (narrow RouterRecoveryActions / EvaluatorRecovery
+- runtime.recovery.recovery_core (wiring, lifecycle, slots, public entry points)
+- runtime.recovery.recovery_txn (budget, begin/clear, cooldown, scheduling)
+- runtime.recovery.recovery_reports (crash, launch, fail, revive, force-rejoin)
+- runtime.recovery.recovery_guard_net (guard self-heal, network, hold logging)
+- runtime.recovery.recovery_seam (narrow RouterRecoveryActions / EvaluatorRecovery
   contracts, the interface that tests check)
-- runtime.recovery_slots (slot counting, the evaluator uses this one)
+- runtime.recovery.recovery_slots (slot counting, the evaluator uses this one)
 
-Everything below is a re-export so existing `from runtime.recovery_engine
+Everything below is a re-export so existing `from runtime.recovery.recovery_engine
 import RecoveryEngine` sites keep working unchanged.
 """
 
 from __future__ import annotations
 
-from runtime.recovery_core import ACTIVE_SLOT_STATES, RecoveryCoreMixin
-from runtime.recovery_guard_net import RecoveryGuardNetMixin
-from runtime.recovery_reports import RecoveryReportsMixin
-from runtime.recovery_txn import RecoveryTxnMixin
+from runtime.recovery.recovery_core import RecoveryCoreMixin
+from runtime.recovery.recovery_guard_net import RecoveryGuardNetMixin
+from runtime.recovery.recovery_reports import RecoveryReportsMixin
+from runtime.recovery.recovery_txn import RecoveryTxnMixin
 
 
 class RecoveryCoordinator(
@@ -44,7 +44,6 @@ class RecoveryCoordinator(
 RecoveryEngine = RecoveryCoordinator
 
 __all__ = [
-    "ACTIVE_SLOT_STATES",
     "RecoveryCoordinator",
     "RecoveryEngine",
 ]

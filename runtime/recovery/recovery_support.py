@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 import random
-import sys
 from typing import Any
 
 from core import Account, flog, flog_kv
-from runtime.recovery_context import SESSION_CONFLICT
-from runtime.recovery_policy import build_recovery_log_payload
-from services.roblox_log_evidence import collect_recent_log_evidence
+from runtime.recovery.recovery_context import SESSION_CONFLICT
+from runtime.recovery.recovery_policy import build_recovery_log_payload
+from services.roblox.roblox_log_evidence import collect_recent_log_evidence
 
 RECOVERY_REASON_MESSAGES = {
     "pid_dead": "Disconnected - Roblox process disappeared (crashed or closed)",
@@ -21,7 +20,7 @@ RECOVERY_REASON_MESSAGES = {
     "captcha_required": "CAPTCHA required. Solve it manually, then click Resume or Reload Cookies.",
     "identity_locked": "Account locked - face/ID verification required. Verify manually, then click Resume.",
     "account_recovery": "Account recovery - passkey/2FA required. Complete recovery manually, then click Resume.",
-    "max_fail": "Stopped - fail limit reached (FAILED state)",
+    "max_fail": "Retry counters reset after fail limit - account stays active",
     "recovery_budget_exceeded": "Stopped - recovery circuit breaker tripped. Reload cookies or restart the account after reviewing failures.",
     "relaunch_loop": "Stopped - rapid Roblox relaunch loop detected",
     "watchdog_low_resource": "Disconnected - abnormal low CPU/RAM (watchdog kill)",
@@ -40,14 +39,6 @@ RECOVERY_REASON_MESSAGES = {
     "security_kick": "Rejoining - Roblox data session ended (Error 267)",
     "multi_roblox_guard_failed": "Stopped - Multi Roblox guard failed. Roblox closed another account while launching; restart RT after the guard is ready.",
 }
-
-
-def _log_evidence_collector() -> Any:
-    collector = collect_recent_log_evidence
-    farm_module = sys.modules.get("farm")
-    if farm_module is not None and hasattr(farm_module, "collect_recent_log_evidence"):
-        collector = farm_module.collect_recent_log_evidence
-    return collector
 
 
 def _apply_log_evidence(
@@ -92,7 +83,7 @@ def _enrich_visual_disconnect_payload_with_log(payload: dict[str, Any]) -> dict[
     if evidence_source not in {"visual_strong", "center_modal", "visual"}:
         return payload
 
-    evidence = _log_evidence_collector()(
+    evidence = collect_recent_log_evidence(
         since_seconds=180.0,
         max_files=8,
         max_lines=1200,
@@ -101,6 +92,16 @@ def _enrich_visual_disconnect_payload_with_log(payload: dict[str, Any]) -> dict[
     if not evidence.get("matched") or not code:
         return payload
     return _apply_log_evidence(payload, code, evidence_source, evidence)
+
+
+def reset_recovery_counters(acc: Any) -> None:
+    """Clear per-account retry/fail counters. Caller holds ``acc._lock``."""
+    acc.retry_count = 0
+    acc.fail_count = 0
+    acc.launch_fail_count = 0
+    acc.crash_retry_count = 0
+    acc.network_retry_count = 0
+    acc.session_retry_count = 0
 
 
 def compute_backoff(attempt: int, base: int = 5, cap: int = 120) -> float:
@@ -154,7 +155,7 @@ def _persist_cookie_identity_status(
     cookie_mismatch: bool = True,
 ):
     try:
-        from services.account_hybrid import ACCOUNT_STORE
+        from services.account.account_hybrid import ACCOUNT_STORE
 
         ACCOUNT_STORE.update_record(
             acc.username,

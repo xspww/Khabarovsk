@@ -158,7 +158,7 @@ class MaintenanceModerationMixin:
         if not cookie:
             return False
         try:
-            from services.ban_guard import is_account_permanently_banned
+            from services.guards.ban_guard import is_account_permanently_banned
 
             if is_account_permanently_banned(acc):
                 return False
@@ -222,8 +222,8 @@ class MaintenanceModerationMixin:
         if not cookie:
             return None
         try:
-            from services.ban_guard import is_banned_text, is_suspended_text
-            from services.roblox_validation import validate_cookie_details
+            from services.guards.ban_guard import is_banned_text, is_suspended_text
+            from services.roblox.roblox_validation import validate_cookie_details
         except Exception as exc:
             flog_kv(
                 "MODERATION",
@@ -333,7 +333,7 @@ class MaintenanceModerationMixin:
 
     def _moderation_audit_cleared(self, acc: Any, source: str) -> None:
         try:
-            from services.account_hybrid import audit_event
+            from services.account.account_hybrid import audit_event
 
             audit_event(
                 "moderation_cleared",
@@ -357,7 +357,7 @@ class MaintenanceModerationMixin:
 
     def _clear_moderation_hold(self, acc: Any, source: str) -> None:
         try:
-            from services.ban_guard import (
+            from services.guards.ban_guard import (
                 clear_account_banned_hold,
                 is_account_banned,
                 is_account_suspended,
@@ -392,7 +392,7 @@ class MaintenanceModerationMixin:
         source: str,
     ) -> None:
         try:
-            from services.account_hybrid import audit_event
+            from services.account.account_hybrid import audit_event
 
             audit_event(
                 f"moderation_{label}",
@@ -415,7 +415,7 @@ class MaintenanceModerationMixin:
             runtime_generation = 0
         if pid:
             try:
-                from services.process_service import ProcessService
+                from services.process.process_service import ProcessService
 
                 state_mgr = getattr(self, "_state_mgr", None)
                 ProcessService.safe_kill_bound_process(
@@ -449,7 +449,7 @@ class MaintenanceModerationMixin:
 
     def _moderation_dead_cookie_ban(self, acc: Any, cookie: str) -> bool:
         try:
-            from services.roblox_identity import (
+            from services.roblox.roblox_identity import (
                 resolve_ban_for_dead_cookie as _resolve_dead,
             )
 
@@ -471,7 +471,7 @@ class MaintenanceModerationMixin:
         source: str,
     ) -> bool:
         try:
-            from services.ban_guard import (
+            from services.guards.ban_guard import (
                 BANNED_BLOCK_REASON,
                 BANNED_REASON,
                 SUSPENDED_BLOCK_REASON,

@@ -7,17 +7,17 @@ from typing import Any
 
 from core import account_launch_block_reason, flog_kv
 from infra.app_paths import APP_DATA_DIR
-from runtime.account_selection import runtime_account_filter_reason
-from runtime.diagnostic_bundle import build_runtime_diagnostic_bundle
-from runtime.runtime_health import (
+from runtime.farm.account_selection import runtime_account_filter_reason
+from runtime.observability.diagnostic_bundle import build_runtime_diagnostic_bundle
+from runtime.maintenance.runtime_health import (
     account_health_flags,
     build_detailed_farm_health,
     build_public_farm_health,
     build_runtime_health,
 )
-from runtime.runtime_view_model import RuntimeViewModelBuilder
-from runtime.telemetry_view import build_runtime_telemetry
-from services.account_hybrid import redact_secret
+from runtime.observability.runtime_view_model import RuntimeViewModelBuilder
+from runtime.observability.telemetry_view import build_runtime_telemetry
+from services.account.account_hybrid import redact_secret
 
 WATCHDOG_STATUS_CACHE = "watchdog_task_last.json"
 

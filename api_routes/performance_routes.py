@@ -5,9 +5,9 @@ from typing import Any
 from fastapi import HTTPException, Request
 
 from core import flog_kv
-from services.account_hybrid import audit_event
-from services.cpu_limiter import CPU_LIMITER
-from services.performance_settings import (
+from services.account.account_hybrid import audit_event
+from services.performance.cpu_limiter import CPU_LIMITER
+from services.performance.performance_settings import (
     apply_volume_settings_file,
     delete_roblox_settings_file,
     is_readonly,
@@ -18,7 +18,7 @@ from services.performance_settings import (
     roblox_settings_status,
     set_readonly,
 )
-from services.process_service import ProcessService
+from services.process.process_service import ProcessService
 
 from .context import ApiContext
 from .settings_state import (
@@ -363,7 +363,7 @@ def _process_trim_pid(body: dict[str, Any], farm) -> int:
 
 
 def _trim_all_processes(ctx: ApiContext) -> dict[str, Any]:
-    from services.process_trim import PROCESS_TRIM
+    from services.performance.process_trim import PROCESS_TRIM
 
     farm = ctx.farm
     try:
@@ -387,7 +387,7 @@ def _trim_all_processes(ctx: ApiContext) -> dict[str, Any]:
 
 
 def _trim_single_process(ctx: ApiContext, pid: int) -> dict[str, Any]:
-    from services.process_trim import PROCESS_TRIM
+    from services.performance.process_trim import PROCESS_TRIM
 
     try:
         result = PROCESS_TRIM.trim_now(pid)
@@ -861,7 +861,7 @@ def _api_get_ram_cleanup(ctx: ApiContext) -> dict[str, Any]:
 
 
 async def _api_set_ram_cleanup(ctx: ApiContext, request: Request) -> dict[str, Any]:
-    from services.ram_cleanup import normalize_ram_cleanup_settings
+    from services.performance.ram_cleanup import normalize_ram_cleanup_settings
 
     cfg_mgr = ctx.cfg_mgr
     body = await request.json()
@@ -912,7 +912,7 @@ async def _api_set_ram_cleanup(ctx: ApiContext, request: Request) -> dict[str, A
 
 
 async def _api_ram_cleanup_now(ctx: ApiContext, request: Request) -> dict[str, Any]:
-    from services.ram_cleanup import RAM_CLEANUP
+    from services.performance.ram_cleanup import RAM_CLEANUP
 
     try:
         body = await request.json()
@@ -961,7 +961,7 @@ def _api_get_process_trim(ctx: ApiContext) -> dict[str, Any]:
 
 
 async def _api_set_process_trim(ctx: ApiContext, request: Request) -> dict[str, Any]:
-    from services.process_trim import normalize_process_trim_settings
+    from services.performance.process_trim import normalize_process_trim_settings
 
     cfg_mgr = ctx.cfg_mgr
     body = await request.json()
@@ -1037,7 +1037,7 @@ def _api_get_virtual_memory(ctx: ApiContext) -> dict[str, Any]:
 async def _api_set_virtual_memory(
     ctx: ApiContext, request: Request
 ) -> dict[str, Any]:
-    from services import virtual_memory as _vm
+    from services.performance import virtual_memory as _vm
 
     cfg_mgr = ctx.cfg_mgr
     body = await request.json()
@@ -1083,7 +1083,7 @@ async def _api_set_virtual_memory(
 async def _api_apply_virtual_memory(
     ctx: ApiContext, request: Request
 ) -> dict[str, Any]:
-    from services import virtual_memory as _vm
+    from services.performance import virtual_memory as _vm
 
     cfg_mgr = ctx.cfg_mgr
     body = await _json_object(request)

@@ -12,7 +12,7 @@ from typing import Any
 
 from core import flog
 from infra.app_paths import USER_DATA_ROOT
-from services.cookie_artifact_ledger import CookieArtifactLedger
+from services.account.cookie_artifact_ledger import CookieArtifactLedger
 
 
 class IsolationManager:

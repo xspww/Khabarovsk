@@ -356,7 +356,7 @@ def _run_admin_apply(cmd: list[str], mode: str, size_gb: int) -> dict[str, Any]:
 
 
 def _launch_elevated(cmd: list[str]) -> int:
-    # UAC handoff (same pattern as services/app_updater.py runas).
+    # UAC handoff (same pattern as services/app/app_updater.py runas).
     # EncodedCommand carries the script, no temp file for the
     # elevated process to race against.
     import subprocess as _sp

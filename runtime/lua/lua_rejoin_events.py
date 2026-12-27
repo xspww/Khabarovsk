@@ -7,9 +7,9 @@ from typing import Any, NamedTuple
 from core import AccountState, flog_kv
 from domain._util import mapping_text as _event_text
 from domain.states import RuntimeSignal
-from runtime.lua_event_guard import validate_lua_event_payload
-from runtime.lua_identity import lua_event_requires_pid_guard, resolve_lua_account
-from services.process_service import ProcessService
+from runtime.lua.lua_event_guard import validate_lua_event_payload
+from runtime.lua.lua_identity import lua_event_requires_pid_guard, resolve_lua_account
+from services.process.process_service import ProcessService
 
 
 # Must match IsTeleportTransitionActive() in lua/internal/rejoin_monitor.lua:

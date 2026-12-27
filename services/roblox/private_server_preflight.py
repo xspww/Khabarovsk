@@ -288,7 +288,7 @@ def _collect_needed(
 
 
 def _load_records_by_name() -> dict[str, Any]:
-    from services.account_hybrid import ACCOUNT_STORE
+    from services.account.account_hybrid import ACCOUNT_STORE
 
     try:
         records = ACCOUNT_STORE.read_records(include_cookies=True)
@@ -309,8 +309,8 @@ def _load_preflight_deps() -> _PreflightDeps:
     from domain.roblox_private_servers import (
         ensure_owned_private_server,
     )
-    from services.roblox_http import RobloxHTTP
-    from services.roblox_validation import (
+    from services.roblox.roblox_http import RobloxHTTP
+    from services.roblox.roblox_validation import (
         validate_record_cookie_identity,
     )
 
@@ -493,7 +493,7 @@ def _persist_created_server(
         return
     try:
         from domain.roblox_private_servers import merge_owned_private_server
-        from services.account_hybrid import ACCOUNT_STORE
+        from services.account.account_hybrid import ACCOUNT_STORE
 
         existing = _owned_servers_for(ACCOUNT_STORE, username)
         if existing is None:

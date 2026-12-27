@@ -4,13 +4,13 @@ import time
 from typing import Any
 
 from core import flog_kv
-from services.captcha_guard import (
+from services.guards.captcha_guard import (
     CAPTCHA_BLOCK_REASON,
     CAPTCHA_REASON,
     is_account_captcha_required,
     set_account_captcha_hold,
 )
-from services.process_service import ProcessService
+from services.process.process_service import ProcessService
 
 # Roblox shows an auto-passing "Security Verification" page that looks like a
 # captcha for a moment. A single sighting must never kill the game: only after
@@ -58,7 +58,7 @@ def _log_captcha_probe_failure(acc: Any, pid: int, source: str, exc: Exception) 
 
 def _probe_captcha(acc: Any, pid: int, source: str) -> dict[str, Any] | None:
     try:
-        from runtime.captcha_detector import inspect_captcha
+        from runtime.maintenance.captcha_detector import inspect_captcha
     except Exception as exc:
         _log_captcha_probe_failure(acc, pid, source, exc)
         return None

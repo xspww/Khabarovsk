@@ -4,14 +4,14 @@ from collections.abc import Callable
 from typing import Any, NamedTuple
 
 from domain.states import RuntimeSignal, is_recovery_signal, normalize_runtime_signal
-from runtime.lua_liveness_policy import lua_event_source
-from runtime.recovery_context import SESSION_CONFLICT
-from runtime.recovery_policy import context_from_signal
-from runtime.recovery_seam import RouterRecoveryActions
-from runtime.recovery_support import _enrich_visual_disconnect_payload_with_log
-from runtime.runtime_state_manager import RuntimeStateManager
-from services.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
-from services.captcha_guard import (
+from runtime.lua.lua_liveness_policy import lua_event_source
+from runtime.recovery.recovery_context import SESSION_CONFLICT
+from runtime.recovery.recovery_policy import context_from_signal
+from runtime.recovery.recovery_seam import RouterRecoveryActions
+from runtime.recovery.recovery_support import _enrich_visual_disconnect_payload_with_log
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from services.account.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
+from services.guards.captcha_guard import (
     CAPTCHA_BLOCK_REASON,
     CAPTCHA_REASON,
     is_captcha_status_text,
@@ -453,6 +453,12 @@ class RecoverySignalRouter:
             self._dispatch_evaluate(ctx)
             return True
         if ctx.signal_name == RuntimeSignal.REJOIN_REQUESTED.value:
+            allowed = getattr(ctx.recovery, "_auto_rejoin_reason_allowed", None)
+            if callable(allowed) and not allowed(ctx.reason_key):
+                reject = getattr(ctx.recovery, "_reject_auto_rejoin", None)
+                if callable(reject):
+                    reject(ctx.acc, "rejoin_rejected", ctx.reason_key)
+                return False
             return bool(ctx.recovery.force_rejoin(ctx.acc))
         self._log_decision(
             "runtime_signal_rejected",

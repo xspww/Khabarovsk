@@ -3,9 +3,9 @@
 Two cheap sources, no screenshots, no PIL, no confidence scoring:
 
 1. Window text (local, fast): EnumWindows + GetWindowTextW for the bound
-   PID, keyword match via ``services.captcha_guard.is_captcha_window_texts``.
+   PID, keyword match via ``services.guards.captcha_guard.is_captcha_window_texts``.
 2. Cookie API (network): ``roblox_hybrid.validate_cookie_details`` detail
-   contains a Roblox challenge (``services.captcha_guard.is_captcha_text``).
+   contains a Roblox challenge (``services.guards.captcha_guard.is_captcha_text``).
    Used for stuck accounts / launch / reload paths, never per-tick.
 
 Popup detector (``runtime/popup_detector``) owns disconnects only and must
@@ -16,8 +16,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from runtime.window_text import collect_window_text, make_text_collector
-from services.captcha_guard import (
+from runtime.maintenance.window_text import collect_window_text, make_text_collector
+from services.guards.captcha_guard import (
     CAPTCHA_REASON,
     is_captcha_text,
     is_captcha_window_texts,
@@ -97,7 +97,7 @@ def probe_cookie_captcha(
         }
     try:
         if validator is None:
-            from services.roblox_validation import validate_cookie_details as validator  # lazy: heavy deps
+            from services.roblox.roblox_validation import validate_cookie_details as validator  # lazy: heavy deps
         _ok, _username, detail, _meta = validator(token)
     except Exception as exc:
         return {

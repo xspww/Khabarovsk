@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from services import system_metrics
+from services.performance import system_metrics
 
 
 class CpuPercentTest(unittest.TestCase):

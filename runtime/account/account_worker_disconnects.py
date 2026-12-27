@@ -4,7 +4,7 @@ import time
 from typing import Any, NamedTuple
 
 from core import Account, flog
-from services.process_service import ProcessManager, ProcessService
+from services.process.process_service import ProcessManager, ProcessService
 
 
 class _RuntimeIds(NamedTuple):

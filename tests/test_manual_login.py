@@ -2,7 +2,7 @@
 import time
 import unittest
 
-from services.manual_login_service import (
+from services.account.manual_login_service import (
     ManualLoginManager,
     ManualLoginUnavailable,
     parse_userpass_entries,
@@ -272,7 +272,7 @@ class TestManualLoginManager(unittest.TestCase):
             if username_hint == "user1":
                 skip_event.wait(5.0)
                 if skip_event.is_set():
-                    from services.manual_login_service import ManualLoginSkipped
+                    from services.account.manual_login_service import ManualLoginSkipped
                     raise ManualLoginSkipped("Skipped by user.")
                 raise RuntimeError("Cancelled.")
             return "_|WARNING:cookie-" + username_hint
@@ -295,7 +295,7 @@ class TestManualLoginManager(unittest.TestCase):
         self.assertEqual(status["failed"], 1)
 
     def test_read_login_error_detects_wrong_password(self):
-        from services.manual_login_service import ManualLoginManager as _M
+        from services.account.manual_login_service import ManualLoginManager as _M
 
         class FakePage:
             def __init__(self, text):
@@ -377,7 +377,7 @@ class TestManualLoginManager(unittest.TestCase):
         self.assertIn("Captcha", seen_notes["c1"])
 
     def test_wait_loop_shows_status_note(self):
-        from services.manual_login_service import ManualLoginManager as _M
+        from services.account.manual_login_service import ManualLoginManager as _M
 
         class FakePage:
             def is_closed(self):

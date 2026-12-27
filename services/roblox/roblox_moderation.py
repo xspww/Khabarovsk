@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from infra import net_tls
-from services.roblox_http import MODERATION_HEADERS, PUBLIC_HEADERS, USERMODERATION_BASE, USERS_BASE
+from services.roblox.roblox_http import MODERATION_HEADERS, PUBLIC_HEADERS, USERMODERATION_BASE, USERS_BASE
 
 
 def _fetch_moderation_raw(req: urllib.request.Request, timeout: float) -> tuple[str, str]:

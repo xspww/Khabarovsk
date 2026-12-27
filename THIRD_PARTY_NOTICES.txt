@@ -30,7 +30,7 @@ MemReduct: RAM Cleanup logic base
 - Used: memory-cleaning approach from src/main.c::_app_memoryclean and the
   REDUCT_MASK_DEFAULT set (WorkingSet, SystemFileCache, StandbyPriority0,
   RegistryCache, CombineMemoryLists, ModifiedFileCache/volume flush), ported
-  to Python ctypes (NtSetSystemInformation) in services/ram_cleanup.py.
+  to Python ctypes (NtSetSystemInformation) in services/performance/ram_cleanup.py.
 - No upstream binary is bundled; only the technique/sequence is ported.
 - Full GPLv3 text: https://www.gnu.org/licenses/gpl-3.0.html
 - Upstream license file: memreduct-master/LICENSE (GPLv3).

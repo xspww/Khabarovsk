@@ -1,12 +1,12 @@
 """Standalone verify detector, face/ID lock + passkey recovery.
 
-Mirrors runtime/captcha_detector.py but owns two new reasons:
+Mirrors runtime/maintenance/captcha_detector.py but owns two new reasons:
 - identity_locked (face / ID scan)
 - account_recovery (passkey / 2FA)
 
 Two cheap sources, no screenshots:
 1. Window text (local, fast): EnumWindows + GetWindowTextW for the bound
-   PID, keyword match via services.verify_guard.
+   PID, keyword match via services.guards.verify_guard.
 2. Cookie API (network): roblox_hybrid.validate_cookie_details detail
    contains lock / recovery wording.
 """
@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from services.verify_guard import (
+from services.guards.verify_guard import (
     LOCKED_REASON,
     RECOVERY_REASON,
     is_locked_text,
@@ -29,7 +29,7 @@ def read_window_texts(pid: int | None) -> list[str]:
     if not pid:
         return []
     try:
-        from runtime.captcha_detector import read_window_texts as _read
+        from runtime.maintenance.captcha_detector import read_window_texts as _read
 
         return _read(pid)
     except Exception:
@@ -101,7 +101,7 @@ def probe_cookie_verify(
         return {"matched": False, "reason_key": "", "detail": "", "evidence_source": "verify_cookie_api"}
     try:
         if validator is None:
-            from services.roblox_validation import validate_cookie_details as validator  # lazy: heavy deps
+            from services.roblox.roblox_validation import validate_cookie_details as validator  # lazy: heavy deps
         _ok, _username, detail, _meta = validator(token)
     except Exception as exc:
         return {"matched": False, "reason_key": "", "detail": f"cookie probe failed: {exc}", "evidence_source": "verify_cookie_api"}

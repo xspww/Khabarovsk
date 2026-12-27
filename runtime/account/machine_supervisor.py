@@ -108,7 +108,7 @@ class MachineSupervisor:
         try:
             import psutil
 
-            from services.system_metrics import cpu_percent
+            from services.performance.system_metrics import cpu_percent
 
             return {
                 "cpu_percent": float(cpu_percent()),
@@ -121,7 +121,7 @@ class MachineSupervisor:
         if not _cfg_bool(self._cfg, "multi_roblox_enabled", True):
             return {"state": "disabled", "pid": 0}
         try:
-            from services.roblox_multibox import multi_roblox_guard_status
+            from services.roblox.roblox_multibox import multi_roblox_guard_status
 
             return multi_roblox_guard_status()
         except Exception as exc:
@@ -129,7 +129,7 @@ class MachineSupervisor:
 
     def _default_process_probe(self) -> list[dict[str, Any]]:
         try:
-            from services.process_service import ProcessManager
+            from services.process.process_service import ProcessManager
 
             return ProcessManager.list_live_game_processes()
         except Exception:

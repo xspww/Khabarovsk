@@ -414,6 +414,11 @@ function wireCpuLimiterSettings(api) {
 function wireQueueSettings(api) {
   bindChange(
     api,
+    "queue-autorejoin-enabled",
+    markAndRender(api, "queue", "renderSettings"),
+  );
+  bindChange(
+    api,
     "queue-autoclose-enabled",
     markAndRender(api, "queue", "renderSettings"),
   );

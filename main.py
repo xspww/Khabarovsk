@@ -158,20 +158,20 @@ from desktop.host import (
     run_desktop,
 )
 from desktop.ui_dashboard import get_html_ui
-from runtime.farm import FarmController
-from services.account_hybrid import ACCOUNT_STORE
-from services.app_updater import AppUpdater
-from services.app_version_check import cleanup_legacy_update_stage
-from services.discord_presence import DISCORD_PRESENCE
-from services.executor_compatibility import ExecutorCompatibilityService
-from services.executor_relauncher import ExecutorRelaunchService
-from services.performance_settings import (
+from runtime.farm.farm import FarmController
+from services.account.account_hybrid import ACCOUNT_STORE
+from services.app.app_updater import AppUpdater
+from services.app.app_version_check import cleanup_legacy_update_stage
+from services.app.discord_presence import DISCORD_PRESENCE
+from services.executor.executor_compatibility import ExecutorCompatibilityService
+from services.executor.executor_relauncher import ExecutorRelaunchService
+from services.performance.performance_settings import (
     apply_graphics_settings_file,
     apply_performance_settings_file,
     apply_process_priority_to_roblox,
 )
-from services.process_service import ProcessManager
-from services.roblox_install_manager import RobloxInstallManager
+from services.process.process_service import ProcessManager
+from services.roblox.roblox_install_manager import RobloxInstallManager
 
 cfg_mgr = ConfigManager()
 try:
@@ -698,7 +698,7 @@ register_api_routes(app, api_context)
 
 if __name__ == "__main__":
     if "--multi-roblox-guard" in sys.argv:
-        from services import multi_roblox_guard
+        from services.roblox import multi_roblox_guard
 
         idx = sys.argv.index("--multi-roblox-guard")
         sys.argv = [sys.argv[0], *sys.argv[idx + 1:]]

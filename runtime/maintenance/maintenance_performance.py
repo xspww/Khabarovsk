@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 
 from core import Account, flog_kv
-from services.process_service import ProcessService
+from services.process.process_service import ProcessService
 
 
 def _window_size_target_from_config(cfg: dict) -> tuple[int, int]:
@@ -53,7 +53,7 @@ def _apply_cpu_limiter_for_bound_process(
     account: Account | None = None,
 ) -> None:
     try:
-        from services.cpu_limiter import CPU_LIMITER, normalize_cpu_limiter_settings
+        from services.performance.cpu_limiter import CPU_LIMITER, normalize_cpu_limiter_settings
 
         settings = normalize_cpu_limiter_settings(cfg)
         if not bool(settings.get("enabled")):
@@ -171,7 +171,7 @@ def _visible_window_list(process_manager: type) -> list[dict]:
 
 def _collect_visible_roblox_windows() -> list[dict]:
     try:
-        from services.process_service import ProcessManager
+        from services.process.process_service import ProcessManager
 
         return _visible_window_list(ProcessManager)
     except Exception:
@@ -199,7 +199,7 @@ class MaintenancePerformanceMixin:
             return
         self._last_priority_apply_at = now
         try:
-            from services.performance_settings import apply_process_priority_to_roblox
+            from services.performance.performance_settings import apply_process_priority_to_roblox
 
             result = apply_process_priority_to_roblox(self._cfg.get("process_priority", "low"))
             if int(result.get("applied") or 0) > 0:
@@ -216,7 +216,7 @@ class MaintenancePerformanceMixin:
     def _apply_cpu_limiter(self):
         now = time.time()
         try:
-            from services.cpu_limiter import CPU_LIMITER, normalize_cpu_limiter_settings
+            from services.performance.cpu_limiter import CPU_LIMITER, normalize_cpu_limiter_settings
 
             settings = normalize_cpu_limiter_settings(self._cfg)
             if not bool(settings.get("enabled")):
@@ -364,7 +364,7 @@ class MaintenancePerformanceMixin:
             return
         try:
             now = time.time()
-            from services.ram_cleanup import RAM_CLEANUP
+            from services.performance.ram_cleanup import RAM_CLEANUP
 
             decide = getattr(RAM_CLEANUP, "decide_auto_clean",
                              RAM_CLEANUP.should_auto_clean)
@@ -416,7 +416,7 @@ class MaintenancePerformanceMixin:
         if not bool(self._cfg.get("process_trim_enabled", False)):
             return
         try:
-            from services.process_trim import PROCESS_TRIM
+            from services.performance.process_trim import PROCESS_TRIM
 
             result = PROCESS_TRIM.apply(self._accounts, self._cfg)
             self._handle_process_trim_result(result)
@@ -494,7 +494,7 @@ class MaintenancePerformanceMixin:
         if not due_windows:
             return
         try:
-            from services import window_control as _wc
+            from services.roblox import window_control as _wc
 
             result = _wc.minimize_windows(due_windows)
             minimized = int(result.get("minimized") or 0)

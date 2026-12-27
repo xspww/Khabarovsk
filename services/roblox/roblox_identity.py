@@ -7,9 +7,9 @@ import time
 from typing import Any
 
 from domain.block_reasons import LOCKED_BLOCK_REASON
-from services.account_hybrid import ACCOUNT_STORE
-from services.roblox_http import USERS_BASE, RobloxHTTP
-from services.roblox_moderation import fetch_ban_status_by_username
+from services.account.account_hybrid import ACCOUNT_STORE
+from services.roblox.roblox_http import USERS_BASE, RobloxHTTP
+from services.roblox.roblox_moderation import fetch_ban_status_by_username
 
 
 def _cookie_candidates(token: str) -> list[str]:

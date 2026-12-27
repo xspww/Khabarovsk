@@ -4,14 +4,14 @@ from dataclasses import dataclass
 from typing import Any
 
 from core import account_launch_block_reason, cookie_invalid_block_reason
-from runtime.recovery_support import _set_account_cookie_block
-from services.captcha_guard import (
+from runtime.recovery.recovery_support import _set_account_cookie_block
+from services.guards.captcha_guard import (
     CAPTCHA_BLOCK_REASON,
     CAPTCHA_REASON,
     is_account_captcha_required,
     set_account_captcha_hold,
 )
-from services.verify_guard import (
+from services.guards.verify_guard import (
     LOCKED_BLOCK_REASON,
     LOCKED_REASON,
     RECOVERY_BLOCK_REASON,
@@ -62,7 +62,7 @@ def _finished_decision(account: Any) -> AuthGateDecision | None:
 
 def _moderation_decision(account: Any) -> AuthGateDecision | None:
     try:
-        from services.ban_guard import (
+        from services.guards.ban_guard import (
             BANNED_BLOCK_REASON,
             BANNED_REASON,
             SUSPENDED_BLOCK_REASON,
@@ -124,7 +124,7 @@ def _hold_decision(account: Any) -> AuthGateDecision | None:
 
 def _banned_reason_decision(reason: str) -> AuthGateDecision | None:
     try:
-        from services.ban_guard import BANNED_BLOCK_REASON as _BANNED_MSG
+        from services.guards.ban_guard import BANNED_BLOCK_REASON as _BANNED_MSG
 
         if reason == _BANNED_MSG:
             return AuthGateDecision(
@@ -222,7 +222,7 @@ def _apply_recovery_hold(account: Any, decision: AuthGateDecision, source: str, 
 
 def _apply_banned_hold(account: Any, decision: AuthGateDecision, source: str, runtime_writer: Any) -> None:
     try:
-        from services.ban_guard import set_account_banned_hold
+        from services.guards.ban_guard import set_account_banned_hold
 
         set_account_banned_hold(
             account,
@@ -237,7 +237,7 @@ def _apply_banned_hold(account: Any, decision: AuthGateDecision, source: str, ru
 
 def _apply_suspended_hold(account: Any, decision: AuthGateDecision, source: str, runtime_writer: Any) -> None:
     try:
-        from services.ban_guard import set_account_suspended_hold
+        from services.guards.ban_guard import set_account_suspended_hold
 
         set_account_suspended_hold(
             account,

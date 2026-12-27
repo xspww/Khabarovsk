@@ -8,7 +8,7 @@ from typing import Any
 
 from domain.runtime_lifecycle import lifecycle_for_public, lifecycle_for_runtime_state
 from domain.states import AccountState, RuntimeState, runtime_state_for_public
-from runtime.runtime_invariants import check_runtime_invariants, invariant_snapshot
+from runtime.maintenance.runtime_invariants import check_runtime_invariants, invariant_snapshot
 
 Logger = Callable[..., None]
 

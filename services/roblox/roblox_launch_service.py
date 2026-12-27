@@ -9,9 +9,9 @@ from typing import Any
 from core import Account, ServerType, account_launch_block_reason, flog, flog_kv
 from domain._util import as_int as _window_int
 from domain.roblox_private_servers import shared_direct_vip_link, vip_links_for_place
-from services.browser_tracker import tracker_label
-from services.roblox_http import open_roblox_uri
-from services.roblox_launcher import HybridLauncher
+from services.account.browser_tracker import tracker_label
+from services.roblox.roblox_http import open_roblox_uri
+from services.roblox.roblox_launcher import HybridLauncher
 
 
 def parse_vip_link(vip_url: str) -> tuple[str, str]:
@@ -284,7 +284,7 @@ def _apply_manual_window_settings(
     try:
         # Stays lazy on purpose: process_service → process_backend →
         # launch_service → hybrid forms a cycle at import time.
-        from services.process_service import ProcessService
+        from services.process.process_service import ProcessService
 
         if window_settings.get("arrange_enabled"):
             resize_result = _arrange_roblox_windows(

@@ -9,7 +9,7 @@ def register(app, ctx: ApiContext) -> None:
     @app.get("/api/discord/status")
     def api_discord_status():
         try:
-            from services.discord_presence import DISCORD_PRESENCE
+            from services.app.discord_presence import DISCORD_PRESENCE
 
             snap = DISCORD_PRESENCE.snapshot()
         except Exception as exc:
@@ -37,7 +37,7 @@ def register(app, ctx: ApiContext) -> None:
         client_id = str(body.get("client_id") or "").strip()
         # Empty = use built-in one-click app ID inside the service.
         try:
-            from services.discord_presence import DISCORD_PRESENCE
+            from services.app.discord_presence import DISCORD_PRESENCE
 
             return DISCORD_PRESENCE.test(client_id)
         except Exception as exc:

@@ -5,18 +5,19 @@ from dataclasses import dataclass
 from typing import Any, NamedTuple
 
 from core import AccountState
-from runtime.recovery_seam import EvaluatorRecovery
-from runtime.recovery_support import (
+from runtime.recovery.recovery_seam import EvaluatorRecovery
+from runtime.recovery.recovery_support import (
     RECOVERY_REASON_MESSAGES,
     compute_backoff,
     log_hold,
     log_recovery_decision,
+    reset_recovery_counters,
 )
-from services.auth_gate import (
+from services.account.auth_gate import (
     evaluate_account_auth_gate,
     mark_account_auth_quarantined,
 )
-from services.process_service import ProcessService
+from services.process.process_service import ProcessService
 
 
 class _EvalSnapshot(NamedTuple):
@@ -166,12 +167,7 @@ def _stage_retry_limits(ctx: _EvalContext) -> bool:
         # The "Finished" mechanism is removed: exceeding retry limits never
         # terminates an account. Reset the counters and keep the farm active.
         with ctx.acc._lock:
-            ctx.acc.fail_count = 0
-            ctx.acc.retry_count = 0
-            ctx.acc.crash_retry_count = 0
-            ctx.acc.launch_fail_count = 0
-            ctx.acc.network_retry_count = 0
-            ctx.acc.session_retry_count = 0
+            reset_recovery_counters(ctx.acc)
         log_hold(
             ctx.acc,
             ctx.trigger,

@@ -7,10 +7,10 @@ import time
 from typing import Any
 
 from core import flog, flog_kv
-from runtime.runtime_state_manager import RuntimeStateManager
-from services.browser_tracker import extract_browser_tracker_id, tracker_matches
-from services.process_proof_policy import score_resource_signals
-from services.resource_monitor import get_rt_monitor
+from runtime.state.runtime_state_manager import RuntimeStateManager
+from services.account.browser_tracker import extract_browser_tracker_id, tracker_matches
+from services.process.process_proof_policy import score_resource_signals
+from services.performance.resource_monitor import get_rt_monitor
 
 ROBLOX_GAME_NAMES = {"robloxplayerbeta.exe"}
 ROBLOX_NAMES = ROBLOX_GAME_NAMES | {"robloxplayer.exe", "roblox.exe"}

@@ -6,7 +6,7 @@ from typing import Any
 from domain.block_reasons import LOCKED_BLOCK_REASON
 from services._util import _lower
 from services._util import is_cookie_auth_status_text as _is_cookie_auth_status_text
-from services.hold_clear import clear_account_hold
+from services.account.hold_clear import clear_account_hold
 
 # ── Locked: face / ID verification ─────────────────────────────────────
 LOCKED_REASON = "identity_locked"
@@ -246,7 +246,7 @@ def is_account_locked(account: Any) -> bool:
 
 def persist_account_locked_status(account: Any, active: bool = True) -> None:
     try:
-        from services.account_hybrid import ACCOUNT_STORE
+        from services.account.account_hybrid import ACCOUNT_STORE
 
         username = ""
         for attr in ("_config_username", "username"):
@@ -386,7 +386,7 @@ def is_account_recovery(account: Any) -> bool:
 
 def persist_account_recovery_status(account: Any, active: bool = True) -> None:
     try:
-        from services.account_hybrid import ACCOUNT_STORE
+        from services.account.account_hybrid import ACCOUNT_STORE
 
         username = ""
         for attr in ("_config_username", "username"):

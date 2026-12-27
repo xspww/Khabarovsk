@@ -4,8 +4,8 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-from services.captcha_guard import is_captcha_window_texts
-from services.verify_guard import is_locked_window_texts, is_recovery_window_texts
+from services.guards.captcha_guard import is_captcha_window_texts
+from services.guards.verify_guard import is_locked_window_texts, is_recovery_window_texts
 
 CONNECTION_KEYWORDS = (
     "connection error",

@@ -11,11 +11,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from domain.roblox_private_servers import ensure_owned_private_server
-from services.private_server_preflight import (
+from services.roblox.private_server_preflight import (
     _PreflightDeps,
     run_private_server_preflight,
 )
-from services.roblox_launch_service import _auth_shared_direct
+from services.roblox.roblox_launch_service import _auth_shared_direct
 
 PLACE = "123456789"
 LINK = "https://www.roblox.com/games/123456789/?privateServerLinkCode=abc"
@@ -103,13 +103,13 @@ def _run_preflight(
     cfg_mgr = _CfgMgr()
     fake_store = store if store is not None else _FakeStore()
     with patch(
-        "services.private_server_preflight._load_preflight_deps",
+        "services.roblox.private_server_preflight._load_preflight_deps",
         return_value=deps or _deps(),
     ), patch(
-        "services.private_server_preflight._load_records_by_name",
+        "services.roblox.private_server_preflight._load_records_by_name",
         return_value=records or {},
     ), patch(
-        "services.account_hybrid.ACCOUNT_STORE",
+        "services.account.account_hybrid.ACCOUNT_STORE",
         fake_store,
     ):
         outcome = run_private_server_preflight(

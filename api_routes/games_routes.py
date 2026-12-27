@@ -13,8 +13,8 @@ from typing import Any
 
 from fastapi import HTTPException, Request
 
-from services.account_hybrid import ACCOUNT_STORE
-from services.game_switch import capture_game_targets, rejoin_changed_game_targets
+from services.account.account_hybrid import ACCOUNT_STORE
+from services.roblox.game_switch import capture_game_targets, rejoin_changed_game_targets
 
 from .context import ApiContext
 from .settings_state import _apply_game_defaults, persist_config

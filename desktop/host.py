@@ -326,7 +326,7 @@ def _heal_startup_shortcut(cfg: Any) -> None:
         return
     try:
         from infra import app_paths
-        from services import startup_manager
+        from services.app import startup_manager
 
         res = startup_manager.heal_shortcut(str(app_paths.EXECUTABLE_PATH or ""))
         flog_kv(
@@ -435,7 +435,7 @@ def _startup_prompt_skipped(cfg: Any) -> bool:
 def _check_startup_update() -> dict | None:
     box: dict = {}
     try:
-        from services.app_version_check import check_app_update
+        from services.app.app_version_check import check_app_update
 
         def _check() -> None:
             try:

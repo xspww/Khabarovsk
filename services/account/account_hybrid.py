@@ -314,7 +314,7 @@ def _resolve_ban_by_name(cookie: str, username: str) -> tuple[bool, str, str]:
     account turns out to be alive, so the caller can keep it visible.
     """
     try:
-        from services.roblox_identity import resolve_ban_for_dead_cookie as _resolve_dead
+        from services.roblox.roblox_identity import resolve_ban_for_dead_cookie as _resolve_dead
 
         banned, name, uid = _resolve_dead(cookie, username)
     except Exception:
@@ -337,13 +337,13 @@ def _locked_import_mark(
     An empty user means the detail is not a confirmed lock.
     """
     try:
-        from services.roblox_identity import moderated_only_detail as _mod_only
-        from services.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod
+        from services.roblox.roblox_identity import moderated_only_detail as _mod_only
+        from services.roblox.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod
     except Exception:
         return "", "", "", ""
     try:
-        from services.verify_guard import LOCKED_BLOCK_REASON as _locked_msg
-        from services.verify_guard import LOCKED_REASON as _locked_status
+        from services.guards.verify_guard import LOCKED_BLOCK_REASON as _locked_msg
+        from services.guards.verify_guard import LOCKED_REASON as _locked_status
     except Exception:
         _locked_msg = "Account locked - face/ID verification required. Verify manually, then click Resume."
         _locked_status = "identity_locked"
@@ -406,8 +406,8 @@ def _apply_fresh_cookie(
 def _banned_login_record(username: str, cookie: str, cookie_user_id: str) -> dict[str, Any]:
     """Imported record for a ban confirmed by the login probe."""
     try:
-        from services.ban_guard import BANNED_BLOCK_REASON as _msg
-        from services.ban_guard import BANNED_IMPORT_STATUS as _status
+        from services.guards.ban_guard import BANNED_BLOCK_REASON as _msg
+        from services.guards.ban_guard import BANNED_IMPORT_STATUS as _status
     except Exception:
         _msg = "Account banned (Roblox). Unmark to allow rejoin."
         _status = "banned"
@@ -427,14 +427,14 @@ def _verify_login_mark(
 ) -> tuple[dict[str, Any], str, tuple[int, int, int]]:
     """Imported record for a locked/recovery/captcha verdict from the login probe."""
     try:
-        from services.captcha_guard import CAPTCHA_BLOCK_REASON as cap_msg
-        from services.captcha_guard import CAPTCHA_REASON as cap_status
-        from services.credential_check import LOCKED as locked_outcome
-        from services.credential_check import RECOVERY as recovery_outcome
-        from services.verify_guard import LOCKED_BLOCK_REASON as lock_msg
-        from services.verify_guard import LOCKED_REASON as lock_status
-        from services.verify_guard import RECOVERY_BLOCK_REASON as rec_msg
-        from services.verify_guard import RECOVERY_REASON as rec_status
+        from services.guards.captcha_guard import CAPTCHA_BLOCK_REASON as cap_msg
+        from services.guards.captcha_guard import CAPTCHA_REASON as cap_status
+        from services.account.credential_check import LOCKED as locked_outcome
+        from services.account.credential_check import RECOVERY as recovery_outcome
+        from services.guards.verify_guard import LOCKED_BLOCK_REASON as lock_msg
+        from services.guards.verify_guard import LOCKED_REASON as lock_status
+        from services.guards.verify_guard import RECOVERY_BLOCK_REASON as rec_msg
+        from services.guards.verify_guard import RECOVERY_REASON as rec_status
     except Exception:
         cap_msg = "CAPTCHA required. Solve it manually, then click Resume or Reload Cookies."
         cap_status = "captcha_required"
@@ -477,8 +477,8 @@ def _challenge_login_hold(
     and message here and reports a 1 so the caller skips the shared tail.
     """
     try:
-        from services.roblox_identity import reprobe_moderation_response as _reprobe
-        from services.roblox_identity import resolve_moderated_dead_cookie as _resolve_re
+        from services.roblox.roblox_identity import reprobe_moderation_response as _reprobe
+        from services.roblox.roblox_identity import resolve_moderated_dead_cookie as _resolve_re
     except Exception:
         return True, 0
     try:
@@ -661,7 +661,7 @@ class _CredentialVerdicts(NamedTuple):
 
 def _import_owner_cookie(cookie: str) -> str:
     try:
-        from services.roblox_identity import username_for_cookie_in_store as _owner_for_cookie
+        from services.roblox.roblox_identity import username_for_cookie_in_store as _owner_for_cookie
 
         username = _owner_for_cookie(cookie)
     except Exception:
@@ -669,7 +669,7 @@ def _import_owner_cookie(cookie: str) -> str:
     if username:
         return username
     try:
-        from services.roblox_identity import cookie_embedded_identity as _embedded_identity
+        from services.roblox.roblox_identity import cookie_embedded_identity as _embedded_identity
 
         return _embedded_identity(cookie)[0]
     except Exception:
@@ -689,7 +689,7 @@ def _apply_validation_ids(line: _ImportLine) -> None:
 
 def _import_ban_flag(meta: dict[str, Any], detail: Any) -> bool:
     try:
-        from services.ban_guard import is_banned_text as _is_banned_text
+        from services.guards.ban_guard import is_banned_text as _is_banned_text
 
         return bool(meta.get("is_banned") or meta.get("banned")) or bool(
             _is_banned_text(detail)
@@ -704,11 +704,11 @@ def _import_suspended_flag(meta: dict[str, Any]) -> bool:
 
 def _import_ban_marks() -> _BanMarks:
     try:
-        from services.ban_guard import BANNED_BLOCK_REASON as msg
-        from services.ban_guard import BANNED_IMPORT_STATUS as status
-        from services.ban_guard import SUSPENDED_BLOCK_REASON as susp_msg
-        from services.ban_guard import SUSPENDED_IMPORT_STATUS as susp_status
-        from services.ban_guard import is_suspended_text as is_suspended
+        from services.guards.ban_guard import BANNED_BLOCK_REASON as msg
+        from services.guards.ban_guard import BANNED_IMPORT_STATUS as status
+        from services.guards.ban_guard import SUSPENDED_BLOCK_REASON as susp_msg
+        from services.guards.ban_guard import SUSPENDED_IMPORT_STATUS as susp_status
+        from services.guards.ban_guard import is_suspended_text as is_suspended
     except Exception:
         return _BanMarks(
             "Account banned (Roblox). Unmark to allow rejoin.",
@@ -722,15 +722,15 @@ def _import_ban_marks() -> _BanMarks:
 
 def _verify_detail_mark(detail: Any) -> tuple[str, str, str] | None:
     try:
-        from services.captcha_guard import CAPTCHA_BLOCK_REASON as cap_msg
-        from services.captcha_guard import CAPTCHA_REASON as cap_status
-        from services.captcha_guard import is_captcha_text as is_cap_text
-        from services.verify_guard import LOCKED_BLOCK_REASON as lock_msg
-        from services.verify_guard import LOCKED_REASON as lock_status
-        from services.verify_guard import RECOVERY_BLOCK_REASON as rec_msg
-        from services.verify_guard import RECOVERY_REASON as rec_status
-        from services.verify_guard import is_locked_text as is_locked_text
-        from services.verify_guard import is_recovery_text as is_rec_text
+        from services.guards.captcha_guard import CAPTCHA_BLOCK_REASON as cap_msg
+        from services.guards.captcha_guard import CAPTCHA_REASON as cap_status
+        from services.guards.captcha_guard import is_captcha_text as is_cap_text
+        from services.guards.verify_guard import LOCKED_BLOCK_REASON as lock_msg
+        from services.guards.verify_guard import LOCKED_REASON as lock_status
+        from services.guards.verify_guard import RECOVERY_BLOCK_REASON as rec_msg
+        from services.guards.verify_guard import RECOVERY_REASON as rec_status
+        from services.guards.verify_guard import is_locked_text as is_locked_text
+        from services.guards.verify_guard import is_recovery_text as is_rec_text
     except Exception:
         return None
     try:
@@ -838,7 +838,7 @@ def _should_probe_credentials(line: _ImportLine, state: _ImportState) -> bool:
 
 
 def _credential_verdicts() -> _CredentialVerdicts:
-    from services.credential_check import (
+    from services.account.credential_check import (
         BAD_CREDENTIALS,
         BANNED,
         CAPTCHA,
@@ -863,7 +863,7 @@ def _credential_verdicts() -> _CredentialVerdicts:
 
 def _credential_probe(username: str, password: str) -> dict[str, Any] | None:
     try:
-        from services.credential_check import paced_check_credentials
+        from services.account.credential_check import paced_check_credentials
 
         return paced_check_credentials(username, password)
     except Exception:

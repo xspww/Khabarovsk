@@ -11,15 +11,15 @@ from core import (
     flog_kv,
     suspended_block_reason,
 )
-from runtime.account_selection import runtime_account_allowlist
-from services.account_hybrid import COOKIE_UNREADABLE_REASON
-from services.account_reload import (
+from runtime.farm.account_selection import runtime_account_allowlist
+from services.account.account_hybrid import COOKIE_UNREADABLE_REASON
+from services.account.account_reload import (
     load_accounts_from_store,
     mark_banned_cookie_record,
     mark_invalid_cookie_record,
     replace_farm_accounts,
 )
-from services.ban_guard import (
+from services.guards.ban_guard import (
     BANNED_BLOCK_REASON,
     SUSPENDED_BLOCK_REASON,
     is_banned_status_text,
@@ -27,13 +27,13 @@ from services.ban_guard import (
     is_suspended_status_text,
     is_suspended_text,
 )
-from services.captcha_guard import (
+from services.guards.captcha_guard import (
     CAPTCHA_BLOCK_REASON,
     CAPTCHA_REASON,
     is_captcha_status_text,
     is_captcha_text,
 )
-from services.verify_guard import (
+from services.guards.verify_guard import (
     LOCKED_BLOCK_REASON,
     LOCKED_REASON,
     RECOVERY_BLOCK_REASON,
@@ -229,8 +229,8 @@ def _resolve_moderated_cookie(
     resolved identity when the moderation probe returns one.
     """
     try:
-        from services.roblox_identity import moderated_only_detail as _mod_only
-        from services.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod
+        from services.roblox.roblox_identity import moderated_only_detail as _mod_only
+        from services.roblox.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod
     except Exception:
         _mod_only = lambda *a, **k: False
         _resolve_mod = lambda *a, **k: (None, "", "", "")
@@ -518,7 +518,7 @@ def _scan_kept_suspension(
 
 def _recheck_dead_ban(cookie: str, username: str) -> bool | None:
     try:
-        from services.roblox_identity import resolve_ban_for_dead_cookie
+        from services.roblox.roblox_identity import resolve_ban_for_dead_cookie
 
         recheck, _name, _uid = resolve_ban_for_dead_cookie(cookie, username)
         return recheck
@@ -597,7 +597,7 @@ def _scan_kept_moderation_marks(
 
 def _dead_ban_by_name(cookie: str, username: str) -> bool:
     try:
-        from services.roblox_identity import resolve_ban_for_dead_cookie
+        from services.roblox.roblox_identity import resolve_ban_for_dead_cookie
 
         banned, _name, _uid = resolve_ban_for_dead_cookie(cookie, username)
         return banned is True

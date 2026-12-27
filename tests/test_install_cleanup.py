@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from services.roblox_install_manager import RobloxInstallManager
+from services.roblox.roblox_install_manager import RobloxInstallManager
 
 
 def _mgr():

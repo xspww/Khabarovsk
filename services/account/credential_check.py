@@ -353,7 +353,7 @@ def _import_guards(
 
 def _captcha_guards() -> tuple[Any, ...]:
     return _import_guards(
-        "services.captcha_guard",
+        "services.guards.captcha_guard",
         ("captcha_detail", "is_captcha_text"),
         (lambda *a, **k: "", lambda *a, **k: False),
     )
@@ -361,7 +361,7 @@ def _captcha_guards() -> tuple[Any, ...]:
 
 def _verify_guards() -> tuple[Any, ...]:
     return _import_guards(
-        "services.verify_guard",
+        "services.guards.verify_guard",
         ("is_locked_text", "is_recovery_text"),
         (lambda *a, **k: False, lambda *a, **k: False),
     )
@@ -369,7 +369,7 @@ def _verify_guards() -> tuple[Any, ...]:
 
 def _ban_guard() -> Any:
     return _import_guards(
-        "services.ban_guard",
+        "services.guards.ban_guard",
         ("is_banned_text",),
         (lambda *a, **k: False,),
     )[0]
@@ -521,7 +521,7 @@ def _unknown_response(
 
 def _confirm_ban_by_username(name: str, timeout: float) -> bool:
     fetch_status = _import_guards(
-        "services.roblox_moderation",
+        "services.roblox.roblox_moderation",
         ("fetch_ban_status_by_username",),
         (None,),
     )[0]

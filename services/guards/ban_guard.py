@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from services._util import _lower
-from services.hold_clear import clear_runtime_failure as _clear_runtime_error_fields
+from services.account.hold_clear import clear_runtime_failure as _clear_runtime_error_fields
 
 BANNED_REASON = "banned"
 BANNED_LABEL = "Banned"
@@ -141,7 +141,7 @@ def is_account_permanently_banned(account: Any) -> bool:
 
 def persist_account_banned_status(account: Any, active: bool = True) -> None:
     try:
-        from services.account_hybrid import ACCOUNT_STORE
+        from services.account.account_hybrid import ACCOUNT_STORE
 
         username = ""
         for attr in ("_config_username", "username"):

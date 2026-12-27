@@ -17,14 +17,14 @@
 | `panels/settingsPanels.js` | พาเนลตั้งค่า | `api_routes/config_routes.py`, `api_routes/settings_state.py` |
 | `panels/ramExtra.js` | พาเนล RAM เสริม | `api_routes/performance_routes.py` |
 | `runtime/api.js` | ไคลเอนต์ fetch ทุก route | `api_routes/*` |
-| `runtime/status.js` | เม็ดสถานะ (Online/Queued/Finished/Captcha/Banned/… + timer Running) | `runtime/runtime_view_model.py` ผ่าน `runtime_routes.py` |
+| `runtime/status.js` | เม็ดสถานะ (Online/Queued/Finished/Captcha/Banned/… + timer Running) | `runtime/observability/runtime_view_model.py` ผ่าน `runtime_routes.py` |
 | `runtime/accountStatus.js` | ชิปสถานะรายบัญชี |  |
 | `runtime/gamesManager.js` | UI คลังเกม (แจ้งจำนวนบัญชีที่กำลังสลับเกมสด) | `api_routes/games_routes.py` + `domain/games.py` |
-| `runtime/executorCompatibility.js` | ป้าย compat ของ executor + แบนเนอร์รอแพตช์ | `services/executor_compatibility.py` ผ่าน `system_routes.py` |
-| `runtime/cronusManager.js` | การ์ดเวอร์ชัน/ติดตั้งไคลเอนต์ | `services/roblox_install_manager.py` ผ่าน `system_routes.py` |
-| `runtime/robloxSettingsCard.js` | การ์ด graphics/FPS | `services/performance_settings.py` ผ่าน `performance_routes.py` |
-| `runtime/perfGuard.js` | กราฟสด CPU/RAM/VIRTUAL | `services/resource_monitor.py` ผ่าน `system_routes.py` |
-| `runtime/updateNotice.js` | toast อัปเดต | `services/app_version_check.py`, `services/app_updater.py` |
+| `runtime/executorCompatibility.js` | ป้าย compat ของ executor + แบนเนอร์รอแพตช์ | `services/executor/executor_compatibility.py` ผ่าน `system_routes.py` |
+| `runtime/cronusManager.js` | การ์ดเวอร์ชัน/ติดตั้งไคลเอนต์ | `services/roblox/roblox_install_manager.py` ผ่าน `system_routes.py` |
+| `runtime/robloxSettingsCard.js` | การ์ด graphics/FPS | `services/performance/performance_settings.py` ผ่าน `performance_routes.py` |
+| `runtime/perfGuard.js` | กราฟสด CPU/RAM/VIRTUAL | `services/performance/resource_monitor.py` ผ่าน `system_routes.py` |
+| `runtime/updateNotice.js` | toast อัปเดต | `services/app/app_version_check.py`, `services/app/app_updater.py` |
 | `runtime/customUi.js` | UI เบ็ดเตล็ดแยกจาก `ui_dashboard.py` |  |
 | `runtime/hoverScrollbar.js`, `runtime/zoomLock.js` | เก็บงาน scroll/zoom |  |
 | `runtime/sidebarFlyout.js` | ย่อ sidebar เป็นแถบไอคอน; ชี้แล้วโชว์ชื่อแบบกระชับ | `styles/sidebar-collapse.css` |

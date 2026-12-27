@@ -9,9 +9,9 @@ from ctypes import wintypes
 from typing import Any, NamedTuple
 
 from runtime.popup_detector.popup_classifier import PopupClassification, classify_popup_observation
-from runtime.recovery_context import VISUAL_DISCONNECT
-from runtime.window_text import collect_window_text, make_text_collector
-from services.captcha_guard import CAPTCHA_REASON
+from runtime.recovery.recovery_context import VISUAL_DISCONNECT
+from runtime.maintenance.window_text import collect_window_text, make_text_collector
+from services.guards.captcha_guard import CAPTCHA_REASON
 
 
 def _detect_visual_features_lazy(screenshot):

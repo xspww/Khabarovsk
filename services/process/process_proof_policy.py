@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple
 
-from services.browser_tracker import tracker_matches
+from services.account.browser_tracker import tracker_matches
 
 PROOF_UNTRUSTED = "untrusted"
 PROOF_WEAK = "weak"

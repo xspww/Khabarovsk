@@ -67,11 +67,11 @@
 #view-accounts .accounts-table-card .table-wrap::-webkit-scrollbar-corner{background:transparent}
 .accounts-table-card table{min-width:0;width:100%;border-collapse:collapse;table-layout:fixed}
 .accounts-table-card thead th{position:sticky;top:0;z-index:2;height:36px;background:var(--shell);border-bottom:1px solid var(--border);color:var(--text-dim);font:700 10px var(--mono);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.accounts-table-card thead th[data-col="num"]{width:5%}
-.accounts-table-card thead th[data-col="status"]{width:13%}
-.accounts-table-card thead th[data-col="username"]{width:23%}
-.accounts-table-card thead th[data-col="game"]{width:27%}
-.accounts-table-card thead th[data-col="description"]{width:32%}
+.accounts-table-card thead th[data-col="num"]{width:44px}
+.accounts-table-card thead th[data-col="status"]{width:112px}
+.accounts-table-card thead th[data-col="username"]{width:176px}
+.accounts-table-card thead th[data-col="game"]{width:232px}
+.accounts-table-card thead th[data-col="description"]{width:240px}
 .accounts-table-card td,.accounts-table-card th{padding:0 14px}
 .accounts-table-card tbody tr{height:44px;border-top:1px solid var(--border);border-bottom:none;background:transparent;transition:background-color .12s ease}
 .accounts-table-card tbody tr:first-child{border-top:none}
@@ -175,25 +175,8 @@
 .accounts-table-card .icon-btn{width:23px;height:23px;border-radius:50%;background:0 0;border-color:var(--border-strong);color:var(--muted);font-size:16px;display:inline-flex;align-items:center;justify-content:center}
 .accounts-table-card .icon-btn:hover:not(:disabled){background:var(--badge-rose-bg);border-color:var(--badge-rose-bg);color:var(--danger-text)}
 
-/* The table area is viewport minus 270px of chrome (232px sidebar + 36px main
-   padding + 2px shell border), so switch the min-width on that area, not the
-   raw viewport. With viewport-based breakpoints the 870px table overflowed by
-   a few pixels at normal window sizes (1124px default = 854px of table), which
-   popped a near-full-width horizontal scrollbar for no real gain. */
-@media(max-width:1150px){
-  .accounts-table-card table{min-width:744px!important}
-}
-@media(max-width:1020px){
-  .accounts-table-card table{min-width:680px!important}
-}
-@media(max-width:900px){
-  .accounts-table-card thead th[data-col="username"]{width:22%}
-  .accounts-table-card thead th[data-col="game"]{width:25%}
-}
-@media(max-width:760px){
-  .accounts-table-card thead th[data-col="username"]{width:21%}
-  .accounts-table-card thead th[data-col="game"]{width:24%}
-}
+/* Columns keep fixed pixel widths; on narrow windows .table-wrap scrolls
+   horizontally rather than shrinking or stretching any column. */
 @media(max-width:820px){
   #view-accounts .accounts-shell .accounts-table-card .table-wrap{max-height:none}
   #view-accounts .accounts-shell:has(.selection-actions button:not([hidden])) .accounts-table-card .table-wrap{max-height:none}

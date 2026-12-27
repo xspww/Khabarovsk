@@ -1718,7 +1718,8 @@ async function toggleFinishedAccounts() {
     }));
 }
 const _colWidthsKey = "rg_col_widths";
-const _MINCOLW = { 0: 32, 1: 110, 2: 140, 3: 170, 4: 150 };
+const DEFAULT_COL_PX = [44, 112, 176, 232, 240];
+const _MINCOLW = { 0: 32, 1: 110, 2: 140, 3: 170, 4: 120 };
 const _COLW_ALLOW = ["col0", "col1", "col2", "col3", "col4"];
 let _colWidths = {};
 function sanitizeColWidths(raw) {
@@ -1758,11 +1759,16 @@ function applyAccountColumnVisibility() {
   const card = document.querySelector(".accounts-table-card");
   if (!card) return;
   const visible = ACCOUNT_COLUMNS.length - _hiddenAccountCols.size;
+  const lastVisible = [...ACCOUNT_COLUMNS]
+    .reverse()
+    .find((col) => !_hiddenAccountCols.has(col));
   card.querySelectorAll("thead th[data-col]").forEach((th) => {
     th.hidden = _hiddenAccountCols.has(th.dataset.col);
+    th.classList.toggle("col-last", th.dataset.col === lastVisible);
   });
   card.querySelectorAll("tbody td[data-col]").forEach((cell) => {
     cell.hidden = _hiddenAccountCols.has(cell.dataset.col);
+    cell.classList.toggle("col-last", cell.dataset.col === lastVisible);
   });
   applyColWidths();
   const emptyCell = card.querySelector(".accounts-empty-row td");
@@ -1843,35 +1849,12 @@ function pullColWidthsFromConfig() {
 function setColWidthPx(th, px) {
   th.style.setProperty("width", Math.round(px) + "px", "important");
 }
-function fitColumnWidths(widths, mins, avail) {
-  const out = widths.map((w, i) => Math.max(mins[i] || 80, Math.min(520, w)));
-  let total = out.reduce((a, b) => a + b, 0);
-  if (total > avail) {
-    for (let pass = 0; pass < 4 && total > avail; pass++) {
-      const excess = total - avail;
-      const shrinkable = out.reduce(
-        (sum, w, i) => sum + Math.max(0, w - (mins[i] || 80)),
-        0,
-      );
-      if (!shrinkable) break;
-      for (let i = 0; i < out.length; i++) {
-        const room = out[i] - (mins[i] || 80);
-        out[i] -= room * (excess / shrinkable);
-      }
-      total = out.reduce((a, b) => a + b, 0);
-    }
-  } else if (total < avail) {
-    const room = out.reduce((sum, w) => sum + Math.max(0, 520 - w), 0);
-    if (room > 0) {
-      const add = avail - total;
-      for (let i = 0; i < out.length; i++) {
-        out[i] += Math.max(0, 520 - out[i]) * (add / room);
-      }
-    }
-  }
-  return out;
-}
+/* All columns except the last visible one keep their saved/default pixel
+   width; the last visible column absorbs whatever remains so the table always
+   fills its container with no gap. Only the last column adapts on maximize or
+   column toggle, and never while the user is mid-drag. */
 function applyColWidths() {
+  if (_isResizing) return;
   const table = document.querySelector(".accounts-table-card table");
   if (!table) return;
   const wrap = table.closest(".table-wrap");
@@ -1881,69 +1864,105 @@ function applyColWidths() {
     (th) => !th.hidden,
   );
   if (!ths.length) return;
-  const widths = ths.map((th) => {
-    const k = "col" + ACCOUNT_COLUMNS.indexOf(th.dataset.col);
-    return _colWidths[k] || th.getBoundingClientRect().width || avail / ths.length;
-  });
-  const mins = ths.map(
-    (th) => _MINCOLW[ACCOUNT_COLUMNS.indexOf(th.dataset.col)] || 80,
+  const indices = ths.map((th) => ACCOUNT_COLUMNS.indexOf(th.dataset.col));
+  const fixedCount = ths.length - 1;
+  const lastMin = _MINCOLW[indices[fixedCount]] || 120;
+  const out = indices.map((col, i) =>
+    i < fixedCount ? _colWidths["col" + col] || DEFAULT_COL_PX[col] || 80 : 0,
   );
-  fitColumnWidths(widths, mins, avail).forEach((px, idx) => {
-    setColWidthPx(ths[idx], px);
-    _colWidths["col" + ACCOUNT_COLUMNS.indexOf(ths[idx].dataset.col)] =
-      Math.round(px);
+  let fixedTotal = out.slice(0, fixedCount).reduce((a, b) => a + b, 0);
+  const budget = Math.max(0, avail - lastMin);
+  if (fixedTotal > budget && budget > 0) {
+    const mins = indices.slice(0, fixedCount).map((col) => _MINCOLW[col] || 80);
+    const minSum = mins.reduce((a, b) => a + b, 0);
+    if (minSum <= budget) {
+      const shrinkable = out.reduce(
+        (sum, w, i) => sum + Math.max(0, w - mins[i]),
+        0,
+      );
+      if (shrinkable > 0) {
+        const keep = (budget - minSum) / shrinkable;
+        for (let i = 0; i < fixedCount; i++)
+          out[i] = mins[i] + (out[i] - mins[i]) * keep;
+      }
+      fixedTotal = out.slice(0, fixedCount).reduce((a, b) => a + b, 0);
+    } else {
+      for (let i = 0; i < fixedCount; i++) out[i] = mins[i];
+      fixedTotal = minSum;
+    }
+  }
+  out[fixedCount] = Math.max(lastMin, avail - fixedTotal);
+  const total = Math.round(out.reduce((a, b) => a + b, 0));
+  out.forEach((px, i) => {
+    const w = Math.round(px) + "px";
+    // Only write when changed so streaming renders do not churn styles.
+    if (ths[i].style.getPropertyValue("width") !== w) setColWidthPx(ths[i], px);
   });
-  table.style.tableLayout = "fixed";
-  table.style.width = "";
+  const width = total + "px";
+  if (table.style.width !== width) {
+    table.style.tableLayout = "fixed";
+    table.style.width = width;
+    table.style.minWidth = width;
+  }
 }
-function beginColumnResize(table, th, i, handle, event) {
+function beginColumnResize(table, th, i, event) {
   event.preventDefault();
-  _isResizing = !0;
+  event.stopPropagation();
   const visible = [...table.querySelectorAll("thead th[data-col]")].filter(
     (t) => !t.hidden,
   );
   const leftIdx = visible.indexOf(th);
   const rightTh = visible[leftIdx + 1];
-  if (!rightTh) {
-    _isResizing = !1;
-    return;
-  }
+  if (!rightTh) return;
+  _isResizing = !0;
+  const wrap = table.closest(".table-wrap");
+  if (wrap) wrap.classList.add("col-resizing");
   const rightIdx = ACCOUNT_COLUMNS.indexOf(rightTh.dataset.col);
+  const rightIsFlex = leftIdx + 1 === visible.length - 1;
   const startW = visible.map((t) => t.getBoundingClientRect().width);
   const startLeft = startW[leftIdx];
   const startRight = startW[leftIdx + 1];
   const minLeft = _MINCOLW[i] || 80;
   const minRight = _MINCOLW[rightIdx] || 80;
-  const wrap = table.closest(".table-wrap");
-  const avail = wrap ? wrap.clientWidth : table.clientWidth;
-  const otherW = startW.reduce((a, b) => a + b, 0) - startLeft - startRight;
+  const pairTotal = startLeft + startRight;
   visible.forEach((t, idx) => {
     setColWidthPx(t, startW[idx]);
-    _colWidths["col" + ACCOUNT_COLUMNS.indexOf(t.dataset.col)] = Math.round(startW[idx]);
+    // The last visible column is flexible; never freeze its current width.
+    if (idx < visible.length - 1)
+      _colWidths["col" + ACCOUNT_COLUMNS.indexOf(t.dataset.col)] =
+        Math.round(startW[idx]);
   });
   let finalLeft = startLeft;
   let finalRight = startRight;
   const startX = event.clientX;
   const onMove = (moveEvent) => {
     const delta = moveEvent.clientX - startX;
-    const maxLeft = Math.min(
-      520,
-      startLeft + Math.max(0, startRight - minRight),
-      avail - otherW - minRight,
+    finalLeft = Math.max(
+      minLeft,
+      Math.min(520, pairTotal - minRight, startLeft + delta),
     );
-    finalLeft = Math.max(minLeft, Math.min(maxLeft, startLeft + delta));
-    finalRight = startRight - (finalLeft - startLeft);
+    finalRight = pairTotal - finalLeft;
     setColWidthPx(th, finalLeft);
     setColWidthPx(rightTh, finalRight);
+  };
+  const swallowClick = (clickEvent) => {
+    clickEvent.preventDefault();
+    clickEvent.stopPropagation();
   };
   const onUp = () => {
     document.removeEventListener("mousemove", onMove);
     document.removeEventListener("mouseup", onUp);
     window.removeEventListener("blur", onUp);
-    handle.classList.remove("dragging");
+    // The click that follows mouseup must not select the row under the divider.
+    document.addEventListener("click", swallowClick, true);
+    setTimeout(
+      () => document.removeEventListener("click", swallowClick, true),
+      0,
+    );
+    if (wrap) wrap.classList.remove("col-resizing");
     _isResizing = !1;
     _colWidths["col" + i] = Math.round(finalLeft);
-    _colWidths["col" + rightIdx] = Math.round(finalRight);
+    if (!rightIsFlex) _colWidths["col" + rightIdx] = Math.round(finalRight);
     persistColWidths();
     applyColWidths();
     renderAccountFilters();
@@ -1951,34 +1970,48 @@ function beginColumnResize(table, th, i, handle, event) {
   document.addEventListener("mousemove", onMove);
   document.addEventListener("mouseup", onUp);
   window.addEventListener("blur", onUp);
-  handle.classList.add("dragging");
 }
-function wireColumnResizer(table, th, i) {
-  th.style.position = "relative";
-  const handle = document.createElement("div");
-  handle.className = "col-resizer";
-  handle.dataset.col = String(i);
-  handle.addEventListener("mousedown", (event) =>
-    beginColumnResize(table, th, i, handle, event),
+let _resizerBound = false;
+function columnEdgeAt(x, y) {
+  const table = document.querySelector(".accounts-table-card table");
+  if (!table || y < table.getBoundingClientRect().top) return null;
+  const ths = [...table.querySelectorAll("thead th[data-col]")].filter(
+    (th) => !th.hidden,
   );
-  th.appendChild(handle);
-  handle.addEventListener("dblclick", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    resetColWidths();
-  });
+  for (let i = 0; i < ths.length - 1; i++) {
+    if (Math.abs(x - ths[i].getBoundingClientRect().right) <= 4)
+      return {
+        th: ths[i],
+        i: ACCOUNT_COLUMNS.indexOf(ths[i].dataset.col),
+      };
+  }
+  return null;
 }
 function initColumnResizers() {
   const table = document.querySelector(".accounts-table-card table");
   if (!table) return;
-  const ths = table.querySelectorAll("thead th");
   applyColWidths();
-  ths.forEach((th, i) => {
-    if (i === ths.length - 1) return;
-    if (th.querySelector(".col-resizer")) return;
-    wireColumnResizer(table, th, i);
+  const wrap = table.closest(".table-wrap");
+  if (!wrap || _resizerBound) return;
+  _resizerBound = true;
+  // The vertical divider line itself is the drag target across header + body.
+  wrap.addEventListener("mousedown", (event) => {
+    if (event.button !== 0 || _isResizing) return;
+    const edge = columnEdgeAt(event.clientX, event.clientY);
+    if (edge) beginColumnResize(table, edge.th, edge.i, event);
+  });
+  wrap.addEventListener("dblclick", (event) => {
+    if (columnEdgeAt(event.clientX, event.clientY)) resetColWidths();
+  });
+  wrap.addEventListener("mousemove", (event) => {
+    if (_isResizing) return;
+    wrap.classList.toggle("near-col-edge", !!columnEdgeAt(event.clientX, event.clientY));
+  });
+  wrap.addEventListener("mouseleave", () => {
+    wrap.classList.remove("near-col-edge");
   });
 }
+// Maximize / restore: keep the table full width by resizing only the last column.
 window.addEventListener("resize", () => {
   applyColWidths();
   requestAnimationFrame(() => applyColWidths());

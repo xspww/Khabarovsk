@@ -1006,39 +1006,21 @@ tbody tr.active,tbody tr:hover {
   overflow:hidden!important;
   text-overflow:ellipsis!important
 }
-.col-resizer {
-  position:absolute!important;
-  right:0!important;
-  top:0!important;
-  width:8px!important;
-  height:100%!important;
-  cursor:col-resize!important;
-  z-index:3!important;
-  user-select:none!important;
-  touch-action:none!important
+/* No fake draggable-looking line at the container's right edge. */
+.accounts-table-card thead th.col-last,
+.accounts-table-card td.col-last {
+  border-right:0!important
 }
-.col-resizer:hover,.col-resizer.dragging {
+/* The vertical divider line itself is the drag handle. Keep its color
+   unchanged on hover/drag; only the cursor signals that it is draggable. */
+.table-wrap.near-col-edge {
+  cursor:col-resize!important
+}
+.table-wrap.col-resizing {
+  user-select:none!important
+}
+.table-wrap.col-resizing tbody tr:hover {
   background:transparent!important
-}
-.col-resizer::after {
-  content:"";
-  position:absolute;
-  right:0;
-  top:50%;
-  width:2px;
-  height:14px;
-  margin:0;
-  border-radius:999px;
-  background:transparent;
-  transform:translateY(-50%);
-  transition:background .16s ease
-}
-.accounts-table-card thead th:hover .col-resizer::after {
-  background:var(--surface-hover)
-}
-.col-resizer:hover::after,.col-resizer.dragging::after {
-  background:var(--accent-strong);
-  box-shadow:none
 }
 .accounts-table-card tbody tr {
   height:44px!important;

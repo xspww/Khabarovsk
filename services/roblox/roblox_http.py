@@ -53,6 +53,10 @@ def set_selected_roblox_version(version: str = "") -> None:
     _SELECTED_ROBLOX_VERSION.set(version)
 
 
+def get_selected_roblox_version() -> str:
+    return _SELECTED_ROBLOX_VERSION.get()
+
+
 def _roblox_version_exe(version: str) -> str:
     name = str(version or "").strip()
     if not name:
@@ -76,14 +80,22 @@ def _roblox_version_exe(version: str) -> str:
 
 
 def open_roblox_uri(uri: str) -> None:
-    """Open a Roblox URI, pinned to the selected version when one is set."""
-    exe = _roblox_version_exe(_SELECTED_ROBLOX_VERSION.get())
-    if exe:
+    """Open a Roblox URI, pinned to the selected version when one is set.
+
+    A pinned version that is missing or fails to start raises an error.
+    Falling back to the OS default handler would launch a different version
+    without telling the user.
+    """
+    selected = _SELECTED_ROBLOX_VERSION.get()
+    if selected:
+        exe = _roblox_version_exe(selected)
+        if not exe:
+            raise RuntimeError(f"Selected Roblox version is not installed: {selected}")
         try:
             subprocess.Popen([exe, uri], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            return
-        except Exception:
-            "intentional: ignore exception"
+        except Exception as exc:
+            raise RuntimeError(f"Could not start Roblox {selected}: {exc}") from exc
+        return
     try:
         os.startfile(uri)
     except Exception:

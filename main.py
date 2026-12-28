@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 import re
 import sys
-import threading
 import time
 from importlib import metadata as importlib_metadata
 from importlib import util as importlib_util
@@ -165,6 +164,10 @@ from services.app.app_version_check import cleanup_legacy_update_stage
 from services.app.discord_presence import DISCORD_PRESENCE
 from services.executor.executor_compatibility import ExecutorCompatibilityService
 from services.executor.executor_relauncher import ExecutorRelaunchService
+from services.executor.roblox_auto_update import (
+    ExecutorUpdateState,
+    RobloxAutoUpdateService,
+)
 from services.performance.performance_settings import (
     apply_graphics_settings_file,
     apply_performance_settings_file,
@@ -189,27 +192,7 @@ ROBLOX_INSTALLER = RobloxInstallManager(
 )
 
 
-class _ExecutorUpdateState:
-    def __init__(self) -> None:
-        self.resume_after_update = False
-        self.in_progress = ""
-
-    def set_resume(self, enabled: bool) -> None:
-        self.resume_after_update = bool(enabled)
-
-    def clear_resume(self) -> None:
-        self.resume_after_update = False
-
-    def begin(self, version: str) -> None:
-        self.in_progress = version
-
-    def finish(self, version: str) -> None:
-        if str(version or "").strip().lower() == self.in_progress:
-            self.in_progress = ""
-
-
-_EXECUTOR_UPDATE_LOCK = threading.RLock()
-_EXECUTOR_UPDATE = _ExecutorUpdateState()
+_EXECUTOR_UPDATE = ExecutorUpdateState()
 
 
 def _executor_auto_rejoin_wanted() -> bool:
@@ -345,55 +328,6 @@ def _stop_farm_for_update() -> None:
     _executor_wait_roblox_gone(30.0)
 
 
-def _start_update_attempt(
-    version: str, attempt: int
-) -> tuple[bool, bool, str]:
-    """Return (accepted, retry_after_kill, last_message)."""
-    try:
-        result = ROBLOX_INSTALLER.start_update_official(version)
-    except Exception as exc:
-        last_msg = str(exc)
-        flog_kv(
-            "EXECUTOR",
-            "auto_update_start_failed",
-            "warning",
-            error=exc,
-            attempt=attempt,
-        )
-        return False, False, last_msg
-    if isinstance(result, dict) and result.get("accepted"):
-        return True, False, ""
-    last_msg = str((result or {}).get("msg") or "install blocked")
-    flog_kv(
-        "EXECUTOR",
-        "auto_update_blocked_retry",
-        "warning",
-        msg=last_msg,
-        attempt=attempt,
-    )
-    return False, True, last_msg
-
-
-def _start_update_with_retries(version: str) -> tuple[bool, str]:
-    last_msg = ""
-    for attempt in range(1, 4):
-        accepted, retry_after_kill, last_msg = _start_update_attempt(
-            version, attempt
-        )
-        if accepted:
-            return True, ""
-        if not retry_after_kill:
-            time.sleep(5)
-            continue
-        try:
-            ProcessManager.kill_all_roblox_clients(wait_seconds=4.0)
-        except Exception:
-            "intentional: ignore exception"
-        _executor_wait_roblox_gone(15.0)
-        time.sleep(5)
-    return False, last_msg
-
-
 def _wait_install_job(timeout: float = 600.0) -> dict:
     # Wait for the install job (official CDN download + validate +
     # old-version cleanup) before rejoining on the new client.
@@ -436,58 +370,6 @@ def _finish_compatible_update(fresh: dict, resume: bool, version: str) -> None:
     flog_kv("EXECUTOR", "auto_update_done_staying_stopped", version=version)
 
 
-def _executor_auto_update_worker(latest: str, resume: bool) -> None:
-    normalized = str(latest or "").strip()
-    try:
-        flog_kv(
-            "EXECUTOR",
-            "auto_update_worker_started",
-            version=normalized,
-            resume=resume,
-        )
-        if resume:
-            _EXECUTOR_UPDATE.set_resume(True)
-        _stop_farm_for_update()
-        accepted, last_msg = _start_update_with_retries(normalized)
-        if not accepted:
-            flog_kv(
-                "EXECUTOR",
-                "auto_update_gave_up",
-                "warning",
-                msg=last_msg,
-                version=normalized,
-            )
-            _refresh_executor()
-            return
-        final_job = _wait_install_job()
-        if final_job.get("active"):
-            flog_kv(
-                "EXECUTOR", "auto_update_timeout", "warning", version=normalized
-            )
-            return
-        if not final_job.get("ok", True):
-            flog_kv(
-                "EXECUTOR",
-                "auto_update_job_failed",
-                "warning",
-                error=final_job.get("error") or final_job.get("msg"),
-                version=normalized,
-            )
-            _refresh_executor()
-            return
-        flog_kv(
-            "EXECUTOR",
-            "auto_update_done",
-            version=normalized,
-            removed_old_versions=final_job.get("removed_old_versions", ""),
-            msg=final_job.get("msg", ""),
-        )
-        _finish_compatible_update(_refresh_executor(), resume, normalized)
-    finally:
-        with _EXECUTOR_UPDATE_LOCK:
-            _EXECUTOR_UPDATE.finish(normalized)
-
-
 def _installed_roblox_versions() -> list[dict]:
     try:
         return ROBLOX_INSTALLER.list_installed()
@@ -495,57 +377,54 @@ def _installed_roblox_versions() -> list[dict]:
         return []
 
 
-def _needs_roblox_update(latest: str, installed: list[dict]) -> bool:
-    if not latest:
-        return False
-    if not installed:
-        return True
-    return any(
-        str(item.get("version") or "").strip().lower() != latest
-        for item in installed
-    )
+class _AutoUpdateOps:
+    """Real operations for RobloxAutoUpdateService (main.py wiring)."""
+
+    def cfg_get(self, key: str, default: Any = False) -> Any:
+        return cfg_mgr.get(key, default)
+
+    def list_installed(self) -> list[dict]:
+        return _installed_roblox_versions()
+
+    def is_job_active(self) -> bool:
+        return ROBLOX_INSTALLER.is_job_active()
+
+    def start_update(self, version: str) -> dict:
+        return ROBLOX_INSTALLER.start_update_official(version)
+
+    def kill_roblox(self) -> None:
+        ProcessManager.kill_all_roblox_clients(wait_seconds=4.0)
+
+    def wait_roblox_gone(self, timeout: float) -> bool:
+        return _executor_wait_roblox_gone(timeout)
+
+    def stop_farm(self) -> None:
+        _stop_farm_for_update()
+
+    def wait_job(self, timeout: float = 600.0) -> dict:
+        return _wait_install_job(timeout)
+
+    def refresh_executor(self) -> dict:
+        return _refresh_executor()
+
+    def resume_farm(self, reason: str) -> bool:
+        return _executor_resume_farm(reason)
+
+    def finish_success(self, resume: bool, normalized: str) -> None:
+        _finish_compatible_update(_refresh_executor(), resume, normalized)
+
+    def is_farm_running(self) -> bool:
+        return bool(getattr(farm, "running", False))
+
+    def log(self, event: str, **fields: Any) -> None:
+        flog_kv("EXECUTOR", event, **fields)
 
 
-def _begin_auto_update(latest: str, normalized: str) -> None:
-    with _EXECUTOR_UPDATE_LOCK:
-        if (
-            latest == _EXECUTOR_UPDATE.in_progress
-            and ROBLOX_INSTALLER.is_job_active()
-        ):
-            return
-        if _EXECUTOR_UPDATE.in_progress:
-            return
-        _EXECUTOR_UPDATE.begin(latest)
-        # Resume only if the farm was running or was paused by the monitor.
-        # A manually stopped farm must stay stopped (a poll must never
-        # start the farm on its own).
-        resume = (
-            bool(getattr(farm, "running", False))
-            or _EXECUTOR_UPDATE.resume_after_update
-        )
-    # Heavy stop/download work must not block the tracker poll thread.
-    threading.Thread(
-        target=_executor_auto_update_worker,
-        args=(normalized, resume),
-        name="ExecutorAutoUpdate",
-        daemon=True,
-    ).start()
+_AUTO_UPDATE = RobloxAutoUpdateService(_AutoUpdateOps(), state=_EXECUTOR_UPDATE)
 
 
 def _maybe_start_auto_update(event: str, payload: dict) -> bool:
-    latest = str(payload.get("latest_version") or "").strip().lower()
-    auto_update = bool(cfg_mgr.get("roblox_auto_update_enabled", False))
-    installed = _installed_roblox_versions()
-    needs_update = _needs_roblox_update(latest, installed)
-    if not (
-        auto_update
-        and needs_update
-        and event not in {"api_error", "disabled"}
-    ):
-        return False
-    normalized = str(payload.get("latest_version") or "").strip()
-    _begin_auto_update(latest, normalized)
-    return True
+    return _AUTO_UPDATE.maybe_start(event, payload)
 
 
 def _executor_hold_detail(payload: dict) -> str:

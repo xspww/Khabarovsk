@@ -13,7 +13,6 @@ from runtime.maintenance.maintenance_lua_timeout import emit_lua_wait_timeout_re
 from runtime.maintenance.maintenance_performance import _apply_cpu_limiter_for_bound_process
 from runtime.maintenance.maintenance_verify import clear_verify_suspicion, handle_watchdog_verify
 from runtime.maintenance.maintenance_watchdog_actions import (
-    handle_disconnect_dialog_rejoin,
     handle_frozen_recovery_signal,
     handle_memory_pressure_rejoin,
     log_memory_pressure_hold,
@@ -22,11 +21,8 @@ from services.guards.captcha_guard import CAPTCHA_REASON
 from services.process.process_service import ProcessManager, ProcessService
 from services.guards.verify_guard import LOCKED_REASON, RECOVERY_REASON
 
-_UNSTABLE_STATES = frozenset({"suspect_frozen", "frozen", "reconnecting", "teleporting"})
-_LOADING_STATES = frozenset({"loading", "reconnecting", "teleporting"})
+_LOADING_STATES = frozenset({"loading"})
 _ALIVE_STATES = frozenset({"alive", "idle"})
-_DIALOG_REJOIN_ACTIONS = frozenset({"rejoin", "conditional_rejoin"})
-_FAST_HOLD_ERROR_CODES = frozenset({"267", "268", "273", "277", "279"})
 
 
 def _first_time(*values: Any) -> float:
@@ -84,13 +80,9 @@ class _WatchdogConfig(NamedTuple):
     loading_grace: float
     cpu_low: float
     startup_grace: float
-    popup_scan_interval: float
-    popup_scan_max_parallel: int
-    popup_enabled: bool
     memory_guard_enabled: bool
     memory_guard_mb: float
     memory_guard_hold: float
-    connection_hold: float
 
 
 class _WatchdogContext(NamedTuple):
@@ -109,13 +101,6 @@ class _WatchSnapshot(NamedTuple):
     in_game_for: float
     last_activity: float
     recovery_inflight: bool
-    old_state: str
-
-
-class _PopupFlags(NamedTuple):
-    popup_periodic_allowed: bool
-    lua_waiting_popup_allowed: bool
-    inspect_ui: bool
 
 
 class _LivenessEvent(NamedTuple):
@@ -123,8 +108,6 @@ class _LivenessEvent(NamedTuple):
     score: float
     validation: dict[str, Any]
     reason_key: str
-    dialog: dict[str, Any]
-    log_evidence: dict[str, Any]
     cpu: float
     ram: float
     windows: int
@@ -133,11 +116,6 @@ class _LivenessEvent(NamedTuple):
 class _PressureState(NamedTuple):
     hold: dict[str, Any] | None
     rejoin: dict[str, Any] | None
-
-
-class _LoadingOutcome(NamedTuple):
-    dialog_rejoin: dict[str, Any] | None
-    skip: bool
 
 
 def _joining_snapshot(acc: Account, now: float) -> _JoiningSnapshot:
@@ -229,28 +207,6 @@ def _apply_failed_live_rebind(acc: Account) -> None:
         acc.last_activity_reason = "failed_live_session_rebind"
 
 
-def _popup_cursor(value: Any, count: int) -> int:
-    try:
-        cursor = int(value or 0)
-    except Exception:
-        cursor = 0
-    return cursor % count
-
-
-def _popup_last_batch(value: Any) -> float:
-    try:
-        return float(value or 0.0)
-    except Exception:
-        return 0.0
-
-
-def _popup_parallel_count(max_parallel: Any) -> int:
-    try:
-        return max(1, int(max_parallel or 1))
-    except Exception:
-        return 1
-
-
 def _cfg_float(cfg: dict, key: str, default: float, minimum: float | None = None) -> float:
     try:
         value = float(cfg.get(key, default) or default)
@@ -261,14 +217,6 @@ def _cfg_float(cfg: dict, key: str, default: float, minimum: float | None = None
     return max(minimum, value)
 
 
-def _cfg_int(cfg: dict, key: str, default: int, minimum: int = 1) -> int:
-    try:
-        value = int(float(cfg.get(key, default) or default))
-    except Exception:
-        value = default
-    return max(minimum, value)
-
-
 def _watchdog_config(cfg: dict) -> _WatchdogConfig:
     hold_sec = _cfg_float(cfg, "watchdog_hold_time", 60.0, 5.0)
     return _WatchdogConfig(
@@ -276,14 +224,10 @@ def _watchdog_config(cfg: dict) -> _WatchdogConfig:
         activity_timeout=_cfg_float(cfg, "watchdog_activity_timeout", 180.0, hold_sec),
         loading_grace=_cfg_float(cfg, "watchdog_loading_grace", 90.0, 30.0),
         cpu_low=_cfg_float(cfg, "watchdog_cpu_low", 0.9),
-        startup_grace=_cfg_float(cfg, "popup_startup_grace_seconds", 8.0, 0.0),
-        popup_scan_interval=_cfg_float(cfg, "popup_scan_interval_seconds", 30.0, 5.0),
-        popup_scan_max_parallel=_cfg_int(cfg, "popup_scan_max_parallel", 2, 1),
-        popup_enabled=bool(cfg.get("popup_disconnected_enabled", True)),
+        startup_grace=_cfg_float(cfg, "watchdog_startup_grace_seconds", 8.0, 0.0),
         memory_guard_enabled=bool(cfg.get("roblox_memory_guard_enabled", True)),
         memory_guard_mb=_cfg_float(cfg, "roblox_memory_guard_mb", 6144.0, 512.0),
         memory_guard_hold=_cfg_float(cfg, "roblox_memory_guard_hold_seconds", 30.0, 5.0),
-        connection_hold=_cfg_float(cfg, "connection_error_hold_time", 3.0, 1.0),
     )
 
 
@@ -309,70 +253,12 @@ def _account_watch_snapshot(acc: Account, now: float, lua_required_now: bool) ->
             in_game_for=now - started,
             last_activity=last_activity,
             recovery_inflight=acc.recovery_inflight,
-            old_state=acc.liveness_state,
         )
-
-
-def _popup_candidate_age(acc: Account, now: float, lua_required_now: bool) -> tuple[bool, float | None]:
-    with acc._lock:
-        state = acc.state
-        if not acc.pid:
-            return False, None
-        lua_waiting = _is_lua_waiting(state, acc.recovery_status, lua_required_now)
-        if state == AccountState.IN_GAME:
-            started = _first_time(acc.in_game_since, now)
-        elif lua_waiting:
-            started = _first_time(acc.last_state_change_at, acc.last_launch_at, now)
-        else:
-            return False, None
-    return lua_waiting, now - started
-
-
-def _popup_candidates(accounts: list[Account], ctx: _WatchdogContext) -> tuple[list[str], list[str]]:
-    lua_waiting: list[str] = []
-    regular: list[str] = []
-    for candidate in accounts:
-        is_lua, age = _popup_candidate_age(candidate, ctx.now, ctx.lua_required_now)
-        if age is None or age < ctx.config.startup_grace:
-            continue
-        if is_lua:
-            lua_waiting.append(candidate._config_username)
-        else:
-            regular.append(candidate._config_username)
-    return lua_waiting, regular
-
-
-def _popup_scan_interval(cfg: dict, popup_interval: float, lua_waiting: list[str]) -> float:
-    if not lua_waiting:
-        return popup_interval
-    try:
-        lua_scan_interval = float(cfg.get("lua_captcha_scan_interval_seconds", 5.0) or 5.0)
-    except Exception:
-        lua_scan_interval = 5.0
-    return min(popup_interval, max(2.0, lua_scan_interval))
 
 
 def _watchdog_missing(worker: Any) -> None:
     if worker:
         worker.handle_missing_bound_process("maintenance_pid_missing")
-
-
-def _watchdog_inspect_ui(popup_enabled: bool, popup_periodic_allowed: bool, old_state: str) -> bool:
-    if not popup_enabled:
-        return False
-    return popup_periodic_allowed or old_state in _UNSTABLE_STATES
-
-
-def _popup_flags(
-    popup_enabled: bool,
-    popup_key: str,
-    popup_batch_keys: set[str],
-    lua_waiting_scan_keys: set[str],
-    old_state: str,
-) -> _PopupFlags:
-    periodic = bool(popup_enabled and popup_key in popup_batch_keys)
-    lua_allowed = popup_key in lua_waiting_scan_keys
-    return _PopupFlags(periodic, lua_allowed, _watchdog_inspect_ui(popup_enabled, periodic, old_state))
 
 
 def _liveness_event(liveness: dict[str, Any]) -> _LivenessEvent:
@@ -382,25 +268,10 @@ def _liveness_event(liveness: dict[str, Any]) -> _LivenessEvent:
         score=_as_float(liveness.get("score")),
         validation=validation,
         reason_key=_as_text(liveness.get("reason_key"), "watchdog_timeout"),
-        dialog=liveness.get("dialog") or {},
-        log_evidence=liveness.get("log_evidence") or {},
         cpu=_as_float(validation.get("cpu")),
         ram=_as_float(validation.get("ram_mb")),
         windows=_as_int(validation.get("windows")),
     )
-
-
-def _log_log_evidence(acc: Account, pid: int, log_evidence: dict[str, Any]) -> None:
-    if log_evidence.get("matched"):
-        flog_kv(
-            "WATCHDOG",
-            "roblox_log_evidence",
-            account=acc.display_name,
-            pid=pid,
-            error_code=log_evidence.get("error_code", ""),
-            confidence=log_evidence.get("confidence", 0.0),
-            source=log_evidence.get("source", "roblox_log"),
-        )
 
 
 def _log_liveness_change(acc: Account, pid: int, old_state: str, event: _LivenessEvent) -> None:
@@ -473,47 +344,7 @@ def _update_liveness_locked(
 def _should_clear_alive(pressure: _PressureState, event: _LivenessEvent) -> bool:
     if pressure.hold or pressure.rejoin:
         return False
-    return event.state in _ALIVE_STATES and event.score >= 4.0
-
-
-def _dialog_rejoin_ready(ctx: _WatchdogContext, event: _LivenessEvent) -> bool:
-    dialog = event.dialog
-    return bool(
-        event.state == "reconnecting"
-        and ctx.config.popup_enabled
-        and dialog.get("matched")
-        and dialog.get("recovery_allowed")
-        and _as_text(dialog.get("action"), "rejoin") in _DIALOG_REJOIN_ACTIONS
-    )
-
-
-def _reconnect_hold(acc: Account, ctx: _WatchdogContext, dialog: dict[str, Any]) -> tuple[float, float]:
-    error_code = _as_text(dialog.get("error_code"))
-    dialog_hold = 1.0 if error_code in _FAST_HOLD_ERROR_CODES else ctx.config.connection_hold
-    if not acc.liveness_suspect_since:
-        acc.liveness_suspect_since = ctx.now
-        return 0.0, dialog_hold
-    return ctx.now - acc.liveness_suspect_since, dialog_hold
-
-
-def _dialog_rejoin_payload(acc: Account, event: _LivenessEvent, reconnecting_for: float) -> dict[str, Any]:
-    dialog = event.dialog
-    return {
-        "runtime_generation": acc.runtime_generation,
-        "session_id": acc.session_id,
-        "launch_nonce": acc.launch_nonce,
-        "transaction_id": acc.rejoin_transaction_id,
-        "reason_key": event.reason_key or _as_text(dialog.get("reason_key"), "connection_error"),
-        "detail": _as_text(dialog.get("detail")),
-        "error_code": _as_text(dialog.get("error_code")),
-        "action": _as_text(dialog.get("action"), "rejoin"),
-        "popup_confidence": _as_float(dialog.get("popup_confidence", dialog.get("confidence", 0.0))),
-        "disconnect_category": _as_text(dialog.get("disconnect_category")),
-        "visual_disconnect": bool(dialog.get("visual_disconnect", False)),
-        "evidence_source": _as_text(dialog.get("evidence_source")),
-        "visual_evidence_source": _as_text(dialog.get("visual_evidence_source")),
-        "reconnecting_for": reconnecting_for,
-    }
+    return event.state in _ALIVE_STATES
 
 
 def _update_suspect(acc: Account, now: float) -> float:
@@ -583,7 +414,8 @@ class MaintenanceLivenessMixin:
             return
         if pid_live and _lua_wait_still_pending(snapshot, lua_required_now):
             return
-        if pid_live:
+        if pid_live and lua_required_now:
+            # Without Lua a live PID is not proof of being in-game.
             self._signal_launch_success(acc, snapshot, "stale_joining_recovered")
             return
         _log_stale_joining(acc, snapshot)
@@ -717,36 +549,12 @@ class MaintenanceLivenessMixin:
             expected_transaction_id=transaction_id,
         )
 
-    def _popup_periodic_scan_batch(self, now: float, candidate_keys: list, interval: float, max_parallel: int) -> set:
-        if not candidate_keys:
-            self._popup_scan_cursor = 0
-            return set()
-
-        cursor = _popup_cursor(getattr(self, "_popup_scan_cursor", 0), len(candidate_keys))
-        last_batch_at = _popup_last_batch(getattr(self, "_last_popup_batch_at", 0.0))
-        if last_batch_at and (now - last_batch_at) < interval:
-            return set()
-
-        count = min(_popup_parallel_count(max_parallel), len(candidate_keys))
-        selected = [candidate_keys[(cursor + offset) % len(candidate_keys)] for offset in range(count)]
-        self._popup_scan_cursor = (cursor + count) % len(candidate_keys)
-        self._last_popup_batch_at = now
-
-        popup_scan_at = getattr(self, "_last_popup_scan_at", None)
-        if popup_scan_at is None:
-            popup_scan_at = {}
-            self._last_popup_scan_at = popup_scan_at
-        for key in selected:
-            popup_scan_at[key] = now
-        return set(selected)
-
     def _scan_liveness_watchdog(self):
         if not self._cfg.get("watchdog_enabled", True):
             return
         ctx = self._watchdog_context()
-        popup_batch_keys, lua_waiting_scan_keys = self._watchdog_popup_batch(ctx)
         for acc in self._accounts:
-            self._watchdog_one_account(acc, ctx, popup_batch_keys, lua_waiting_scan_keys)
+            self._watchdog_one_account(acc, ctx)
 
     def _watchdog_context(self) -> _WatchdogContext:
         return _WatchdogContext(
@@ -756,29 +564,7 @@ class MaintenanceLivenessMixin:
             lua_required_now=lua_liveness_required(self._cfg),
         )
 
-    def _watchdog_popup_batch(self, ctx: _WatchdogContext) -> tuple[set[str], set[str]]:
-        popup_scan_at = getattr(self, "_last_popup_scan_at", None)
-        if popup_scan_at is None:
-            self._last_popup_scan_at = {}
-        if not ctx.config.popup_enabled:
-            return set(), set()
-        lua_waiting, regular = _popup_candidates(self._accounts, ctx)
-        scan_interval = _popup_scan_interval(self._cfg, ctx.config.popup_scan_interval, lua_waiting)
-        batch = self._popup_periodic_scan_batch(
-            ctx.now,
-            lua_waiting + regular,
-            scan_interval,
-            ctx.config.popup_scan_max_parallel,
-        )
-        return batch, set(lua_waiting).intersection(batch)
-
-    def _watchdog_one_account(
-        self,
-        acc: Account,
-        ctx: _WatchdogContext,
-        popup_batch_keys: set[str],
-        lua_waiting_scan_keys: set[str],
-    ) -> None:
+    def _watchdog_one_account(self, acc: Account, ctx: _WatchdogContext) -> None:
         snap = _account_watch_snapshot(acc, ctx.now, ctx.lua_required_now)
         if snap is None:
             return
@@ -788,13 +574,6 @@ class MaintenanceLivenessMixin:
             return
         if snap.in_game_for < ctx.config.startup_grace and not snap.recovery_inflight:
             return
-        flags = _popup_flags(
-            ctx.config.popup_enabled,
-            acc._config_username,
-            popup_batch_keys,
-            lua_waiting_scan_keys,
-            snap.old_state,
-        )
         liveness = ProcessManager.assess_liveness(
             snap.pid,
             previous_cpu=snap.previous_cpu,
@@ -804,12 +583,9 @@ class MaintenanceLivenessMixin:
             in_game_for=snap.in_game_for,
             loading_grace=ctx.config.loading_grace,
             cpu_threshold=ctx.config.cpu_low,
-            inspect_ui=flags.inspect_ui,
-            ui_sample_count=2 if flags.lua_waiting_popup_allowed else None,
         )
         event = _liveness_event(liveness)
-        _log_log_evidence(acc, snap.pid, event.log_evidence)
-        if flags.inspect_ui and self._watchdog_guard_popups(acc, snap.pid):
+        if self._watchdog_guard_challenges(acc, snap.pid):
             return
         if event.state == "missing":
             _watchdog_missing(worker)
@@ -818,7 +594,7 @@ class MaintenanceLivenessMixin:
             return
         self._watchdog_apply_liveness(acc, ctx, snap, event, worker)
 
-    def _watchdog_guard_popups(self, acc: Account, pid: int) -> bool:
+    def _watchdog_guard_challenges(self, acc: Account, pid: int) -> bool:
         try:
             from runtime.maintenance.captcha_detector import inspect_captcha_window
 
@@ -850,16 +626,14 @@ class MaintenanceLivenessMixin:
         worker: Any,
     ) -> None:
         inactive_for = max(0.0, ctx.now - snap.last_activity)
-        outcome = _LoadingOutcome(None, False)
         with acc._lock:
             pressure = _update_liveness_locked(acc, ctx, snap, event)
             if _should_clear_alive(pressure, event):
                 self._clear_disconnect_on_alive(acc, ctx, event)
                 return
             if event.state in _LOADING_STATES:
-                outcome = self._apply_loading_state(acc, ctx, snap, event)
-                if outcome.skip:
-                    return
+                self._apply_loading_state(acc, event)
+                return
             if snap.recovery_inflight:
                 acc.liveness_suspect_since = 0.0
                 return
@@ -873,7 +647,6 @@ class MaintenanceLivenessMixin:
             inactive_for,
             suspect_for,
             pressure,
-            outcome.dialog_rejoin,
         )
 
     def _clear_disconnect_on_alive(self, acc: Account, ctx: _WatchdogContext, event: _LivenessEvent) -> None:
@@ -888,38 +661,9 @@ class MaintenanceLivenessMixin:
         acc.last_activity_reason = f"liveness:{event.state}"
         acc.liveness_suspect_since = 0.0
 
-    def _apply_loading_state(
-        self,
-        acc: Account,
-        ctx: _WatchdogContext,
-        snap: _WatchSnapshot,
-        event: _LivenessEvent,
-    ) -> _LoadingOutcome:
-        if not _dialog_rejoin_ready(ctx, event):
-            acc.liveness_suspect_since = 0.0
-            self._mark_verified(acc, event.state)
-            return _LoadingOutcome(None, True)
-        reconnecting_for, dialog_hold = _reconnect_hold(acc, ctx, event.dialog)
-        acc.last_watchdog_classification = "disconnect_dialog_hold"
-        acc.last_activity_reason = f"dialog:{event.reason_key}"
-        if reconnecting_for < dialog_hold or snap.recovery_inflight:
-            self._set_disconnect_status(acc, event)
-            self._mark_verified(acc, event.state)
-            return _LoadingOutcome(None, True)
-        payload = _dialog_rejoin_payload(acc, event, reconnecting_for)
+    def _apply_loading_state(self, acc: Account, event: _LivenessEvent) -> None:
         acc.liveness_suspect_since = 0.0
-        acc.last_watchdog_classification = "disconnect_dialog_rejoin"
-        acc.liveness_state = "reconnecting"
         self._mark_verified(acc, event.state)
-        return _LoadingOutcome(payload, False)
-
-    def _set_disconnect_status(self, acc: Account, event: _LivenessEvent) -> None:
-        self._set_recovery_status(
-            acc,
-            status="disconnect_detected",
-            reason=event.reason_key or _as_text(event.dialog.get("reason_key"), "connection_error"),
-            inflight=False,
-        )
 
     def _mark_verified(self, acc: Account, state: str) -> None:
         self._state_mgr.set_binding_status(acc, "verified", reason=f"liveness:{state}")
@@ -934,16 +678,12 @@ class MaintenanceLivenessMixin:
         inactive_for: float,
         suspect_for: float,
         pressure: _PressureState,
-        dialog_rejoin: dict[str, Any] | None,
     ) -> None:
         if pressure.rejoin:
             handle_memory_pressure_rejoin(self, acc, snap.pid, pressure.rejoin)
             return
         if pressure.hold:
             log_memory_pressure_hold(acc, snap.pid, pressure.hold, ctx.config.memory_guard_hold)
-            return
-        if dialog_rejoin:
-            handle_disconnect_dialog_rejoin(self, acc, snap.pid, dialog_rejoin)
             return
         if inactive_for < ctx.config.activity_timeout or suspect_for < ctx.config.hold_sec:
             return

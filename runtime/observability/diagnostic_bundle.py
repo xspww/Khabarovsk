@@ -36,15 +36,11 @@ SAFE_CONFIG_KEYS = (
     "recovery_storm_min_spacing_seconds",
     "recovery_storm_jitter_seconds",
     "recovery_storm_outage_backoff_seconds",
-    "recovery_confidence_threshold",
     "runtime_invariant_monitor_enabled",
     "runtime_invariant_suppress_seconds",
     "orphan_sweeper_enabled",
     "orphan_sweeper_kill_enabled",
     "orphan_sweeper_min_confidence",
-    "popup_disconnected_enabled",
-    "popup_scan_interval_seconds",
-    "popup_scan_max_parallel",
     "multi_roblox_enabled",
 )
 

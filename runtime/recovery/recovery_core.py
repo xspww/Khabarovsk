@@ -71,8 +71,8 @@ class RecoveryCoreMixin:
         )
         self._runtime_orchestrator.bind_recovery(self)
         self._account_runtime = self._runtime_orchestrator.account_runtime
-        self._duplicate_window = max(1.0, float(cfg.get("recovery_duplicate_window", 8) or 8))
-        self._recovery_dedupe = RecoveryDedupeTracker(float(cfg.get("recovery_dedupe_window_seconds", 3) or 3))
+        self._duplicate_window = min(3.0, max(1.0, float(cfg.get("recovery_duplicate_window", 8) or 8)))
+        self._recovery_dedupe = RecoveryDedupeTracker(min(1.5, float(cfg.get("recovery_dedupe_window_seconds", 3) or 3)))
         self._recovery_gate = RecoveryGate(
             owner=self._owner_registry,
             dedupe=self._recovery_dedupe,

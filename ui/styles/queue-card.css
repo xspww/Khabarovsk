@@ -314,16 +314,13 @@
   flex: 1 1 320px;
 }
 
-/* Nested sub-rows (Popup Detector, CPU Limiter) follow the same guide. */
-#popup-disconnected-controls .queue-row-stack,
+/* Nested sub-rows (CPU Limiter) follow the same guide. */
 #cpu-controls .queue-row-stack{
   position: relative;
 }
-#popup-disconnected-controls .queue-row-stack > .queue-row-copy,
 #cpu-controls .queue-row-stack > .queue-row-copy{
   padding-left: 20px;
 }
-#popup-disconnected-controls .queue-row-stack::after,
 #cpu-controls .queue-row-stack::after{
   content: "";
   position: absolute;
@@ -333,9 +330,6 @@
   width: 1px;
   border-radius: 999px;
   background: var(--surface-hover);
-}
-#popup-disconnected-controls .queue-row:first-child::before{
-  display: block;
 }
 
 .queue-row .toggle-row{
@@ -712,15 +706,6 @@ body[data-game-mode="shared"] #accounts-table .game-cell{cursor:default}
 #autoclose-controls .input{
   width: 200px;
   max-width: 40vw;
-}
-
-/* ── Popup Detector sub-rows: one setting per row, guided like the rest ── */
-#popup-disconnected-controls{
-  display: grid;
-  gap: 0;
-}
-#popup-disconnected-controls[hidden]{
-  display: none;
 }
 
 /* ── Executor path: input + Browse need breathing room (was stacked with no gap) ── */

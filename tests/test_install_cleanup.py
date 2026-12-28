@@ -3,7 +3,12 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from services.roblox.roblox_install_manager import RobloxInstallManager
+from services.roblox.roblox_install_manager import (
+    REQUIRED_INSTALL_DIRS,
+    ROBLOX_EXE,
+    RobloxInstallManager,
+    _install_status_payload,
+)
 
 
 def _mgr():
@@ -46,6 +51,56 @@ class TestRemoveOldVersions(unittest.TestCase):
             mgr._safe_roblox_root = lambda _p: True  # type: ignore[method-assign]
             self.assertEqual(mgr.remove_old_versions("version-new", roots=[root]), 1)
             self.assertTrue((versions / "Version-New").is_dir())
+
+
+def _make_install(version_dir: Path, *, complete: bool) -> None:
+    version_dir.mkdir(parents=True, exist_ok=True)
+    (version_dir / ROBLOX_EXE).write_text("x")
+    if not complete:
+        return
+    (version_dir / "AppSettings.xml").write_text("<Settings/>")
+    for name in REQUIRED_INSTALL_DIRS:
+        (version_dir / name).mkdir(parents=True, exist_ok=True)
+
+
+class TestInstalledDetection(unittest.TestCase):
+    def test_partial_install_not_listed_and_not_up_to_date(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Roblox"
+            new_name = "version-" + "a" * 32
+            _make_install(root / "Versions" / new_name, complete=False)
+            mgr = _mgr()
+            mgr.roblox_roots = lambda: [root]  # type: ignore[method-assign]
+            self.assertEqual(mgr.list_installed(), [])
+            installed = mgr.detect_installed()
+            self.assertFalse(installed["installed"])
+            payload = _install_status_payload(
+                installed, {"version": new_name, "checked_at": 1.0}, [], {}, "", False
+            )
+            self.assertFalse(payload["installed_up_to_date"])
+
+    def test_complete_install_listed(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Roblox"
+            new_name = "version-" + "b" * 32
+            _make_install(root / "Versions" / new_name, complete=True)
+            mgr = _mgr()
+            mgr.roblox_roots = lambda: [root]  # type: ignore[method-assign]
+            versions = [item["version"] for item in mgr.list_installed()]
+            self.assertEqual(versions, [new_name])
+
+    def test_cleanup_partial_install_only_removes_new_folder(self):
+        with TemporaryDirectory() as tmp:
+            new_dir = Path(tmp) / "version-new"
+            new_dir.mkdir()
+            (new_dir / ROBLOX_EXE).write_text("x")
+            mgr = _mgr()
+            mgr._cleanup_partial_install(new_dir, existed=False)
+            self.assertFalse(new_dir.exists())
+            old_dir = Path(tmp) / "version-old"
+            old_dir.mkdir()
+            mgr._cleanup_partial_install(old_dir, existed=True)
+            self.assertTrue(old_dir.exists())
 
 
 class TestManagerSurface(unittest.TestCase):

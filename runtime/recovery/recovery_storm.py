@@ -61,10 +61,10 @@ def _storm_due(
     net_online: bool,
     next_due_at: float,
 ) -> tuple[float, str, float]:
-    max_active = max(1, _int(cfg, "recovery_storm_max_active", 3))
-    spacing = max(0.0, _float(cfg, "recovery_storm_min_spacing_seconds", 5.0))
-    jitter_window = max(0.0, _float(cfg, "recovery_storm_jitter_seconds", 3.0))
-    outage_backoff = max(0.0, _float(cfg, "recovery_storm_outage_backoff_seconds", 30.0))
+    max_active = max(1, min(5, _int(cfg, "recovery_storm_max_active", 3)))
+    spacing = min(2.0, max(0.0, _float(cfg, "recovery_storm_min_spacing_seconds", 5.0)))
+    jitter_window = min(1.0, max(0.0, _float(cfg, "recovery_storm_jitter_seconds", 3.0)))
+    outage_backoff = min(15.0, max(0.0, _float(cfg, "recovery_storm_outage_backoff_seconds", 30.0)))
     due_at = now + requested
     reason_key = "normal"
     if not net_online and outage_backoff > requested:

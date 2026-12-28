@@ -69,8 +69,6 @@ class ProcessManager:
     HIGH_CONFIDENCE = 75.0
     MEDIUM_CONFIDENCE = 45.0
 
-    classify_disconnect_dialog_texts = classmethod(_windows.classify_disconnect_dialog_texts)
-
     _same_windows_user = staticmethod(_processes._same_windows_user)
     get_process_identity = classmethod(_processes.get_process_identity)
     claim_pid_owner = classmethod(_processes.claim_pid_owner)
@@ -114,11 +112,7 @@ class ProcessManager:
     hide_roblox_windows = classmethod(_windows.hide_roblox_windows)
     show_roblox_windows = classmethod(_windows.show_roblox_windows)
     is_not_responding = classmethod(_windows.is_not_responding)
-    inspect_disconnect_dialog = classmethod(_windows.inspect_disconnect_dialog)
-    detect_connection_error = classmethod(_windows.detect_connection_error)
-    _get_pid_window_rect = classmethod(_windows._get_pid_window_rect)
-    _capture_pid_window_image = classmethod(_windows._capture_pid_window_image)
-    _inspect_disconnect_dialog_visual = classmethod(_windows._inspect_disconnect_dialog_visual)
+    focus_pid_window = classmethod(_windows.focus_pid_window)
 
     parse_vip_link = staticmethod(_launch_service.parse_vip_link)
     build_launch_url = classmethod(_launch_service.build_launch_url)

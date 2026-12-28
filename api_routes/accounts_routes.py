@@ -744,14 +744,6 @@ async def _api_set_accounts(ctx: ApiContext, request: Request) -> dict[str, Any]
     return {"ok": True, "count": count, "store": "AccountData.json"}
 
 
-def _api_export_accounts(ctx: ApiContext) -> dict[str, Any]:
-    return {
-        "ok": True,
-        "accounts": _account_data_api_records(ctx),
-        "path": ACCOUNT_STORE.path,
-    }
-
-
 def _import_lines(lines: Any) -> list[str]:
     if isinstance(lines, str):
         return [line.strip() for line in lines.splitlines() if line.strip()]
@@ -1664,10 +1656,6 @@ def _register_accounts_read(app, ctx: ApiContext) -> None:
     @app.post("/api/accounts")
     async def api_set_accounts(request: Request):
         return await _api_set_accounts(ctx, request)
-
-    @app.get("/api/accounts/export")
-    def api_export_accounts():
-        return _api_export_accounts(ctx)
 
     @app.post("/api/accounts/import")
     async def api_import_accounts(request: Request):

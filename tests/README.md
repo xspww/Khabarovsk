@@ -15,7 +15,9 @@ Run `python -m unittest discover -s tests`. CI runs `compileall` and then this c
 | `test_lua_hardening.py` | Lua helper path fragility. | `lua/run_in_executor.lua`, `api_routes/lua_routes.py`. |
 | `test_cookie_verdict.py` | Cookie-verdict mapping (pure, no store). | `services/roblox/roblox_validation.py`. |
 | `test_desktop_executors.py` | Stdlib executor lazy-import regression (Qt/shiboken). | `desktop/webview_window.py`. |
-| `test_install_cleanup.py` | Old-version cleanup (filesystem, no Roblox). | `services/roblox/roblox_install_manager.py`. |
+| `test_install_cleanup.py` | Old-version cleanup and partial-install detection (filesystem, no Roblox). | `services/roblox/roblox_install_manager.py`. |
+| `test_roblox_version_pin.py` | START version-pin handling and pinned URI launch behavior. | `api_routes/runtime_routes.py`, `services/roblox/roblox_http.py`. |
+| `test_auto_update_resume.py` | Roblox auto-update failure resume, timeout resume, and repeat-loop guard (fake ops, no threads). | `services/executor/roblox_auto_update.py` (wired from `main.py`). |
 | `test_launch_target.py` | Launch-target builder branches. | `services/roblox/roblox_launch_service.py`. |
 | `test_process_backend_wiring.py` | Binder seam: every bound name resolves (AST + import). | `services/process/process_backend.py`. |
 | `test_recovery_seam.py` | Recovery seam narrowness (router works through 7 actions). | `runtime/recovery/recovery_seam.py`, `runtime/recovery/recovery_signal_router.py`. |

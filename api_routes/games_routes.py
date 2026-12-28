@@ -81,13 +81,10 @@ def _rejoin_changed_targets(
         result = rejoin_changed_game_targets(ctx.farm, before, ctx.cfg_mgr)
     except Exception:
         return [], []
-    if isinstance(result, dict):
-        return (
-            list(result.get("rejoined") or []),
-            list(result.get("stopped") or []),
-        )
-    # Backward-compatible shape for older implementations.
-    return list(result or []), []
+    return (
+        list(result.get("rejoined") or []),
+        list(result.get("stopped") or []),
+    )
 
 
 def _apply_game_update(

@@ -33,7 +33,7 @@ _ALLOWED_CONFIG_KEYS = {
     "roblox_auto_update_enabled", "executor_relaunch_enabled",
     "executor_path_volt", "executor_path_potassium", "executor_path_real", "executor_path_madium",
     "crash_timeout", "heartbeat_timeout", "launch_verify_window", "login_warmup_delay",
-    "anti_spam_window", "launch_rate_interval", "account_switch_cooldown",
+    "launch_rate_interval", "account_switch_cooldown",
     "queue_delay_seconds", "max_concurrent_accounts",
     "lua_enabled", "lua_timeout_seconds",
     "game_private_server_url", "game_place_id",
@@ -47,7 +47,6 @@ _ALLOWED_CONFIG_KEYS = {
     "network_check_interval", "network_debounce",
     "queue_timeout", "cooldown_after_crash", "relaunch_loop_limit",
     "relaunch_loop_fatal", "relaunch_loop_cooldown_seconds",
-    "connection_error_rejoin", "popup_disconnected_enabled",
     "machine_supervisor_enabled", "machine_supervisor_max_launching_accounts",
     "machine_supervisor_cpu_high_percent", "machine_supervisor_memory_high_percent",
     "roblox_memory_guard_enabled", "roblox_memory_guard_mb", "roblox_memory_guard_hold_seconds",
@@ -55,10 +54,8 @@ _ALLOWED_CONFIG_KEYS = {
     "process_trim_enabled", "process_trim_threshold_mb", "process_trim_cooldown_sec",
     "process_trim_max_per_cycle",
     "virtual_memory_mode", "virtual_memory_size_gb",
-    "popup_scan_interval_seconds", "popup_scan_max_parallel",
-    "connection_error_hold_time",
     "watchdog_enabled", "watchdog_cpu_low",
-    "watchdog_ram_low", "watchdog_hold_time",
+    "watchdog_hold_time",
     "watchdog_activity_timeout", "watchdog_loading_grace",
     "recovery_storm_enabled", "recovery_storm_max_active",
     "recovery_storm_min_spacing_seconds", "recovery_storm_jitter_seconds",
@@ -77,7 +74,7 @@ _ALLOWED_CONFIG_KEYS = {
     "runtime_account_allowlist",
     "start_on_boot", "start_farming_on_boot", "auto_update_on_boot",
     "privacy_blur_usernames", "privacy_randomize_usernames",
-    "discord_presence_enabled", "discord_client_id",
+    "discord_presence_enabled",
     "discord_show_accounts", "discord_show_game",
     "theme",
     "ui_col_widths",
@@ -127,7 +124,6 @@ _PLAIN_BOOL_KEYS = (
     "graphics_auto_enabled",
     "roblox_volume_muted",
     "auto_process_priority_enabled",
-    "popup_disconnected_enabled",
     "relaunch_loop_fatal",
     "roblox_memory_guard_enabled",
     "ram_cleanup_enabled",
@@ -144,8 +140,6 @@ _INT_SETTINGS = (
     ("lua_timeout_seconds", 60, 1, 300),
     ("auto_close_minutes", 0, 0, 1440),
     ("auto_minimize_seconds", 10, 1, 3600),
-    ("popup_scan_interval_seconds", 30, 5, 3600),
-    ("popup_scan_max_parallel", 2, 1, 32),
     ("process_trim_threshold_mb", 1200, 256, 8192),
     ("process_trim_cooldown_sec", 300, 60, 3600),
     ("process_trim_max_per_cycle", 1, 1, 10),
@@ -318,15 +312,6 @@ def _normalize_plain_booleans(updates: dict[str, Any]) -> None:
     for key in _PLAIN_BOOL_KEYS:
         if key in updates:
             updates[key] = bool(updates[key])
-
-
-def _normalize_discord_client_id(updates: dict[str, Any]) -> None:
-    if "discord_client_id" not in updates:
-        return
-    cid = str(updates["discord_client_id"] or "").strip()
-    if cid and (not cid.isdigit() or not (15 <= len(cid) <= 22)):
-        raise HTTPException(400, "Invalid Discord Client ID (15-22 digits)")
-    updates["discord_client_id"] = cid
 
 
 def _normalize_lua_enabled(updates: dict[str, Any]) -> None:
@@ -662,7 +647,6 @@ async def _api_set_config(ctx: ApiContext, request: Request) -> dict[str, Any]:
     _normalize_int_settings(updates)
     _normalize_float_settings(updates)
     _normalize_plain_booleans(updates)
-    _normalize_discord_client_id(updates)
     _normalize_lua_enabled(updates)
     _enforce_executor_without_lua(updates, _effective_lua(updates, ctx.cfg_mgr))
     _normalize_fps(updates)

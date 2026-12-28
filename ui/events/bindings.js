@@ -423,13 +423,6 @@ function wireQueueSettings(api) {
     markAndRender(api, "queue", "renderSettings"),
   );
   bindInput(api, "queue-autoclose-minutes", markSection(api, "queue"));
-  bindChange(
-    api,
-    "popup-disconnected-enabled",
-    markAndRender(api, "queue", "renderSettings"),
-  );
-  bindInput(api, "popup-scan-interval", markSection(api, "queue"));
-  bindInput(api, "popup-scan-max-parallel", markSection(api, "queue"));
   bindInput(api, "queue-max", markSection(api, "queue"));
   bindInput(api, "queue-delay", markSection(api, "queue"));
 }

@@ -3,7 +3,7 @@ from __future__ import annotations
 import threading
 import time
 
-FORCE_REJOIN_INTERVAL_SECONDS = 10.0
+FORCE_REJOIN_INTERVAL_SECONDS = 3.0
 
 
 class PerAccountRateLimiter:

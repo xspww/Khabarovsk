@@ -6,97 +6,11 @@ from typing import Any, NamedTuple
 from core import Account, flog_kv
 from domain._util import as_float as _entry_float
 from domain._util import as_int as _entry_int
-from domain._util import first_text as _first_text
 from runtime.state.runtime_state_manager import RuntimeStateManager
 from services.process.process_proof_policy import score_resource_signals
-from services.roblox.roblox_log_evidence import CachedLogEvidenceCollector, collect_recent_log_evidence
 
 _RUNTIME_STATE = RuntimeStateManager(logger=flog_kv)
-_POPUP_LOG_EVIDENCE_WINDOW_SECONDS = 120.0
-_POPUP_LOG_EVIDENCE_CACHE_SECONDS = 2.0
-_LOG_EVIDENCE_CACHE = CachedLogEvidenceCollector(ttl_seconds=_POPUP_LOG_EVIDENCE_CACHE_SECONDS)
 
-
-def _text_hint_from_log_evidence(evidence: dict[str, Any]) -> list[str]:
-    code = str(evidence.get("error_code") or "").strip()
-    keyword = str(evidence.get("keyword") or "").strip()
-    line = str(evidence.get("line") or "").strip()
-    texts = ["Disconnected"]
-    if keyword:
-        texts.append(keyword)
-    if line:
-        texts.append(line)
-    if code:
-        texts.append(f"(Error Code: {code})")
-    return texts
-
-
-def _merge_dialog_detail(
-    dialog: dict[str, Any],
-    evidence: dict[str, Any],
-    classified: dict[str, Any],
-) -> str:
-    old_detail = _first_text(dialog.get("detail")).strip()
-    log_detail = _first_text(classified.get("detail"), evidence.get("line")).strip()
-    if not log_detail or log_detail in old_detail:
-        return old_detail
-    return f"{old_detail}; roblox_log={log_detail}" if old_detail else f"roblox_log={log_detail}"
-
-
-def _merged_dialog_fields(
-    dialog: dict[str, Any],
-    evidence: dict[str, Any],
-    classified: dict[str, Any],
-    detail: str,
-) -> dict[str, Any]:
-    return {
-        "action": _first_text(classified.get("action"), dialog.get("action")),
-        "reason_key": _first_text(classified.get("reason_key"), dialog.get("reason_key")),
-        "disconnect_category": _first_text(classified.get("disconnect_category"), dialog.get("disconnect_category")),
-        "detail": detail,
-        "error_code": _first_text(classified.get("error_code"), evidence.get("error_code")),
-        "recovery_allowed": True,
-        "evidence_source": "error_code",
-        "log_evidence": dict(evidence),
-        "visual_disconnect": bool(dialog.get("visual_disconnect", False)),
-        "visual_evidence_source": _first_text(dialog.get("evidence_source")),
-    }
-
-
-def _merged_popup_confidence(dialog: dict[str, Any], classified: dict[str, Any]) -> float:
-    return max(
-        float(dialog.get("popup_confidence", dialog.get("confidence", 0.0)) or 0.0),
-        float(classified.get("popup_confidence", classified.get("confidence", 0.0)) or 0.0),
-    )
-
-
-def _merge_log_evidence_into_dialog(cls, dialog: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]:
-    if not dialog or not dialog.get("matched"):
-        return dialog
-    if dialog.get("error_code") or not evidence.get("matched") or not evidence.get("error_code"):
-        return dialog
-
-    classified = cls.classify_disconnect_dialog_texts(_text_hint_from_log_evidence(evidence))
-    if not classified.get("matched") or not classified.get("recovery_allowed"):
-        return dialog
-
-    detail = _merge_dialog_detail(dialog, evidence, classified)
-    merged = dict(dialog)
-    merged.update(_merged_dialog_fields(dialog, evidence, classified, detail))
-    merged["popup_confidence"] = _merged_popup_confidence(dialog, classified)
-    merged["confidence"] = merged["popup_confidence"]
-    return merged
-
-
-def _collect_popup_log_evidence(now: float | None = None, force_refresh: bool = False) -> dict[str, Any]:
-    return _LOG_EVIDENCE_CACHE.collect(
-        collector=collect_recent_log_evidence,
-        since_seconds=_POPUP_LOG_EVIDENCE_WINDOW_SECONDS,
-        max_files=8,
-        max_lines=1200,
-        now=now,
-        force_refresh=force_refresh,
-    )
 
 class _ProcessCandidate(NamedTuple):
     pid: int
@@ -483,49 +397,6 @@ def _liveness_score(
     return score
 
 
-def _dialog_state(reason_key: str) -> str:
-    return "teleporting" if reason_key == "teleport_timeout" else "reconnecting"
-
-
-def _popup_dialog(
-    cls: Any,
-    pid: int | None,
-    score: float,
-    inspect_ui: bool,
-    ui_sample_count: int | None,
-) -> dict[str, Any]:
-    return cls.inspect_disconnect_dialog(
-        pid,
-        prepare=bool(inspect_ui),
-        process_idle=score <= 4.0,
-        sample_count=int(ui_sample_count or (6 if inspect_ui else 2)),
-    )
-
-
-def _inspect_liveness_dialog(
-    cls: Any,
-    pid: int | None,
-    score: float,
-    inspect_ui: bool,
-    ui_sample_count: int | None,
-) -> tuple[dict[str, Any], str, str, dict[str, Any]]:
-    dialog = _popup_dialog(cls, pid, score, inspect_ui, ui_sample_count)
-    log_evidence: dict[str, Any] = {}
-    state = "alive"
-    reason_key = ""
-    if inspect_ui and dialog.get("matched") and not dialog.get("error_code"):
-        log_evidence = _collect_popup_log_evidence()
-        dialog = _merge_log_evidence_into_dialog(cls, dialog, log_evidence)
-    # Captcha is owned by runtime/maintenance/captcha_detector.py, this dialog carries
-    # disconnects only, never a captcha verdict.
-    if dialog.get("matched") and dialog.get("recovery_allowed"):
-        reason_key = str(dialog.get("reason_key") or "connection_error")
-        state = _dialog_state(reason_key)
-    elif inspect_ui and score <= 4.0:
-        log_evidence = collect_recent_log_evidence(since_seconds=180.0)
-    return dialog, state, reason_key, log_evidence
-
-
 def _fallback_liveness_state(
     state: str,
     sample: _LivenessSample,
@@ -555,8 +426,6 @@ def assess_liveness(
     loading_grace: float = 90.0,
     cpu_threshold: float = 0.9,
     ram_delta_threshold: float = 8.0,
-    inspect_ui: bool = False,
-    ui_sample_count: int | None = None,
 ) -> dict[str, Any]:
     validation = cls.validate_game_process(pid, min_ram_mb=0.0)
     if not validation.get("ok"):
@@ -567,24 +436,11 @@ def assess_liveness(
             "validation": validation,
             "cpu_delta": 0.0,
             "ram_delta": 0.0,
-            "dialog": {},
         }
 
     sample = _liveness_sample(cls, validation, previous_cpu, previous_ram_mb, pid)
     score = _liveness_score(sample, net_online, recovery_inflight, cpu_threshold, ram_delta_threshold)
-
-    dialog: dict[str, Any] = {}
-    log_evidence: dict[str, Any] = {}
-    state = "alive"
-    reason_key = ""
-    if inspect_ui or (sample.windows > 0 and score <= 4.0):
-        dialog, state, reason_key, log_evidence = _inspect_liveness_dialog(
-            cls, pid, score, inspect_ui, ui_sample_count,
-        )
-
-    state, fallback_reason = _fallback_liveness_state(state, sample, score, in_game_for, loading_grace)
-    if not reason_key:
-        reason_key = fallback_reason
+    state, reason_key = _fallback_liveness_state("alive", sample, score, in_game_for, loading_grace)
 
     return {
         "state": state,
@@ -593,6 +449,4 @@ def assess_liveness(
         "validation": validation,
         "cpu_delta": round(sample.cpu_delta, 2),
         "ram_delta": round(sample.ram_delta, 1),
-        "dialog": dialog,
-        "log_evidence": log_evidence,
     }

@@ -605,13 +605,6 @@ class ExecutorRelaunchService:
                 return
         except Exception:
             "intentional: ignore exception"
-        try:
-            from services.roblox.roblox_processes import ProcessManager as _Backend
-
-            if hasattr(_Backend, "kill_all_roblox_clients"):
-                _Backend.kill_all_roblox_clients(wait_seconds=4.0)
-        except Exception:
-            "intentional: ignore exception"
 
     def _run(self, path: str, reason: str, prior_attempt: int = 0) -> None:
         auto_limit = 5

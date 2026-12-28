@@ -42,7 +42,7 @@ class RecoverySlotPolicy:
     def queue_delay_seconds(self) -> float:
         try:
             cfg = self._cfg_getter()
-            return max(1.0, float(cfg.get("queue_delay_seconds", cfg.get("launch_rate_interval", 15)) or 15))
+            return min(5.0, max(1.0, float(cfg.get("queue_delay_seconds", cfg.get("launch_rate_interval", 15)) or 15)))
         except Exception:
             return 15.0
 

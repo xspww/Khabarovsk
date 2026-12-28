@@ -157,9 +157,6 @@ const QUEUE_FIELDS = [
   "queue-autorejoin-enabled",
   "queue-autoclose-enabled",
   "queue-autoclose-minutes",
-  "popup-disconnected-enabled",
-  "popup-scan-interval",
-  "popup-scan-max-parallel",
 ];
 function fillGameFields(e, config) {
   e("game-private").value = config.game_private_server_url || "";
@@ -194,17 +191,10 @@ function fillQueueFields(e, config) {
   e("queue-autoclose-enabled").checked = !!config.auto_close_enabled;
   e("queue-autoclose-minutes").value = config.auto_close_minutes ?? 0;
 }
-function fillPopupFields(e, config) {
-  e("popup-disconnected-enabled").checked =
-    !1 !== config.popup_disconnected_enabled;
-  e("popup-scan-interval").value = config.popup_scan_interval_seconds ?? 30;
-  e("popup-scan-max-parallel").value = config.popup_scan_max_parallel ?? 2;
-}
 function renderQueueSection(e, config, dirty) {
   const active = document.activeElement?.id || "";
   if (dirty("queue") || QUEUE_FIELDS.includes(active)) return;
   fillQueueFields(e, config);
-  fillPopupFields(e, config);
 }
 export function renderSettingsPanel(e) {
   const { $, CONFIG, dirty, updateSaveState } = e;
@@ -212,10 +202,6 @@ export function renderSettingsPanel(e) {
   renderGameSection($, CONFIG, dirty);
   renderQueueSection($, CONFIG, dirty);
   setReveal($("autoclose-controls"), !!$("queue-autoclose-enabled").checked);
-  setReveal(
-    $("popup-disconnected-controls"),
-    !!$("popup-disconnected-enabled").checked,
-  );
   updateSaveState("game");
   updateSaveState("queue");
 }
@@ -684,9 +670,6 @@ export async function saveQueuePanel(e) {
       auto_rejoin: a("queue-autorejoin-enabled").checked,
       auto_close_enabled: a("queue-autoclose-enabled").checked,
       auto_close_minutes: Number(a("queue-autoclose-minutes").value) || 0,
-      popup_disconnected_enabled: a("popup-disconnected-enabled").checked,
-      popup_scan_interval_seconds: Number(a("popup-scan-interval").value) || 30,
-      popup_scan_max_parallel: Number(a("popup-scan-max-parallel").value) || 2,
     };
   (await t("/config", "POST", l),
     n("queue"),

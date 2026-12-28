@@ -268,15 +268,9 @@ def _start_runtime_components(
         timeline=farm._timeline,
         logger=flog_kv,
         name="RuntimeScheduler",
-        dispatch_worker_count=int(
-            cfg.get("runtime_scheduler_dispatch_workers", 0) or 0
-        ),
     )
     limiter = GlobalLaunchLimiter(
-        interval=max(
-            float(cfg.get("launch_rate_interval", 6) or 6),
-            float(cfg.get("account_switch_cooldown", 10) or 10),
-        )
+        interval=float(cfg.get("queue_delay_seconds", 5) or 5)
     )
     launcher = LaunchController(
         limiter,

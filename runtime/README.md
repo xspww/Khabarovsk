@@ -1,6 +1,6 @@
 # runtime/: Farm orchestration (control plane)
 
-This is the biggest package with about 67 modules. This package owns START, STOP, queue, launch, recovery, and all watchdog loops. It depends on `domain/`, `services/`, and `core.py`. It exposes `FarmController` in `farm/farm.py` to `main.py` and `api_routes/`. Files are grouped into system sub-packages: `farm/` (control plane), `account/` (workers and supervision), `launch/`, `recovery/`, `maintenance/` (watchdogs and detectors), `lua/` (Lua bridge), `state/`, `observability/`, and `popup_detector/`. Table file paths are relative to `runtime/`.
+This is the biggest package with about 67 modules. This package owns START, STOP, queue, launch, recovery, and all watchdog loops. It depends on `domain/`, `services/`, and `core.py`. It exposes `FarmController` in `farm/farm.py` to `main.py` and `api_routes/`. Files are grouped into system sub-packages: `farm/` (control plane), `account/` (workers and supervision), `launch/`, `recovery/`, `maintenance/` (watchdogs and detectors), `lua/` (Lua bridge), `state/`, and `observability/`. Table file paths are relative to `runtime/`.
 
 ## Entry / core loop
 
@@ -11,7 +11,7 @@ This is the biggest package with about 67 modules. This package owns START, STOP
 | `farm/farm_initial_sync.py` | First sync of disk accounts → runtime store on boot. | `farm.py`, `main.py` boot. |
 | `farm/farm_health.py` | Health snapshot (uses `infra/app_paths`). | `api_routes/system_routes.py`, `ui` status pills. |
 | `farm/runtime_orchestrator.py` | Top reconciler: `request_reconcile_all()` fan-out. | Called by `main.py` hold-resume paths, `runtime_routes.py`. |
-| `farm/runtime_scheduler.py` + `runtime_scheduler_dispatch.py` | Tick scheduler + dispatch table. | `farm.py` loop, `maintenance_*` modules. |
+| `farm/runtime_scheduler.py` | Tick scheduler. | `farm.py` loop, `maintenance_*` modules. |
 | `account/supervisor_runtime.py` + `machine_supervisor.py` | Machine-wide supervisor (multi-roblox guard status, same-server). | `services/roblox/multi_roblox_guard.py`, `services/guards/same_server_guard.py`. |
 | `farm/dispatcher.py` + `command_tracker.py` + `command_rate_limit.py` | Internal command bus + dedup + rate limits. | `api_routes/runtime_routes.py` START path. |
 | `state/event_bus.py` | `EventBus`/`EventName` (account data-model bus). | Re-exported by `core.py`. |
@@ -23,7 +23,7 @@ This is the biggest package with about 67 modules. This package owns START, STOP
 | ---- | --------- | ----------- |
 | `account/account_runtime_controller.py` | Per-account controller (owns worker lifecycle). | `farm.py`, `services/process/process_service.py`. |
 | `account/account_worker.py` | Worker loop (uses `infra/net_tls`, `core.Account`). | `account_runtime_controller.py`, `account_worker_disconnects.py`. |
-| `account/account_worker_disconnects.py` | Disconnect/kick → rejoin classification. | `account_worker.py`. |
+| `account/account_worker_disconnects.py` | Not Responding check → force kill + fault. | `account_worker.py`. |
 | `farm/account_selection.py` + `smart_queue.py` | Queue order (SmartQueue re-exported by `core.py`). | `api_routes/runtime_routes.py` queue APIs. |
 | `launch/launch_controller.py` + `launch_attempt.py` + `launch_limiter.py` | Launch orchestration, single attempt, global throttle. | `services/roblox/roblox_launch_service.py`. |
 | `farm/start_readiness.py` | START readiness decision (single owner). Tested. | `api_routes/runtime_routes.py` START gate, `tests/test_start_readiness.py`. |
@@ -78,7 +78,6 @@ This is the biggest package with about 67 modules. This package owns START, STOP
 | ---- | --------- | ----------- |
 | `maintenance/captcha_detector.py` | Standalone captcha detector. | `maintenance_captcha.py`. |
 | `maintenance/verify_detector.py` | Standalone verify detector (face/ID + passkey). | `maintenance_verify.py`. |
-| `popup_detector/` | Popup CV/OCR sub-package: see `popup_detector/README.md`. | `account_worker.py` screenshot path. |
 
 ## Observability (read-only projections for UI/API)
 

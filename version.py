@@ -28,13 +28,6 @@ GITHUB_OWNER = "xspww"
 GITHUB_REPO = "Khabarovsk"
 
 
-def tag_for_version(version: str = APP_VERSION) -> str:
-    text = str(version or "").strip()
-    if text.startswith(TAG_PREFIX):
-        return text
-    return f"{TAG_PREFIX}{text}"
-
-
 def strip_tag_prefix(value: str) -> str:
     text = str(value or "").strip()
     if text.lower().startswith(TAG_PREFIX.lower()) and len(text) > 1:

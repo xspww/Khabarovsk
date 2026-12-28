@@ -4,9 +4,7 @@ import random
 from typing import Any
 
 from core import Account, flog, flog_kv
-from runtime.recovery.recovery_context import SESSION_CONFLICT
 from runtime.recovery.recovery_policy import build_recovery_log_payload
-from services.roblox.roblox_log_evidence import collect_recent_log_evidence
 
 RECOVERY_REASON_MESSAGES = {
     "pid_dead": "Disconnected - Roblox process disappeared (crashed or closed)",
@@ -39,59 +37,6 @@ RECOVERY_REASON_MESSAGES = {
     "security_kick": "Rejoining - Roblox data session ended (Error 267)",
     "multi_roblox_guard_failed": "Stopped - Multi Roblox guard failed. Roblox closed another account while launching; restart RT after the guard is ready.",
 }
-
-
-def _apply_log_evidence(
-    payload: dict[str, Any],
-    code: str,
-    evidence_source: str,
-    evidence: dict[str, Any],
-) -> dict[str, Any]:
-    enriched = dict(payload)
-    detail = str(enriched.get("detail") or enriched.get("reason_msg") or "").strip()
-    log_line = str(evidence.get("line") or "").strip()
-    if log_line and log_line not in detail:
-        detail = (
-            f"{detail}; roblox_log={log_line}"
-            if detail
-            else f"roblox_log={log_line}"
-        )
-    enriched.update({
-        "popup_code": code,
-        "error_code": code,
-        "detail": detail,
-        "reason_msg": detail or str(enriched.get("reason_msg") or ""),
-        "evidence_source": "roblox_log",
-        "visual_evidence_source": evidence_source,
-        "log_evidence": dict(evidence),
-    })
-    if code == "273":
-        enriched["reason_key"] = "session_conflict"
-        enriched["disconnect_category"] = SESSION_CONFLICT
-    return enriched
-
-
-def _enrich_visual_disconnect_payload_with_log(payload: dict[str, Any]) -> dict[str, Any]:
-    """Attach late Roblox log evidence when visual popup recovery wins the race."""
-    if not payload:
-        return payload
-    if payload.get("popup_code") or payload.get("error_code"):
-        return payload
-    if not payload.get("visual_disconnect"):
-        return payload
-    evidence_source = str(payload.get("evidence_source") or "")
-    if evidence_source not in {"visual_strong", "center_modal", "visual"}:
-        return payload
-
-    evidence = collect_recent_log_evidence(
-        since_seconds=180.0,
-        max_files=8,
-        max_lines=1200,
-    )
-    code = str(evidence.get("error_code") or "").strip()
-    if not evidence.get("matched") or not code:
-        return payload
-    return _apply_log_evidence(payload, code, evidence_source, evidence)
 
 
 def reset_recovery_counters(acc: Any) -> None:

@@ -74,10 +74,7 @@ class LaunchController:
         with self._lock:
             self._cfg = cfg
             try:
-                self._limiter.interval = max(
-                    float(cfg.get("queue_delay_seconds", cfg.get("launch_rate_interval", 6)) or 6),
-                    float(cfg.get("account_switch_cooldown", 10) or 10),
-                )
+                self._limiter.interval = float(cfg.get("queue_delay_seconds", 5) or 5)
             except Exception:
                 "intentional: ignore exception"
 

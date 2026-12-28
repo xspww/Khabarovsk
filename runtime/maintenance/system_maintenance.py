@@ -60,9 +60,6 @@ class SystemMaintenance(
         self._last_window_resize_at = 0.0
         self._last_auto_minimize_at = 0.0
         self._auto_minimize_first_seen: dict[int, float] = {}
-        self._last_popup_scan_at: dict[str, float] = {}
-        self._last_popup_batch_at = 0.0
-        self._popup_scan_cursor = 0
         self._moderation_last_check: dict[str, float] = {}
         self._owns_scheduler = scheduler is None
         self._scheduler = scheduler or RuntimeScheduler(
@@ -113,7 +110,7 @@ class SystemMaintenance(
         return self._clamped_interval(key, default, minimum, maximum)
 
     def _reconcile_interval(self) -> float:
-        return self._clamped_interval("periodic_reconcile_interval", 15.0, 1.0, 3600.0)
+        return self._base_interval()
 
     def _register_periodic_jobs(self) -> None:
         base = self._base_interval()

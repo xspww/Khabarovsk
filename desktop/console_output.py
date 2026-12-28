@@ -82,13 +82,6 @@ def write_inline(message: Any = "", replacements: dict[str, str] | None = None, 
             "intentional: ignore exception"
 
 
-def clear_screen() -> None:
-    try:
-        os.system("cls" if os.name == "nt" else "clear")
-    except Exception:
-        "intentional: ignore exception"
-
-
 def _stream_is_tty(stream: Any) -> bool:
     try:
         return bool(getattr(stream, "isatty", lambda: False)())

@@ -245,9 +245,10 @@ def build_recovery_log_payload(event: str, account: Any, reason: str, fields: di
 
 
 def _base_delays(cfg: dict[str, Any]) -> tuple[float, float]:
-    rejoin_base = float(cfg.get("rejoin_delay", cfg.get("cooldown_after_crash", 5)) or 5)
-    crash_base = float(cfg.get("cooldown_after_crash", rejoin_base) or rejoin_base)
-    return rejoin_base, crash_base
+    return (
+        float(cfg.get("rejoin_delay", 5) or 5),
+        float(cfg.get("cooldown_after_crash", 5) or 5),
+    )
 
 
 def _retry_counts(account: Any) -> tuple[int, int, int]:
@@ -259,13 +260,13 @@ def _retry_counts(account: Any) -> tuple[int, int, int]:
 
 
 def _session_conflict_delay(attempts: int) -> float:
-    return 3.0 if attempts <= 1 else min(20.0, 8.0 + (attempts * 4.0))
+    return 1.5 if attempts <= 1 else min(10.0, 4.0 + (attempts * 2.0))
 
 
 def _network_delay(canonical: str, network_retry: int) -> float:
     if canonical == "network_drop":
-        return min(12.0, 2.0 + (network_retry * 1.5))
-    return min(15.0, 3.0 + (network_retry * 1.5))
+        return min(6.0, 1.0 + (network_retry * 1.0))
+    return min(8.0, 1.5 + (network_retry * 1.0))
 
 
 def _launch_delay(
@@ -275,17 +276,21 @@ def _launch_delay(
     compute_backoff: Callable[..., float],
 ) -> float:
     if canonical == "launch_fail":
-        return min(45.0, compute_backoff(max(1, launch_retry), base=4, cap=45))
+        return min(20.0, compute_backoff(max(1, launch_retry), base=2, cap=20))
     if canonical == "game_unavailable":
         # Map closed for update / private link temporarily dead.
         # Back off hard so we do not hammer Roblox while the map is down,
         # but keep retrying indefinitely, the map coming back must rejoin.
-        return min(120.0, 30.0 + max(0, launch_retry - 1) * 15.0)
-    return min(20.0, rejoin_base + max(0, launch_retry - 1) * 3.0)
+        return min(60.0, 15.0 + max(0, launch_retry - 1) * 10.0)
+    return min(10.0, min(rejoin_base, 3.0) + max(0, launch_retry - 1) * 2.0)
 
 
 def _crash_delay(crash_retry: int, crash_base: float, policy: dict[str, Any]) -> float:
-    return min(float(policy.get("cap") or 35), crash_base + max(0, crash_retry - 1) * 4.0)
+    return min(
+        float(policy.get("cap") or 35),
+        10.0,
+        min(crash_base, 3.0) + max(0, crash_retry - 1) * 2.0,
+    )
 
 
 def _generic_delay(
@@ -296,7 +301,8 @@ def _generic_delay(
 ) -> float:
     return min(
         float(policy.get("cap") or 30),
-        compute_backoff(max(1, crash_retry), base=int(rejoin_base), cap=int(policy.get("cap") or 30)),
+        10.0,
+        compute_backoff(max(1, crash_retry), base=max(1, int(min(rejoin_base, 3.0))), cap=10),
     )
 
 

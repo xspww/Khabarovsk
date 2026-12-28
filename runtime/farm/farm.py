@@ -302,8 +302,7 @@ class FarmController:
         except Exception:
             "intentional: ignore exception"
         try:
-            if hasattr(self, "_bump_status_revision"):
-                self._bump_status_revision()
+            self._bump_status_revision()
         except Exception:
             "intentional: ignore exception"
 
@@ -370,8 +369,7 @@ class FarmController:
             reason=reason,
         )
         try:
-            if hasattr(self, "_bump_status_revision"):
-                self._bump_status_revision()
+            self._bump_status_revision()
         except Exception:
             "intentional: ignore exception"
         return True, f"Stopped: {username}"
@@ -468,16 +466,14 @@ class FarmController:
 
     def _announce_unfinished_relaunch(self, acc: Account, log: Any) -> None:
         try:
-            if hasattr(self, "_bump_status_revision"):
-                self._bump_status_revision()
-            if hasattr(self, "_push_event"):
-                self._push_event(
-                    "system",
-                    f"Unfinished relaunch: {acc.display_name}",
-                    account=acc,
-                    severity="success",
-                    reason="account_unfinished",
-                )
+            self._bump_status_revision()
+            self._push_event(
+                "system",
+                f"Unfinished relaunch: {acc.display_name}",
+                account=acc,
+                severity="success",
+                reason="account_unfinished",
+            )
         except Exception:
             "intentional: ignore exception"
         try:
@@ -1208,8 +1204,7 @@ class FarmController:
             place_id=detection.place_id,
             job_id=detection.job_id,
         )
-        if hasattr(self, "_bump_status_revision"):
-            self._bump_status_revision()
+        self._bump_status_revision()
 
     def _hop_same_server(self, acc: Account, detection: LuaServerDetection) -> None:
         try:

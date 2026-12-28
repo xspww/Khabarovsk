@@ -54,32 +54,6 @@ def _api_logs(ctx: ApiContext, request: Request, limit: int = 300) -> dict[str, 
     }
 
 
-def _api_clear_logs(ctx: ApiContext, request: Request) -> dict[str, Any]:
-    idem = begin_idempotent_request_sync(request, "logs_clear")
-    if idem.replay:
-        return idem.response
-    try:
-        log_file = ctx.get_log_file()
-        os.makedirs(os.path.dirname(log_file), exist_ok=True)
-        with open(log_file, "w", encoding="utf-8"):
-            pass
-    except Exception as e:
-        raise HTTPException(500, f"clear log failed: {e}")
-    result = {"ok": True, "path": ctx.get_log_file(), "lines": []}
-    finish_idempotent_request(idem, result)
-    return result
-
-
-def _api_startup_status(ctx: ApiContext) -> dict[str, Any]:
-    from infra import app_paths
-
-    exe = str(app_paths.EXECUTABLE_PATH or "")
-    status = startup_manager.shortcut_status(exe)
-    status["enabled"] = bool(ctx.cfg_mgr.get("start_on_boot", False))
-    status["compiled"] = bool(app_paths.IS_COMPILED)
-    return {"ok": True, **status}
-
-
 async def _api_startup_apply(ctx: ApiContext, request: Request) -> dict[str, Any]:
     from infra import app_paths
 
@@ -115,27 +89,6 @@ def _api_app_ready() -> dict[str, Any]:
     from version import app_display_version
 
     return {"ok": True, "pid": os.getpid(), "version": app_display_version()}
-
-
-def _api_update_open() -> dict[str, Any]:
-    # The embedded WebView2 window drops window.open() silently,
-    # so opening the Releases page must happen here via the OS browser.
-    snap = check_app_update()
-    url = str(snap.get("latest_url") or "").strip()
-    if not snap.get("update_available") or not url:
-        return {"ok": False, "msg": "No update available", **snap}
-    try:
-        import webbrowser
-
-        threading.Thread(
-            target=webbrowser.open,
-            args=(url,),
-            daemon=True,
-            name="CronusOpenReleases",
-        ).start()
-    except Exception as exc:
-        return {"ok": False, "msg": f"Could not open browser: {exc}", **snap}
-    return {"ok": True, "opened": True, "url": url, **snap}
 
 
 def _api_update_status(ctx: ApiContext) -> dict[str, Any]:
@@ -283,8 +236,6 @@ def _version_row(item: dict[str, Any], is_latest: bool) -> dict[str, Any]:
         "is_latest": is_latest,
         "source": "roblox",
         "launcher": "Roblox",
-        "launcher_path": "",
-        "launcher_version": "",
     }
 
 
@@ -386,18 +337,6 @@ def _api_roblox_install_latest(ctx: ApiContext, request: Request) -> dict[str, A
     return result
 
 
-def _api_ram_status() -> dict[str, Any]:
-    return {
-        "ok": False,
-        "msg": "Roblox Account Manager is disabled in RT 1.4",
-        "enabled": False,
-    }
-
-
-def _api_ram_import() -> dict[str, Any]:
-    return {"ok": False, "msg": "Roblox Account Manager is disabled in RT 1.4"}
-
-
 def _api_system_resources() -> dict[str, Any]:
     try:
         import psutil
@@ -490,16 +429,8 @@ def _register_logs(app, ctx: ApiContext) -> None:
     def api_logs(request: Request, limit: int = 300):
         return _api_logs(ctx, request, limit)
 
-    @app.post("/api/logs/clear")
-    def api_clear_logs(request: Request):
-        return _api_clear_logs(ctx, request)
-
 
 def _register_updates(app, ctx: ApiContext) -> None:
-    @app.get("/api/startup/status")
-    def api_startup_status():
-        return _api_startup_status(ctx)
-
     @app.post("/api/startup/apply")
     async def api_startup_apply(request: Request):
         return await _api_startup_apply(ctx, request)
@@ -511,10 +442,6 @@ def _register_updates(app, ctx: ApiContext) -> None:
     @app.get("/api/app/ready")
     def api_app_ready():
         return _api_app_ready()
-
-    @app.post("/api/update/open")
-    def api_update_open():
-        return _api_update_open()
 
     @app.get("/api/update/status")
     def api_update_status():
@@ -570,14 +497,6 @@ def _register_install(app, ctx: ApiContext) -> None:
 
 
 def _register_misc(app, ctx: ApiContext) -> None:
-    @app.get("/api/ram/status")
-    def api_ram_status():
-        return _api_ram_status()
-
-    @app.post("/api/ram/import")
-    def api_ram_import():
-        return _api_ram_import()
-
     @app.get("/api/system/resources")
     def api_system_resources():
         return _api_system_resources()

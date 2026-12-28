@@ -163,15 +163,9 @@ def capture_game_targets(accounts: Any, cfg: Any) -> dict[str, GameTarget]:
     return targets
 
 
-def _call_legacy_compatible(fn: Any, *args: Any, **kwargs: Any) -> tuple[Any, Any]:
-    """Call fn with kwargs, retrying positionally for older farm implementations."""
+def _call_farm_action(fn: Any, *args: Any, **kwargs: Any) -> tuple[Any, Any]:
     try:
         return fn(*args, **kwargs)
-    except TypeError:
-        try:
-            return fn(*args)
-        except Exception:
-            return False, ""
     except Exception:
         return False, ""
 
@@ -180,13 +174,13 @@ def _stop_targetless(farm: Any, name: str, result: dict[str, list[str]]) -> None
     stop_account = getattr(farm, "stop_account", None)
     if not callable(stop_account):
         return
-    ok, _msg = _call_legacy_compatible(stop_account, name, reason="game_unassigned")
+    ok, _msg = _call_farm_action(stop_account, name, reason="game_unassigned")
     if ok:
         result["stopped"].append(name)
 
 
 def _rejoin_target(farm: Any, name: str, result: dict[str, list[str]]) -> None:
-    ok, _msg = _call_legacy_compatible(
+    ok, _msg = _call_farm_action(
         farm.force_rejoin,
         name,
         reason="game_changed",

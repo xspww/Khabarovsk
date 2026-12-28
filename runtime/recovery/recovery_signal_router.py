@@ -8,7 +8,6 @@ from runtime.lua.lua_liveness_policy import lua_event_source
 from runtime.recovery.recovery_context import SESSION_CONFLICT
 from runtime.recovery.recovery_policy import context_from_signal
 from runtime.recovery.recovery_seam import RouterRecoveryActions
-from runtime.recovery.recovery_support import _enrich_visual_disconnect_payload_with_log
 from runtime.state.runtime_state_manager import RuntimeStateManager
 from services.account.auth_gate import evaluate_account_auth_gate, mark_account_auth_quarantined
 from services.guards.captcha_guard import (
@@ -271,7 +270,6 @@ class RecoverySignalRouter:
         expected_launch_nonce: str = "",
         expected_transaction_id: str = "",
     ) -> bool:
-        payload = _enrich_visual_disconnect_payload_with_log(dict(payload or {}))
         signal_name = _normalized_signal(signal)
         reason_key = _reason_key(payload, reason, signal_name)
         context = context_from_signal(acc, signal_name, reason_key, payload)

@@ -268,7 +268,6 @@ def _render_rejoin_helper(
         "__CRONUS_SESSION_ID__": _lua_literal(token_scope["session_id"]),
         "__CRONUS_LAUNCH_NONCE__": _lua_literal(token_scope["launch_nonce"]),
         "__CRONUS_PROCESS_ID__": _lua_literal(token_scope.get("pid", "")),
-        "__CRONUS_SHUTDOWN_DELAY__": f"{delay:.2f}",
         "__CRONUS_REQUEUE_SOURCE__": _lua_literal(_render_requeue_source(account, selected_port, delay, token_scope["token"])),
     })
 

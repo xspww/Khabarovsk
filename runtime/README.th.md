@@ -1,6 +1,6 @@
 # runtime/: คนคุม farm (control plane)
 
-แพ็กเกจใหญ่สุด (~67 โมดูล) เป็นเจ้าของ START/STOP, คิว, การเปิดเกม, recovery และ watchdog loop ทั้งหมด พึ่ง `domain/`, `services/`, `core.py` เปิด `FarmController` (`farm/farm.py`) ให้ `main.py` กับ `api_routes/` ไฟล์ถูกแบ่งเป็นซับแพ็กเกจตามระบบ: `farm/` (control plane), `account/` (worker และ supervision), `launch/`, `recovery/`, `maintenance/` (watchdog และ detector), `lua/` (สะพาน Lua), `state/`, `observability/` และ `popup_detector/` เส้นทางไฟล์ในตารางอ้างจาก `runtime/`
+แพ็กเกจใหญ่สุด (~67 โมดูล) เป็นเจ้าของ START/STOP, คิว, การเปิดเกม, recovery และ watchdog loop ทั้งหมด พึ่ง `domain/`, `services/`, `core.py` เปิด `FarmController` (`farm/farm.py`) ให้ `main.py` กับ `api_routes/` ไฟล์ถูกแบ่งเป็นซับแพ็กเกจตามระบบ: `farm/` (control plane), `account/` (worker และ supervision), `launch/`, `recovery/`, `maintenance/` (watchdog และ detector), `lua/` (สะพาน Lua), `state/` และ `observability/` เส้นทางไฟล์ในตารางอ้างจาก `runtime/`
 
 ## แกนทางเข้า / loop หลัก
 
@@ -11,7 +11,7 @@
 | `farm/farm_initial_sync.py` | sync บัญชีจากดิสก์ เป็น runtime store ครั้งแรกตอนบูต | `farm.py`, ตอนบูตใน `main.py` |
 | `farm/farm_health.py` | snapshot สุขภาพ (ใช้ `infra/app_paths`) | `api_routes/system_routes.py`, เม็ดสถานะใน `ui` |
 | `farm/runtime_orchestrator.py` | ตัวประสานบนสุด: `request_reconcile_all()` กระจายงาน | เส้น hold-resume ใน `main.py`, `runtime_routes.py` |
-| `farm/runtime_scheduler.py` + `runtime_scheduler_dispatch.py` | ตัว tick + ตาราง dispatch | loop ใน `farm.py`, โมดูล `maintenance_*` |
+| `farm/runtime_scheduler.py` | ตัว tick scheduler | loop ใน `farm.py`, โมดูล `maintenance_*` |
 | `account/supervisor_runtime.py` + `machine_supervisor.py` | supervisor ทั้งเครื่อง (สถานะ multi-roblox guard, same-server) | `services/roblox/multi_roblox_guard.py`, `services/guards/same_server_guard.py` |
 | `farm/dispatcher.py` + `command_tracker.py` + `command_rate_limit.py` | command bus ภายใน + dedup + จำกัดเรต | เส้น START ใน `api_routes/runtime_routes.py` |
 | `state/event_bus.py` | `EventBus`/`EventName` (บัสโมเดลข้อมูลบัญชี) | `core.py` re-export |
@@ -23,7 +23,7 @@
 | ---- | --------- | ----------- |
 | `account/account_runtime_controller.py` | คอนโทรลเลอร์รายบัญชี (คุมวงจร worker) | `farm.py`, `services/process/process_service.py` |
 | `account/account_worker.py` | loop ของ worker (ใช้ `infra/net_tls`, `core.Account`) | `account_runtime_controller.py`, `account_worker_disconnects.py` |
-| `account/account_worker_disconnects.py` | หลุด/kick จำแนก rejoin | `account_worker.py` |
+| `account/account_worker_disconnects.py` | ตรวจ Not Responding → force kill + fault | `account_worker.py` |
 | `farm/account_selection.py` + `smart_queue.py` | ลำดับคิว (`core.py` re-export `SmartQueue` ไว้) | API คิวใน `api_routes/runtime_routes.py` |
 | `launch/launch_controller.py` + `launch_attempt.py` + `launch_limiter.py` | คนคุมการเปิดเกม, ความพยายามหนึ่งครั้ง, คันเร่งรวม | `services/roblox/roblox_launch_service.py` |
 | `farm/start_readiness.py` | ตัดสินความพร้อม START (single owner) มีเทส | ประตู START ใน `api_routes/runtime_routes.py`, `tests/test_start_readiness.py` |
@@ -77,7 +77,7 @@
 | ---- | --------- | ----------- |
 | `maintenance/captcha_detector.py` | ตัวจับ captcha แบบ standalone | `maintenance_captcha.py` |
 | `maintenance/verify_detector.py` | ตัวจับ verify แบบ standalone (หน้า/บัตร + passkey) | `maintenance_verify.py` |
-| `popup_detector/` | ซับแพ็กเกจ CV/OCR ของ popup: ดู `popup_detector/README.th.md` | เส้น screenshot ใน `account_worker.py` |
+
 
 ## ภาพสำหรับดู (read-only ให้ UI/API)
 

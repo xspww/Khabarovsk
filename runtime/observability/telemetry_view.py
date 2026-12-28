@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Iterable
 from typing import Any
 
 from domain._util import event_type as _event_type
@@ -12,18 +11,6 @@ def _num(value: Any, default: float = 0.0) -> float:
         return float(value)
     except Exception:
         return default
-
-
-def _durations(events: Iterable[dict[str, Any]]) -> list[float]:
-    values: list[float] = []
-    for event in events:
-        for key in ("reconnect_duration_seconds", "duration_seconds", "elapsed_seconds"):
-            if key in event:
-                duration = _num(event.get(key), -1.0)
-                if duration >= 0:
-                    values.append(duration)
-                break
-    return values
 
 
 def build_runtime_telemetry(status: dict[str, Any], now: float | None = None) -> dict[str, Any]:
@@ -41,7 +28,6 @@ def build_runtime_telemetry(status: dict[str, Any], now: float | None = None) ->
     )
     crash_count = sum(int(_num(row.get("crash_count", row.get("crash")), 0.0)) for row in accounts)
     memory_mb = round(sum(_num(row.get("mem_mb"), 0.0) for row in accounts), 2)
-    durations = _durations(events)
     completed = total_rejoin + total_crash
     event_counts: dict[str, int] = {}
     for event in events:
@@ -59,11 +45,6 @@ def build_runtime_telemetry(status: dict[str, Any], now: float | None = None) ->
         "total_rejoin": total_rejoin,
         "total_crash": total_crash,
         "recovery_rate": round((total_rejoin / completed), 4) if completed else 0.0,
-        "reconnect_duration_seconds": {
-            "avg": round(sum(durations) / len(durations), 3) if durations else 0.0,
-            "max": round(max(durations), 3) if durations else 0.0,
-            "samples": len(durations),
-        },
         "memory_usage_mb": memory_mb,
         "runtime_health": health,
         "event_counts": event_counts,

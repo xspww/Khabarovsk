@@ -10,7 +10,6 @@ from fastapi.responses import StreamingResponse
 
 from core import flog_kv
 from runtime.farm.farm_messages import stop_message
-from runtime.popup_detector.popup_sampler import PopupWindowSampler
 from runtime.farm.start_readiness import decide_start
 from services.process.process_service import ProcessManager
 
@@ -145,10 +144,6 @@ def _api_status_lite(ctx: ApiContext) -> dict[str, Any]:
     return _lite_payload(full, lite_accounts)
 
 
-def _api_runtime_health(ctx: ApiContext) -> dict[str, Any]:
-    return ctx.farm.get_runtime_health()
-
-
 def _api_farm_health(ctx: ApiContext) -> dict[str, Any]:
     return ctx.farm.get_public_farm_health()
 
@@ -273,6 +268,50 @@ def _executor_start_error(ctx: ApiContext, fallback: str) -> str:
     return fallback
 
 
+def _apply_requested_roblox_version(ctx: ApiContext, body: dict[str, Any]) -> str | None:
+    """Pin the Roblox version for this START when the body asks for one.
+
+    A plain START (no roblox_version key) keeps the current pin. An explicit
+    empty string clears it (OS default). Returns the previous pin when it
+    changed, so a rejected START can restore it.
+    """
+    if "roblox_version" not in body:
+        return None
+    from services.roblox.roblox_http import (
+        get_selected_roblox_version,
+        set_selected_roblox_version,
+    )
+    from services.roblox.roblox_install_manager import normalize_roblox_version
+
+    requested = str(body.get("roblox_version") or "").strip()
+    normalized = ""
+    if requested:
+        try:
+            normalized = normalize_roblox_version(requested)
+        except ValueError:
+            raise HTTPException(400, "Invalid Roblox version")
+        installed = {
+            str(item.get("version") or "").strip().lower()
+            for item in ctx.roblox_installer.list_installed()
+        }
+        if normalized.lower() not in installed:
+            raise HTTPException(400, "Selected Roblox version is not installed")
+    previous = get_selected_roblox_version()
+    set_selected_roblox_version(normalized)
+    return previous
+
+
+def _restore_roblox_version(previous: str | None) -> None:
+    if previous is None:
+        return
+    try:
+        from services.roblox.roblox_http import set_selected_roblox_version
+
+        set_selected_roblox_version(previous)
+    except Exception:
+        "intentional: ignore exception"
+
+
 async def _api_start(ctx: ApiContext, request: Request) -> dict[str, Any]:
     farm = ctx.farm
     body = {}
@@ -282,12 +321,6 @@ async def _api_start(ctx: ApiContext, request: Request) -> dict[str, Any]:
             body = raw
     except Exception:
         body = {}
-    try:
-        from services.roblox.roblox_http import set_selected_roblox_version
-
-        set_selected_roblox_version(str(body.get("roblox_version") or "").strip())
-    except Exception:
-        "intentional: ignore exception"
     accepted, command = _begin_runtime_command(farm, request, "global", "start", ttl=60.0)
     if not accepted:
         return _command_rejected_payload(command, "Start unavailable")
@@ -303,6 +336,7 @@ async def _api_start(ctx: ApiContext, request: Request) -> dict[str, Any]:
                 "msg": "Already running",
             }
             return result
+        previous_version = _apply_requested_roblox_version(ctx, body)
         _apply_game_defaults(ctx, farm._accounts, persist=True)
         cfg = ctx.cfg_mgr.snapshot()
         result = decide_start(
@@ -313,6 +347,8 @@ async def _api_start(ctx: ApiContext, request: Request) -> dict[str, Any]:
             cfg_mgr=ctx.cfg_mgr,
         )
         ok = bool(result.get("ok") and result.get("accepted"))
+        if not ok:
+            _restore_roblox_version(previous_version)
         return result
     except Exception as e:
         error = str(e)
@@ -970,7 +1006,7 @@ def _api_focus_captcha(
                 "pid": 0,
             }
             return result
-        focused = PopupWindowSampler().focus_pid_window(pid)
+        focused = ProcessManager.focus_pid_window(pid)
         ok = bool(focused.get("ok"))
         result = {
             "ok": ok,
@@ -1061,10 +1097,6 @@ def _register_status(app, ctx: ApiContext) -> None:
         notice) must use this instead to avoid Chromium heap growth.
         """
         return _api_status_lite(ctx)
-
-    @app.get("/api/runtime/health")
-    def api_runtime_health():
-        return _api_runtime_health(ctx)
 
     @app.get("/api/farm/health")
     def api_farm_health():

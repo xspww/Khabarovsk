@@ -4,6 +4,9 @@ import threading
 import time
 
 
+ENGINE_MAX_LAUNCH_INTERVAL_SECONDS = 5.0
+
+
 class GlobalLaunchLimiter:
     def __init__(self, interval: float = 6.0):
         self.interval = interval
@@ -13,7 +16,7 @@ class GlobalLaunchLimiter:
     def wait(self, stop: threading.Event | None = None):
         with self._lock:
             now   = time.time()
-            delta = self.interval - (now - self._last)
+            delta = min(self.interval, ENGINE_MAX_LAUNCH_INTERVAL_SECONDS) - (now - self._last)
             if delta > 0:
                 if stop:
                     stop.wait(timeout=delta)

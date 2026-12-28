@@ -27,9 +27,6 @@ _INT_RANGES: dict[str, tuple[int, int]] = {
     "recovery_budget_max_attempts": (1, 1000),
     "recovery_budget_window_seconds": (1, 86400),
     "recovery_storm_max_active": (1, 200),
-    "popup_scan_interval_seconds": (5, 3600),
-    "popup_scan_max_parallel": (1, 64),
-    "popup_sample_count": (1, 60),
     "runtime_invariant_suppress_seconds": (1, 3600),
     "watchdog_activity_timeout": (1, 86400),
     "watchdog_loading_grace": (1, 86400),
@@ -49,11 +46,8 @@ _INT_RANGES: dict[str, tuple[int, int]] = {
 }
 
 _FLOAT_RANGES: dict[str, tuple[float, float]] = {
-    "recovery_confidence_threshold": (0.0, 100.0),
     "machine_supervisor_cpu_high_percent": (1.0, 100.0),
     "machine_supervisor_memory_high_percent": (1.0, 100.0),
-    "popup_confidence_threshold": (0.1, 5.0),
-    "popup_sample_interval_seconds": (0.05, 60.0),
     "recovery_dedupe_window_seconds": (0.1, 3600.0),
     "recovery_storm_min_spacing_seconds": (0.0, 3600.0),
     "recovery_storm_jitter_seconds": (0.0, 3600.0),
@@ -69,7 +63,6 @@ _FLOAT_RANGES: dict[str, tuple[float, float]] = {
     "maintenance_performance_interval_seconds": (1.0, 300.0),
     "maintenance_housekeeping_interval_seconds": (1.0, 300.0),
     "watchdog_cpu_low": (0.0, 100.0),
-    "watchdog_ram_low": (0.0, 4096.0),
     "watchdog_hold_time": (1.0, 86400.0),
     "roblox_memory_guard_mb": (512.0, 65536.0),
     "roblox_memory_guard_hold_seconds": (5.0, 3600.0),
@@ -82,11 +75,25 @@ _FLOAT_RANGES: dict[str, tuple[float, float]] = {
 }
 
 _REMOVED_CONFIG_KEYS = {
+    "anti_spam_window",
+    "discord_client_id",
     "home_rejoin_enabled",
     "home_rejoin_grace_seconds",
     "home_rejoin_hold_seconds",
     "home_rejoin_require_server_evidence",
+    "connection_error_rejoin",
+    "connection_error_hold_time",
+    "popup_disconnected_enabled",
+    "popup_scan_interval_seconds",
+    "popup_scan_max_parallel",
+    "popup_startup_grace_seconds",
+    "popup_confidence_threshold",
+    "popup_sample_count",
+    "popup_sample_interval_seconds",
+    "recovery_confidence_threshold",
+    "runtime_scheduler_dispatch_workers",
     "terminal_visible",
+    "watchdog_ram_low",
 }
 
 

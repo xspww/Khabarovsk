@@ -2,11 +2,9 @@ from __future__ import annotations
 
 import ctypes
 import time
-from ctypes import wintypes
 from typing import Any
 
 from core import flog, flog_kv
-from runtime.popup_detector import DEFAULT_POPUP_OBSERVER, classify_texts, is_inspection_held
 from services.roblox.window_control import (
     TASKBAR_HIDDEN_PROP,
     arrange_windows,
@@ -16,11 +14,6 @@ from services.roblox.window_control import (
     restore_window_styles,
 )
 
-
-def classify_disconnect_dialog_texts(cls, texts: list[str]) -> dict[str, Any]:
-    """Seam keeper: routes the cls-bound world to the popup detector so
-    callers import one place. Deleting it spreads popup imports instead."""
-    return classify_texts(texts)
 
 def _window_snapshot_for_pid(cls, pid: int | None) -> dict[str, Any]:
     snapshot = {"count": 0, "hwnd": 0, "responsive": False, "hung": False}
@@ -302,11 +295,7 @@ def _visible_roblox_windows(cls, include_minimized: bool = True) -> list[dict[st
         flog_kv("WINDOW", "enumerate_roblox_windows_failed", "warning", error=str(exc))
         return []
 
-    eligible = [
-        item for item in windows
-        if not is_inspection_held(int(item.get("pid") or 0))
-    ]
-    return _dedupe_largest_per_pid(eligible)
+    return _dedupe_largest_per_pid(windows)
 
 def minimize_roblox_windows(cls) -> dict[str, Any]:
     return minimize_windows(cls._visible_roblox_windows(include_minimized=False))
@@ -469,79 +458,6 @@ def is_not_responding(cls, pid: int | None) -> bool:
         flog(f"[PROC] is_not_responding error for PID {pid}: {e}", "warning")
         return False
 
-def inspect_disconnect_dialog(
-    cls,
-    pid: int | None,
-    prepare: bool = False,
-    process_idle: bool = False,
-    sample_count: int | None = None,
-) -> dict[str, Any]:
-    if pid is None:
-        return {"matched": False, "action": "", "reason_key": "", "detail": "", "error_code": ""}
-    try:
-        return DEFAULT_POPUP_OBSERVER.inspect_pid(
-            pid,
-            prepare=prepare,
-            process_idle=process_idle,
-            sample_count=sample_count,
-        )
-    except Exception as e:
-        flog(f"[PROC] inspect_disconnect_dialog error for PID {pid}: {e}", "warning")
-        return cls._inspect_disconnect_dialog_visual(pid)
-
-def detect_connection_error(cls, pid: int | None) -> tuple[bool, str]:
-    info = cls.inspect_disconnect_dialog(pid)
-    if not info.get("matched") or str(info.get("action") or "") not in {"rejoin", "conditional_rejoin"}:
-        return False, ""
-    return True, str(info.get("detail") or "")
-
-def _get_pid_window_rect(cls, pid: int | None) -> tuple[int, int, int, int] | None:
-    if pid is None:
-        return None
-    try:
-        user32 = ctypes.windll.user32
-        rects: list[tuple[int, int, int, int, int]] = []
-        WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_long)
-
-        class RECT(ctypes.Structure):
-            _fields_ = [
-                ("left", ctypes.c_long),
-                ("top", ctypes.c_long),
-                ("right", ctypes.c_long),
-                ("bottom", ctypes.c_long),
-            ]
-
-        def _enum_callback(hwnd, lparam):
-            if not user32.IsWindowVisible(hwnd):
-                return True
-            try:
-                if user32.IsIconic(hwnd):
-                    return True
-            except Exception:
-                "intentional: ignore exception"
-            win_pid = ctypes.c_ulong(0)
-            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(win_pid))
-            if win_pid.value != pid:
-                return True
-            rect = RECT()
-            if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
-                return True
-            width = max(0, int(rect.right - rect.left))
-            height = max(0, int(rect.bottom - rect.top))
-            area = width * height
-            if _passes_window_size_filter(width, height):
-                rects.append((area, int(rect.left), int(rect.top), int(rect.right), int(rect.bottom)))
-            return True
-
-        user32.EnumWindows(WNDENUMPROC(_enum_callback), 0)
-        if not rects:
-            return None
-        rects.sort(reverse=True)
-        _area, left, top, right, bottom = rects[0]
-        return left, top, right, bottom
-    except Exception:
-        return None
-
 def _find_window_for_pid(user32: Any, pid: int | None) -> int | None:
     target: list[int] = []
 
@@ -558,84 +474,22 @@ def _find_window_for_pid(user32: Any, pid: int | None) -> int | None:
     _enum_windows(user32, _enum_callback)
     return target[0] if target else None
 
-
-def _bitmap_header(width: int, height: int) -> Any:
-    class BITMAPINFOHEADER(ctypes.Structure):
-        _fields_ = [
-            ("biSize", wintypes.DWORD),
-            ("biWidth", wintypes.LONG),
-            ("biHeight", wintypes.LONG),
-            ("biPlanes", wintypes.WORD),
-            ("biBitCount", wintypes.WORD),
-            ("biCompression", wintypes.DWORD),
-            ("biSizeImage", wintypes.DWORD),
-            ("biXPelsPerMeter", wintypes.LONG),
-            ("biYPelsPerMeter", wintypes.LONG),
-            ("biClrUsed", wintypes.DWORD),
-            ("biClrImportant", wintypes.DWORD),
-        ]
-
-    class BITMAPINFO(ctypes.Structure):
-        _fields_ = [("bmiHeader", BITMAPINFOHEADER), ("bmiColors", wintypes.DWORD * 3)]
-
-    bmi = BITMAPINFO()
-    bmi.bmiHeader.biSize = ctypes.sizeof(BITMAPINFOHEADER)
-    bmi.bmiHeader.biWidth = width
-    bmi.bmiHeader.biHeight = -height
-    bmi.bmiHeader.biPlanes = 1
-    bmi.bmiHeader.biBitCount = 32
-    bmi.bmiHeader.biCompression = 0
-    return bmi
-
-
-def _capture_window_bitmap(
-    user32: Any,
-    gdi32: Any,
-    hwnd: int,
-    width: int,
-    height: int,
-    image_cls: Any,
-) -> Any:
-    hwnd_dc = user32.GetWindowDC(hwnd)
-    mem_dc = gdi32.CreateCompatibleDC(hwnd_dc)
-    bitmap = gdi32.CreateCompatibleBitmap(hwnd_dc, width, height)
-    gdi32.SelectObject(mem_dc, bitmap)
-    ok = user32.PrintWindow(hwnd, mem_dc, 0x00000002)
-    if not ok:
-        user32.PrintWindow(hwnd, mem_dc, 0)
-    bmi = _bitmap_header(width, height)
-    buffer = ctypes.create_string_buffer(width * height * 4)
-    gdi32.GetDIBits(mem_dc, bitmap, 0, height, buffer, ctypes.byref(bmi), 0)
-    image = image_cls.frombuffer("RGBA", (width, height), buffer, "raw", "BGRA", 0, 1).convert("L")
-    gdi32.DeleteObject(bitmap)
-    gdi32.DeleteDC(mem_dc)
-    user32.ReleaseDC(hwnd, hwnd_dc)
-    return image
-
-
-def _capture_pid_window_image(cls, pid: int | None):
-    rect = cls._get_pid_window_rect(pid)
-    if not rect:
-        return None
+def focus_pid_window(cls, pid: int | None) -> dict[str, Any]:
+    if not pid:
+        return {"ok": False, "reason": "no_pid", "pid": pid}
     try:
-        from PIL import Image
-
-        width = max(0, int(rect[2] - rect[0]))
-        height = max(0, int(rect[3] - rect[1]))
-        if width <= 0 or height <= 0:
-            return None
         user32 = ctypes.windll.user32
-        gdi32 = ctypes.windll.gdi32
-        target_hwnd = _find_window_for_pid(user32, pid)
-        if not target_hwnd:
-            return None
-        return _capture_window_bitmap(user32, gdi32, target_hwnd, width, height, Image)
-    except Exception:
-        return None
-
-def _inspect_disconnect_dialog_visual(cls, pid: int | None) -> dict[str, Any]:
-    try:
-        return DEFAULT_POPUP_OBSERVER.inspect_pid(pid, prepare=False, sample_count=2)
-    except Exception as e:
-        flog(f"[PROC] visual disconnect inspect error for PID {pid}: {e}", "warning")
-    return {"matched": False, "action": "", "reason_key": "", "detail": "", "error_code": ""}
+        hwnd = _find_window_for_pid(user32, pid)
+        if not hwnd:
+            return {"ok": False, "reason": "no_hwnd", "pid": pid}
+        SW_RESTORE = 9
+        SW_SHOW = 5
+        if bool(user32.IsIconic(ctypes.c_void_p(hwnd))):
+            user32.ShowWindow(ctypes.c_void_p(hwnd), SW_RESTORE)
+        else:
+            user32.ShowWindow(ctypes.c_void_p(hwnd), SW_SHOW)
+        user32.BringWindowToTop(ctypes.c_void_p(hwnd))
+        focused = bool(user32.SetForegroundWindow(ctypes.c_void_p(hwnd)))
+        return {"ok": True, "focused": focused, "pid": int(pid), "hwnd": int(hwnd)}
+    except Exception as exc:
+        return {"ok": False, "reason": str(exc), "pid": pid}

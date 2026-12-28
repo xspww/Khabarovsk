@@ -20,7 +20,7 @@ import {
   applySolarStaticIcons,
   solarIcon,
 } from "../components/icons.js?v=icons-3";
-import { bindDashboardEvents } from "../events/bindings.js?v=grid-28";
+import { bindDashboardEvents } from "../events/bindings.js?v=grid-29";
 import {
   renderSettingsPanel,
   renderPerformancePanel,
@@ -45,7 +45,7 @@ import {
   rearrangeWindowSizePanel,
   saveCpuLimiterPanel,
   setReveal,
-} from "../panels/settingsPanels.js?v=grid-29";
+} from "../panels/settingsPanels.js?v=grid-30";
 import {
   renderRamCleanupPanel,
   saveRamCleanupPanel,
@@ -376,22 +376,8 @@ function queueLimitsChanged() {
     )
   );
 }
-function queuePopupChanged() {
-  return (
-    checked("popup-disconnected-enabled") !==
-      (!1 !== CONFIG.popup_disconnected_enabled) ||
-    !sameNum(
-      saveNumValue("popup-scan-interval", 30),
-      savedNum(CONFIG.popup_scan_interval_seconds ?? 30, 30),
-    ) ||
-    !sameNum(
-      saveNumValue("popup-scan-max-parallel", 2),
-      savedNum(CONFIG.popup_scan_max_parallel ?? 2, 2),
-    )
-  );
-}
 function queueSettingsChanged() {
-  return queueLimitsChanged() || queuePopupChanged();
+  return queueLimitsChanged();
 }
 function graphicsToggleChanged() {
   const enabled = !!(
@@ -1248,31 +1234,16 @@ function render() {
   Object.keys(SETTINGS_DIRTY).forEach(updateSaveState);
 }
 /* Session card: bar segments + rows for accounts that are stuck.
-   Colors come from the --st-* tokens in ui/styles/tokens.css. */
-const SESSION_STATUS_ORDER = [
-  "locked",
-  "captcha",
-  "suspended",
-  "banned",
-  "invalid",
-  "recovery",
-  "cooldown",
-  "network",
-  "blocked",
-  "finished",
+   [bucket, color] in row order; tokens live in ui/styles/tokens.css. */
+const SESSION_STATUS = [
+  ["locked", "var(--st-locked)"],
+  ["captcha", "var(--st-captcha)"],
+  ["suspended", "var(--st-suspended)"],
+  ["banned", "var(--st-banned)"],
+  ["invalid", "var(--st-invalid)"],
+  ["blocked", "var(--st-banned)"],
+  ["finished", "var(--sub)"],
 ];
-const SESSION_STATUS_COLORS = {
-  locked: "var(--st-locked)",
-  captcha: "var(--st-captcha)",
-  suspended: "var(--st-suspended)",
-  banned: "var(--st-banned)",
-  invalid: "var(--st-invalid)",
-  recovery: "var(--st-suspended)",
-  cooldown: "var(--st-suspended)",
-  network: "var(--st-suspended)",
-  blocked: "var(--st-banned)",
-  finished: "var(--sub)",
-};
 function renderSessionStatus(c) {
   const fill = $("h-online-bar");
   if (!fill) return;
@@ -1281,32 +1252,23 @@ function renderSessionStatus(c) {
   fill.style.setProperty("--online-fill", pct(c.online) + "%");
   const host = fill.parentElement;
   host.querySelectorAll(".status-seg").forEach((n) => n.remove());
-  const shown = SESSION_STATUS_ORDER.filter((k) => (c[k] || 0) > 0);
-  shown.forEach((k) => {
+  const shown = SESSION_STATUS.filter(([k]) => c[k]);
+  shown.forEach(([k, color]) => {
     const seg = document.createElement("i");
     seg.className = "status-seg";
     seg.style.width = pct(c[k]) + "%";
-    seg.style.background = SESSION_STATUS_COLORS[k];
+    seg.style.background = color;
     host.append(seg);
   });
   const list = $("status-issues");
   if (!list) return;
-  list.textContent = "";
-  shown.forEach((k) => {
-    const row = document.createElement("div");
-    row.className = "status-issue";
-    const name = document.createElement("span");
-    name.className = "issue-name";
-    const dot = document.createElement("i");
-    dot.className = "issue-dot";
-    dot.style.color = SESSION_STATUS_COLORS[k];
-    name.append(dot, document.createTextNode(bucketLabel(k)));
-    const num = document.createElement("strong");
-    num.textContent = String(c[k]);
-    row.append(name, num);
-    list.append(row);
-  });
-  list.hidden = shown.length === 0;
+  list.innerHTML = shown
+    .map(
+      ([k, color]) =>
+        `<div class="status-issue"><span class="issue-name"><i class="issue-dot" style="color:${color}"></i>${esc(bucketLabel(k))}</span><strong>${c[k]}</strong></div>`,
+    )
+    .join("");
+  list.hidden = !shown.length;
 }
 function renderTop() {
   const e = counts(),

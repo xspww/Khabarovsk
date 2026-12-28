@@ -310,9 +310,9 @@ class RecoveryReportsMixin:
             self.fail_account(acc, "relaunch_loop", loop_reason)
             return True
         try:
-            loop_cooldown = max(10.0, float(self._cfg.get("relaunch_loop_cooldown_seconds", 300.0) or 300.0))
+            loop_cooldown = min(120.0, max(10.0, float(self._cfg.get("relaunch_loop_cooldown_seconds", 300.0) or 300.0)))
         except Exception:
-            loop_cooldown = 300.0
+            loop_cooldown = 120.0
         with acc._lock:
             acc.rapid_relaunch_count = 0
         self._log_recovery_decision(
@@ -532,11 +532,8 @@ class RecoveryReportsMixin:
 
 
     def _revive_min_age(self) -> float:
-        try:
-            min_age = max(30.0, float(self._cfg.get("failed_transient_revive_seconds", 90) or 90))
-        except Exception:
-            min_age = 90.0
-        return min(600.0, max(30.0, min_age))
+        # Engine floor: transient FAILED accounts revive without waiting minutes.
+        return 30.0
 
     def _revive_state(self, acc: Account) -> _ReviveState | None:
         now = time.time()

@@ -170,7 +170,7 @@ def _guard_command() -> tuple[str, list[str]]:
             "--parent-pid",
             str(os.getpid()),
         ]
-    guard_path = os.path.join(APP_ROOT_DIR, "services", "multi_roblox_guard.py")
+    guard_path = os.path.join(APP_ROOT_DIR, "services", "roblox", "multi_roblox_guard.py")
     return guard_path, [
         sys.executable or "python",
         guard_path,

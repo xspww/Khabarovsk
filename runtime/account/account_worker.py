@@ -16,7 +16,7 @@ from core import (
     flog_kv,
 )
 from infra import net_tls
-from runtime.account.account_worker_disconnects import handle_disconnect_checks
+from runtime.account.account_worker_disconnects import handle_in_game_process_checks
 from runtime.maintenance.maintenance_performance import _apply_cpu_limiter_for_bound_process
 from runtime.recovery.recovery_support import RECOVERY_REASON_MESSAGES, _set_account_cookie_block, compute_backoff
 from runtime.account.supervisor_runtime import SupervisorRuntime
@@ -422,7 +422,6 @@ class AccountWorker(threading.Thread):
         self._accounts = accounts or [acc]
         self._wake = threading.Event()
         self._not_responding_since: float | None = None
-        self._connection_error_since: float | None = None
         self._last_missing_hold_log = 0.0
 
     def wake(self):
@@ -1118,20 +1117,6 @@ class AccountWorker(threading.Thread):
             return True
         return True
 
-    def _wait_timeout(self, acc: Account, crash_to: Any) -> float:
-        wait_timeout = float(crash_to)
-        if not (
-            acc.pid
-            and acc.in_game_since
-            and self.cfg.get("connection_error_rejoin", True)
-            and self.cfg.get("popup_disconnected_enabled", True)
-        ):
-            return wait_timeout
-        return min(
-            wait_timeout,
-            max(1.0, float(self.cfg.get("popup_scan_interval_seconds", 2.0) or 2.0)),
-        )
-
     def _monitor_loop(self, acc: Account) -> None:
         crash_to = self.cfg.get("crash_timeout", 30)
         while not self._stop_event.is_set():
@@ -1147,9 +1132,9 @@ class AccountWorker(threading.Thread):
                 continue
             if acc.pid and acc.in_game_since:
                 runtime = time.time() - (acc.in_game_since or time.time())
-                if handle_disconnect_checks(self, acc, runtime):
+                if handle_in_game_process_checks(self, acc, runtime):
                     continue
-            self._idle(self._wait_timeout(acc, crash_to))
+            self._idle(crash_to)
 
     def run(self):
         acc = self.acc

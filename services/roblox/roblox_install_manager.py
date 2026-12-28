@@ -24,6 +24,7 @@ VERSION_RE = re.compile(r"^(?:version-)?[0-9a-fA-F]{16,64}$")
 LATEST_VERSION_URL = "https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer"
 SETUP_BASE_URL = "https://setup.rbxcdn.com"
 ROBLOX_EXE = "RobloxPlayerBeta.exe"
+REQUIRED_INSTALL_DIRS = ("content", "PlatformContent", "ExtraContent", "shaders", "ssl")
 CRONUS_USER_AGENT = "CronusLauncher/RT"
 LATEST_VERSION_TTL_SECONDS = 300
 ROBLOX_INSTALL_BLOCKER_NAMES = {
@@ -141,6 +142,23 @@ def _iter_removable_versions(
     return removable
 
 
+def _missing_install_parts(version_root: Path, exe_path: Path) -> list[str]:
+    """Return required files/folders missing from a version folder.
+
+    Shared by validate_install and the installed-version scan so a partial
+    download (exe extracted, rest missing) is never reported as installed.
+    """
+    missing: list[str] = []
+    if not Path(exe_path).exists():
+        missing.append(ROBLOX_EXE)
+    if not (version_root / "AppSettings.xml").exists():
+        missing.append("AppSettings.xml")
+    for name in REQUIRED_INSTALL_DIRS:
+        if not (version_root / name).exists():
+            missing.append(name)
+    return missing
+
+
 def _version_candidates(root: Path) -> list[dict[str, Any]]:
     versions_dir = root / "Versions"
     if not versions_dir.exists():
@@ -150,7 +168,7 @@ def _version_candidates(root: Path) -> list[dict[str, Any]]:
         if not child.is_dir() or not child.name.lower().startswith("version-"):
             continue
         exe = child / ROBLOX_EXE
-        if not exe.exists():
+        if _missing_install_parts(child, exe):
             continue
         try:
             modified = exe.stat().st_mtime
@@ -391,12 +409,17 @@ class RobloxInstallManager:
         root = Path(local) / "Roblox"
         self._set_job("Downloading", version=normalized, progress="Updating Roblox client")
         target = root / "Versions" / normalized
+        existed = target.exists()
         target.mkdir(parents=True, exist_ok=True)
         self._set_job("Installing", version=normalized, progress="Installing Roblox")
-        self.install_from_manifest(normalized, target)
-        self.write_app_settings(target)
-        self.register_protocols(target / ROBLOX_EXE)
-        self.validate_install(target / ROBLOX_EXE, require_protocol=True)
+        try:
+            self.install_from_manifest(normalized, target)
+            self.write_app_settings(target)
+            self.register_protocols(target / ROBLOX_EXE)
+            self.validate_install(target / ROBLOX_EXE, require_protocol=True)
+        except Exception:
+            self._cleanup_partial_install(target, existed)
+            raise
         # Keep the previous client until the new manifest has downloaded and
         # passed validation. Only then remove older version
         # directories (Auto update deletes old versions).
@@ -682,12 +705,30 @@ class RobloxInstallManager:
         if not local:
             raise RuntimeError("LOCALAPPDATA is not available")
         target = Path(local) / "Roblox" / "Versions" / normalized
+        existed = target.exists()
         target.mkdir(parents=True, exist_ok=True)
-        self.install_from_manifest(normalized, target)
-        self.write_app_settings(target)
-        exe = target / ROBLOX_EXE
-        self.validate_install(exe, require_protocol=False)
+        try:
+            self.install_from_manifest(normalized, target)
+            self.write_app_settings(target)
+            exe = target / ROBLOX_EXE
+            self.validate_install(exe, require_protocol=False)
+        except Exception:
+            self._cleanup_partial_install(target, existed)
+            raise
         return exe
+
+    def _cleanup_partial_install(self, target: Path, existed: bool) -> None:
+        """Remove a newly created version folder when download/validation fails.
+
+        An install that already existed before the job must stay untouched.
+        """
+        if existed:
+            return
+        try:
+            if target.exists():
+                shutil.rmtree(target, ignore_errors=True)
+        except Exception as exc:
+            self.logger(f"[ROBLOX_INSTALL] cleanup partial install failed: {target} ({exc})")
 
     def install_from_manifest(self, version: str, target: Path) -> None:
         manifest_url = f"{SETUP_BASE_URL}/{version}-rbxPkgManifest.txt"
@@ -760,14 +801,7 @@ class RobloxInstallManager:
     def validate_install(self, exe_path: Path, *, require_protocol: bool) -> dict[str, Any]:
         exe = Path(exe_path)
         version_root = exe.parent
-        missing: list[str] = []
-        if not exe.exists():
-            missing.append(ROBLOX_EXE)
-        if not (version_root / "AppSettings.xml").exists():
-            missing.append("AppSettings.xml")
-        for name in ("content", "PlatformContent", "ExtraContent", "shaders", "ssl"):
-            if not (version_root / name).exists():
-                missing.append(name)
+        missing = _missing_install_parts(version_root, exe)
         if require_protocol:
             for scheme in ("roblox", "roblox-player"):
                 if not self.protocol_points_to(exe, scheme):

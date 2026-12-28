@@ -27,7 +27,6 @@ from .settings_state import (
     _fps_limiter_status,
     _graphics_status,
     _normalize_window_size_settings,
-    _process_trim_status,
     _ram_cleanup_status,
     _roblox_runtime_restart_required,
     _virtual_memory_status,
@@ -336,82 +335,6 @@ def _percent_text(raw: Any) -> str:
     except Exception:
         return ""
     return ""
-
-
-def _account_pid_for_username(farm, username: str) -> int:
-    for acc in getattr(farm, "_accounts", []):
-        key = str(
-            getattr(acc, "_config_username", "") or getattr(acc, "username", "")
-        )
-        if key == username or str(getattr(acc, "display_name", "")) == username:
-            try:
-                return int(getattr(acc, "pid", 0) or 0)
-            except Exception:
-                return 0
-    return 0
-
-
-def _process_trim_pid(body: dict[str, Any], farm) -> int:
-    try:
-        pid = int(float(body.get("pid", 0) or 0))
-    except Exception:
-        pid = 0
-    username = str(body.get("username", body.get("account", "")) or "").strip()
-    if pid or not username or not hasattr(farm, "_accounts"):
-        return pid
-    return _account_pid_for_username(farm, username)
-
-
-def _trim_all_processes(ctx: ApiContext) -> dict[str, Any]:
-    from services.performance.process_trim import PROCESS_TRIM
-
-    farm = ctx.farm
-    try:
-        result = PROCESS_TRIM.apply(
-            getattr(farm, "_accounts", []),
-            ctx.cfg_mgr.snapshot(),
-            bypass_throttle=True,
-        )
-    except Exception as exc:
-        flog_kv(
-            "PERFORMANCE", "process_trim_failed", "error", error=str(exc), source="manual"
-        )
-        raise HTTPException(500, str(exc))
-    flog_kv(
-        "PERFORMANCE", "process_trim_manual", trimmed=result.get("trimmed", 0), source="manual"
-    )
-    audit_event("process_trim_manual", ok=True, trimmed=result.get("trimmed", 0))
-    payload = _process_trim_status(ctx)
-    payload.update(result)
-    return payload
-
-
-def _trim_single_process(ctx: ApiContext, pid: int) -> dict[str, Any]:
-    from services.performance.process_trim import PROCESS_TRIM
-
-    try:
-        result = PROCESS_TRIM.trim_now(pid)
-    except Exception as exc:
-        flog_kv(
-            "PERFORMANCE", "process_trim_failed", "error", error=str(exc), source="manual"
-        )
-        raise HTTPException(500, str(exc))
-    if not result.get("ok"):
-        audit_event("process_trim_manual", ok=False, msg=result.get("reason", ""))
-        return result
-    flog_kv(
-        "PERFORMANCE",
-        "process_trim_manual",
-        freed_mb=result.get("freed_mb", 0.0),
-        pid=pid,
-        source="manual",
-    )
-    audit_event(
-        "process_trim_manual", ok=True, freed_mb=result.get("freed_mb", 0.0), pid=pid
-    )
-    payload = _process_trim_status(ctx)
-    payload.update(result)
-    return payload
 
 
 def _api_get_fps_limiter(ctx: ApiContext) -> dict[str, Any]:
@@ -956,80 +879,6 @@ async def _api_ram_cleanup_now(ctx: ApiContext, request: Request) -> dict[str, A
     return payload
 
 
-def _api_get_process_trim(ctx: ApiContext) -> dict[str, Any]:
-    return _process_trim_status(ctx)
-
-
-async def _api_set_process_trim(ctx: ApiContext, request: Request) -> dict[str, Any]:
-    from services.performance.process_trim import normalize_process_trim_settings
-
-    cfg_mgr = ctx.cfg_mgr
-    body = await request.json()
-    if not isinstance(body, dict):
-        raise HTTPException(400, "Expected object")
-    settings = normalize_process_trim_settings(
-        {
-            "process_trim_enabled": body.get(
-                "enabled",
-                body.get(
-                    "process_trim_enabled",
-                    cfg_mgr.get("process_trim_enabled", False),
-                ),
-            ),
-            "process_trim_threshold_mb": body.get(
-                "threshold_mb",
-                body.get(
-                    "process_trim_threshold_mb",
-                    cfg_mgr.get("process_trim_threshold_mb", 1200),
-                ),
-            ),
-            "process_trim_cooldown_sec": body.get(
-                "cooldown_sec",
-                body.get(
-                    "process_trim_cooldown_sec",
-                    cfg_mgr.get("process_trim_cooldown_sec", 300),
-                ),
-            ),
-            "process_trim_max_per_cycle": body.get(
-                "max_per_cycle",
-                body.get(
-                    "process_trim_max_per_cycle",
-                    cfg_mgr.get("process_trim_max_per_cycle", 1),
-                ),
-            ),
-        }
-    )
-    persist_config(
-        ctx,
-        {
-            "process_trim_enabled": settings["enabled"],
-            "process_trim_threshold_mb": settings["threshold_mb"],
-            "process_trim_cooldown_sec": settings["cooldown_sec"],
-            "process_trim_max_per_cycle": settings["max_per_cycle"],
-        },
-        apply_snapshot=True,
-    )
-    payload = _process_trim_status(ctx)
-    audit_event(
-        "process_trim_apply",
-        enabled=settings["enabled"],
-        threshold_mb=settings["threshold_mb"],
-        cooldown_sec=settings["cooldown_sec"],
-        max_per_cycle=settings["max_per_cycle"],
-    )
-    return payload
-
-
-async def _api_process_trim_now(ctx: ApiContext, request: Request) -> dict[str, Any]:
-    body = await _json_object(request)
-    pid = _process_trim_pid(body, ctx.farm)
-    # ไม่ระบุ pid/username = trim อัตโนมัติ 1 รอบ (เฉพาะจอที่เข้าเกณฑ์)
-    # manual: ข้าม throttle 30s (แต่ยังเคารพ cooldown ราย PID + gap หลัง global clean)
-    if not pid:
-        return _trim_all_processes(ctx)
-    return _trim_single_process(ctx, pid)
-
-
 def _api_get_virtual_memory(ctx: ApiContext) -> dict[str, Any]:
     return _virtual_memory_status(ctx)
 
@@ -1214,18 +1063,6 @@ def _register_cleanup(app, ctx: ApiContext) -> None:
     @app.post("/api/performance/ram-cleanup/clean-now")
     async def api_ram_cleanup_now(request: Request):
         return await _api_ram_cleanup_now(ctx, request)
-
-    @app.get("/api/performance/process-trim")
-    def api_get_process_trim():
-        return _api_get_process_trim(ctx)
-
-    @app.post("/api/performance/process-trim")
-    async def api_set_process_trim(request: Request):
-        return await _api_set_process_trim(ctx, request)
-
-    @app.post("/api/performance/process-trim/trim-now")
-    async def api_process_trim_now(request: Request):
-        return await _api_process_trim_now(ctx, request)
 
 
 def _register_virtual_memory(app, ctx: ApiContext) -> None:

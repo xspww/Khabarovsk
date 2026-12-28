@@ -8,8 +8,9 @@ Two cheap sources, no screenshots, no PIL, no confidence scoring:
    contains a Roblox challenge (``services.guards.captcha_guard.is_captcha_text``).
    Used for stuck accounts / launch / reload paths, never per-tick.
 
-Popup detector (``runtime/popup_detector``) owns disconnects only and must
-never report captcha, see ``popup_classifier`` guard.
+Disconnect detection is owned by the Lua GuiService error-code events
+(``runtime/lua/lua_rejoin_events.py``) and the liveness watchdog; this module
+only reports captcha.
 """
 from __future__ import annotations
 

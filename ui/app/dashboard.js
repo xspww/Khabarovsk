@@ -806,7 +806,8 @@ function applyCronusBootToggles() {
 }
 let CRONUS_THEME_INIT = false;
 function applyCronusTheme(savedTheme, force = false) {
-  const theme = savedTheme === "light" ? "light" : "dark";
+  const themes = window.CronusTheme?.themes || ["dark", "light"];
+  const theme = themes.includes(savedTheme) ? savedTheme : "dark";
   const el = $("cronus-theme");
   if (force || !SETTINGS_DIRTY.cronus) {
     if (el) el.value = theme;
@@ -1482,7 +1483,7 @@ function syncAccountsToolbar() {
 }
 function accountFilterButtonHtml(filter, total) {
   const active = ACCOUNT_FILTER === filter;
-  return `<button type="button" class="account-filter${active ? " active" : ""}" data-account-filter="${esc(filter)}" aria-pressed="${active ? "true" : "false"}"><span>${esc(bucketLabel(filter))}</span><span class="filter-count">${esc(total)}</span></button>`;
+  return `<button type="button" class="account-filter${active ? " active" : ""}" data-account-filter="${esc(filter)}" aria-pressed="${active ? "true" : "false"}"><span class="filter-icon" aria-hidden="true"></span><span>${esc(bucketLabel(filter))}</span><span class="filter-count">${esc(total)}</span></button>`;
 }
 function renderAccountFilters(e = counts()) {
   const t = $("account-filters");
@@ -1546,14 +1547,12 @@ function gameCellImageMarkup(info) {
 }
 function gamePlaceCleanName(info, pid) {
   const rawName = String(info.name || "Place " + pid);
-  return rawName.replace(
-    /^\[([^\]]{1,12})\]\s*/,
-    function (match, inner) {
-      return /[A-Za-z0-9]/.test(inner) && !/[?\uFFFD]/.test(inner)
-        ? match
-        : "";
-    },
-  );
+  const cleared = rawName
+    .replace(/\[[^\]]*\]|\([^)]*\)|\{[^}]*\}/g, " ")
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u200d\ufe0f\u20e3]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleared || rawName.trim();
 }
 function gameHtmlFor(acc, cfg) {
   const pid = accountGamePlaceId(acc, cfg);

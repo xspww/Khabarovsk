@@ -22,6 +22,13 @@
 .account-filters{display:flex;align-items:center;gap:6px;min-width:0;flex:0 0 auto;padding:0 18px 10px;background:var(--surface);flex-wrap:wrap}
 .filter-seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 1 auto;height:auto;padding:0;background:transparent;border:0;border-radius:0}
 .account-filter,.toolbar-toggle{height:28px;display:inline-flex;align-items:center;gap:6px;padding:0 9px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-raised);color:var(--text-body);font:600 11.5px var(--font);white-space:nowrap;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.account-filter .filter-icon{display:inline-block;width:13px;height:13px;flex:0 0 13px;background-color:currentColor;opacity:.8;-webkit-mask:var(--filter-icon) center/contain no-repeat;mask:var(--filter-icon) center/contain no-repeat}
+.account-filter[data-account-filter="all"] .filter-icon{--filter-icon:url("/assets/Icon/users.svg")}
+.account-filter[data-account-filter="attention"] .filter-icon{--filter-icon:url("/assets/Icon/shield-exclamation.svg")}
+.account-filter[data-account-filter="online"] .filter-icon{--filter-icon:url("/assets/Icon/eye.svg")}
+.account-filter[data-account-filter="queued"] .filter-icon{--filter-icon:url("/assets/Icon/list.svg")}
+.account-filter[data-account-filter="idled"] .filter-icon{--filter-icon:url("/assets/Icon/power.svg")}
+.account-filter[data-account-filter="finished"] .filter-icon{--filter-icon:url("/assets/Icon/check.svg")}
 .account-filter:hover,.toolbar-toggle:hover:not(:disabled){background:var(--surface-hover);border-color:var(--border-hover);color:var(--text)}
 .account-filter.active,.toolbar-toggle.is-active{background:var(--surface-hover);border-color:var(--border-hover);color:var(--text);box-shadow:none}
 .filter-count{min-width:20px;height:17px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;border-radius:999px;background:var(--bg);color:var(--text-dim);font:700 10px/17px var(--mono);text-align:center}
@@ -30,11 +37,9 @@
 .columns-count{color:var(--sub);font:600 10.5px var(--mono)}
 .toolbar-toggle:disabled{opacity:.55;cursor:default}
 .toolbar-toggle .ti{width:13px;height:13px;flex:0 0 13px}
-.toolbar-toggle .ti-mask{display:inline-block;-webkit-mask:var(--ti-icon) center/contain no-repeat;mask:var(--ti-icon) center/contain no-repeat;background-color:currentColor}
+.toolbar-toggle .ti-mask{display:inline-block;background-color:currentColor;-webkit-mask:var(--ti-icon) center/contain no-repeat;mask:var(--ti-icon) center/contain no-repeat}
 .toolbar-toggle .ti-eye{--ti-icon:url("/assets/Icon/eye.svg")}
-.toolbar-toggle .ti-eye-off{--ti-icon:url("/assets/Icon/eye-off.svg");display:none}
-.toolbar-toggle.is-active .ti-eye{display:none}
-.toolbar-toggle.is-active .ti-eye-off{display:inline-block}
+.toolbar-toggle.is-active .ti-eye{--ti-icon:url("/assets/Icon/eye-off.svg")}
 .toolbar-toggle .ti-chevron{width:11px;height:11px;margin-left:-1px;opacity:.7}
 .accounts-columns-wrap{position:relative;display:inline-flex}
 .accounts-columns-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:210px;padding:8px;display:grid;gap:6px;background:var(--surface-raised);border:1px solid var(--border-hover);border-radius:9px;box-shadow:0 16px 38px var(--tint-shadow-50)}

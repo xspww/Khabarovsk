@@ -1,93 +1,87 @@
+/* Circular cloud-download update button in the window title bar.
+   It sits left of the language switch and only renders inside the desktop
+   shell, where the title bar exists. The icon is mask-painted so it follows
+   `currentColor` in every theme. */
 .cronus-update-btn {
   --p: 0%;
-  position: relative;
-  display: flex;
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 7px;
-  width: 100%;
-  margin: 0 0 10px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font: 700 11px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--text-dim);
   cursor: pointer;
-  overflow: hidden;
-  isolation: isolate;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
 }
-.cronus-update-btn > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.cronus-update-btn::before {
+  content: "";
+  display: block;
+  width: 15px;
+  height: 15px;
+  background-color: currentColor;
+  -webkit-mask: url("/assets/Icon/cloud-download-alt.svg") center / 15px 15px no-repeat;
+  mask: url("/assets/Icon/cloud-download-alt.svg") center / 15px 15px no-repeat;
+}
+/* Error states keep a short visible caption; the full reason stays in title. */
+.cronus-update-btn[data-text] {
+  width: auto;
+  padding: 0 10px;
+  border-radius: 13px;
+  gap: 6px;
+}
+.cronus-update-btn[data-text]::after {
+  content: attr(data-text);
+  font: 700 10px var(--mono);
   white-space: nowrap;
-  position: relative;
-  z-index: 1;
 }
 .cronus-update-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-  color: var(--accent-text);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+.cronus-update-btn:active {
+  background: var(--border);
 }
 .cronus-update-btn:disabled {
-  opacity: 0.75;
+  opacity: 0.85;
   cursor: wait;
 }
-/* A failed check stays visible so users can retry and see the reason. */
-.cronus-update-btn.is-check-failed {
-  animation: none;
-  border-color: var(--warn-text);
-  background: var(--warn-tint);
-  color: var(--warn-text);
-  text-transform: none;
-  letter-spacing: 0;
-}
-/* Update available: soft indigo pulse to catch the eye. */
+/* Update available: accent tint plus a slow border pulse. */
 .cronus-update-btn.is-available {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   animation: cronus-update-pulse 2.4s ease-in-out infinite;
+}
+.cronus-update-btn.is-available:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
 }
 @keyframes cronus-update-pulse {
   0%, 100% { border-color: var(--accent-line); }
   50% { border-color: var(--accent); }
 }
-/* Downloading: indigo fill tracks --p with a shimmer sweep. */
+/* Downloading: a conic ring fills with --p; the inset disc keeps it a ring. */
 .cronus-update-btn.is-downloading {
-  animation: none;
   border-color: var(--accent-soft);
   color: var(--accent-text);
+  background: conic-gradient(var(--accent) var(--p), var(--surface-raised) 0);
+  box-shadow: inset 0 0 0 3px var(--surface-raised);
 }
-.cronus-update-btn.is-downloading::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: var(--p);
-  background: var(--accent-tint);
-  transition: width 0.4s ease;
-  z-index: 0;
-}
-.cronus-update-btn.is-downloading::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 20%, var(--highlight-border) 50%, transparent 80%);
-  animation: cronus-update-shimmer 1.6s linear infinite;
-  z-index: 0;
-}
-@keyframes cronus-update-shimmer {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
-}
-/* Failed: muted red tint, no animation noise. */
+/* Failed update or failed check: muted red tint, no animation noise. */
 .cronus-update-btn.is-failed {
   animation: none;
   border-color: var(--danger-surface);
   background: var(--danger-tint);
   color: var(--danger-text);
-}
-.cronus-update-btn.is-failed::before,
-.cronus-update-btn.is-failed::after {
-  display: none;
 }

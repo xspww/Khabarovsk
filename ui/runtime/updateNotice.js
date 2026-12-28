@@ -46,54 +46,49 @@
     });
   }
 
+  // The button is a static element in the title bar (index.html); this script
+  // only shows, hides and restyles it. The icon is drawn by update-notice.css.
   function button() { return document.getElementById("cronus-update-btn"); }
 
-  function removeButton() {
+  function showButton() {
     let b = button();
-    if (!b) return;
-    // Keep static placeholder but hide it so CSS stays loaded and
-    // the next ensureButton does not need to recreate the node.
-    try {
-      b.hidden = true;
-      b.style.display = "none";
-      b.classList.remove("is-available", "is-downloading", "is-failed");
-    } catch (e) {
-      if (b && b.parentNode) b.parentNode.removeChild(b);
-    }
-  }
-
-  function ensureButton() {
-    let b = button();
-    if (b) {
-      try { b.hidden = false; b.style.display = ""; } catch (e) {}
-      return b;
-    }
-    b = document.createElement("button");
-    b.id = "cronus-update-btn";
-    b.className = "cronus-update-btn";
-    let anchor = document.querySelector(".side-launch");
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor.nextSibling);
-    else (document.querySelector(".sidebar") || document.body).appendChild(b);
+    if (!b) return null;
+    b.hidden = false;
+    b.style.display = "";
     return b;
   }
 
-  function setLabel(text, title, disabled) {
-    let b = ensureButton();
-    b.disabled = !!disabled;
-    // Preserve arrow icon when the label is the update-available state;
-    // render() sets innerHTML with the icon, so text updates use textContent.
-    if (b.classList.contains("is-available") && text.charAt(0) !== "\u21E9") {
-      b.innerHTML = "<span>&#8659; " + esc(text) + "</span>";
-    } else {
-      b.textContent = text;
-    }
-    if (title) b.title = title;
+  function hideButton() {
+    let b = button();
+    if (!b) return;
+    b.hidden = true;
+    b.style.display = "none";
+    b.onclick = null;
+    delete b.dataset.text;
   }
 
-  function esc(v) {
-    return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+  // Icon-only by default; error states append a short visible caption while
+  // the full message stays in the tooltip and accessible name.
+  function setLabel(label, disabled, visibleText) {
+    let b = showButton();
+    if (!b) return;
+    b.disabled = !!disabled;
+    b.title = label || "";
+    b.setAttribute("aria-label", b.title);
+    if (visibleText) b.dataset.text = visibleText;
+    else delete b.dataset.text;
+  }
+
+  function markFailed(message) {
+    let b = showButton();
+    if (b) {
+      b.onclick = null;
+      b.classList.remove("is-downloading", "is-available");
+      b.classList.add("is-failed");
+    }
+    setLabel(message || "Update failed - retry", false, "Update failed - retry");
+    working = false;
+    schedule();
   }
 
   function closeModal() {
@@ -129,17 +124,19 @@
 
   let overlayVersion = "";
   function setProgress(pct) {
-    // Sidebar button fill + overlay bar share one value.
+    // Title-bar ring + overlay bar share one value.
+    if (pct == null) return;
     try {
       let b = button();
-      if (b && pct != null) {
+      if (b) {
         b.style.setProperty("--p", pct + "%");
+        b.classList.remove("is-available");
         b.classList.add("is-downloading");
       }
       let fill = document.getElementById("cronus-updating-fill");
-      if (fill && pct != null) fill.style.width = pct + "%";
+      if (fill) fill.style.width = pct + "%";
       let pctEl = document.getElementById("cronus-updating-pct");
-      if (pctEl && pct != null) pctEl.textContent = pct + "%";
+      if (pctEl) pctEl.textContent = pct + "%";
     } catch (e) {}
   }
   function progressPct(job) {
@@ -182,20 +179,15 @@
     } catch (e) {}
   }
 
-  function pollFailed(job) {
-    setLabel("Update failed - retry", job.error || job.msg, false);
-    try { button().classList.add("is-failed"); } catch (e) {}
-    working = false;
-    schedule();
-  }
-
   function pollDone() {
-    setLabel("Updated", "", true);
+    let b = button();
+    if (b) b.classList.remove("is-downloading", "is-available", "is-failed");
+    setLabel("Updated", true);
     working = false;
   }
 
   function pollInactive(job) {
-    if (job.state === "failed") { pollFailed(job); return; }
+    if (job.state === "failed") { markFailed(job.error || job.msg); return; }
     if (job.state === "done") { pollDone(); return; }
     working = false;
     schedule();
@@ -203,7 +195,7 @@
 
   function pollActive(job) {
     let label = job.progress || job.state || "updating";
-    setLabel(label.charAt(0).toUpperCase() + label.slice(1) + "…", job.msg || "", true);
+    setLabel(label.charAt(0).toUpperCase() + label.slice(1) + "…", true);
     setProgress(progressPct(job));
     // Hidden tab: 5s cadence is enough for a progress bar nobody sees.
     statusTimer = setTimeout(pollStatus, document.hidden ? 5000 : STATUS_POLL_MS);
@@ -220,7 +212,7 @@
     // Server gone mid-poll: either restarting into the new version (good)
     // or something died. Assume reboot, show the loader, stop polling.
     showUpdatingOverlay("");
-    setLabel("Restarting…", "The app is restarting into the new version", true);
+    setLabel("The app is restarting into the new version", true);
     working = false;
   }
 
@@ -238,20 +230,22 @@
 
   function applySourceRun() {
     working = false;
-    setLabel("Install update manually once", "Self-update is available after installing the packaged app. This copy is running from source.", false);
+    setLabel(
+      "Self-update is available after installing the packaged app. This copy is running from source.",
+      false,
+      "Needs packaged app"
+    );
     renderLatest();
   }
 
   function applyRejected(res) {
-    working = false;
     if (/source run/i.test(res.msg || "")) { applySourceRun(); return; }
-    setLabel("Update failed - retry", res.msg || "", false);
-    try { button().classList.add("is-failed"); } catch (e) {}
-    schedule();
+    markFailed(res.msg);
   }
 
   function applyAccepted(version) {
-    try { button().classList.remove("is-failed"); } catch (e) {}
+    let b = button();
+    if (b) b.classList.remove("is-failed");
     showUpdatingOverlay(version);
     pollStatus();
   }
@@ -263,19 +257,13 @@
     applyAccepted(version);
   }
 
-  function applyFailed() {
-    working = false;
-    setLabel("Update failed - retry", "", false);
-    schedule();
-  }
-
   function applyUpdate(version, latestUrl, confirmStop) {
     if (working) return;
     working = true;
-    setLabel("Starting…", "", true);
+    setLabel("Starting…", true);
     post("/api/update/apply", { confirm_stop_farm: !!confirmStop })
       .then(function (res) { applyResponse(res, version, latestUrl); })
-      .catch(applyFailed);
+      .catch(function () { markFailed(""); });
   }
 
   let latestSnap = null;
@@ -295,35 +283,35 @@
     });
   }
 
+  function retryCheck(b) {
+    b.classList.add("is-failed");
+    setLabel("Checking for updates…", true);
+    refresh();
+  }
+
   function render(snap) {
     latestSnap = snap;
     if (working) return;
-    if (!snap || snap.compiled === false || !snap.update_available || !snap.latest_version) {
-      removeButton();
-      if (snap && snap.check_error) {
-        let retry = ensureButton();
-        retry.disabled = false;
-        retry.classList.remove("is-available", "is-downloading", "is-failed");
-        retry.classList.add("is-check-failed");
-        retry.textContent = "Retry update check";
-        retry.title = snap.check_error;
-        retry.onclick = function () {
-          retry.disabled = true;
-          retry.textContent = "Checking for updates…";
-          refresh();
-        };
-      }
+    let hasUpdate = !!(snap && snap.compiled !== false && snap.update_available && snap.latest_version);
+    if (!hasUpdate) {
+      hideButton();
+      if (!snap || !snap.check_error) return;
+      let retry = showButton();
+      if (!retry) return;
+      retry.disabled = false;
+      retry.classList.remove("is-available", "is-downloading");
+      retry.classList.add("is-failed");
+      setLabel(snap.check_error, false, "Retry update check");
+      retry.onclick = function () { retryCheck(retry); };
       return;
     }
-    let b = ensureButton();
+    let b = showButton();
+    if (!b) return;
     b.disabled = false;
-    b.hidden = false;
-    b.style.display = "";
-    b.classList.remove("is-downloading", "is-failed", "is-check-failed");
+    b.classList.remove("is-downloading", "is-failed");
     b.classList.add("is-available");
     b.style.setProperty("--p", "0%");
-    b.innerHTML = "<span>&#8659; v" + esc(snap.latest_version) + "</span>";
-    b.title = "Update to v" + snap.latest_version + " (downloads and restarts the app)";
+    setLabel("Update to v" + snap.latest_version + " (downloads and restarts the app)", false);
     b.onclick = function () { onButton(snap.latest_version, snap.latest_url); };
   }
 
@@ -349,38 +337,27 @@
     });
   }
 
-  function bootRefresh() {
-    try { refresh(); } catch (e) {}
-  }
   // DOMContentLoaded may have already fired (script injected at end of body
   // after the module script). Handle both cases so the first check is never
   // missed on WebView2 where readyState can already be interactive/complete.
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootRefresh);
+    document.addEventListener("DOMContentLoaded", refresh);
   } else {
-    // Defer one tick so ensureButton finds .side-launch reliably.
-    setTimeout(bootRefresh, 50);
+    setTimeout(refresh, 50);
   }
   // App left open across a release: re-check when the window is focused
   // or becomes visible again instead of waiting for the next poll.
-  // Previously this only fired when the button was missing, so a transient
-  // failure would never recover without a reload. Now we re-check whenever
-  // at least 60s has passed since the last attempt.
   document.addEventListener("visibilitychange", function () {
     try {
       if (!document.hidden && !working) {
         let age = Date.now() - lastRefreshAt;
-        if (!button() || age > 60000) refresh();
-        else if (latestSnap && latestSnap.check_error) refresh();
+        if (!button() || age > 60000 || (latestSnap && latestSnap.check_error)) refresh();
       }
     } catch (e) {}
   });
   window.addEventListener("focus", function () {
     try {
-      if (!working) {
-        let age2 = Date.now() - lastRefreshAt;
-        if (age2 > 60000) refresh();
-      }
+      if (!working && Date.now() - lastRefreshAt > 60000) refresh();
     } catch (e) {}
   });
 }

@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://github.com/xspww/Khabarovsk/releases/latest">Download</a> |
-  <a href="https://discord.gg/zUpFZxy4Jc">Discord</a>
+  <a href="https://discord.com/invite/DxgUGKHxgB">Discord</a>
 </p>
 
 <p align="center">
@@ -124,4 +124,4 @@ Corresponding Source for release binaries is the tagged source on the [Releases 
 
 ---
 
-Join our community [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.gg/zUpFZxy4Jc)
+Join our community [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.com/invite/DxgUGKHxgB)

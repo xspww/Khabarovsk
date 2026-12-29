@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://github.com/xspww/Khabarovsk/releases/latest">ดาวน์โหลด</a> |
-  <a href="https://discord.gg/zUpFZxy4Jc">Discord</a>
+  <a href="https://discord.com/invite/DxgUGKHxgB">Discord</a>
 </p>
 
 <p align="center">
@@ -122,4 +122,4 @@ Cronus Launcher (Copyright (C) 2026 xspww)
 
 ---
 
-ชวนคุย [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.gg/zUpFZxy4Jc)
+ชวนคุย [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.com/invite/DxgUGKHxgB)

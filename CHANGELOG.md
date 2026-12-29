@@ -4,6 +4,9 @@ Entries are grouped by released version. Each release uses one `## [<version>]` 
 with `- [NEW]` / `- [CHANGED]` bullets. `release.yml` publishes the matching section as
 the GitHub Release body, and the in-app "What's New" dialog reads the same section.
 
+## [3.3.3] - 2026-12-29
+- [NEW] improve something
+
 ## [3.3.2] - 2026-12-29
 - [CHANGED] Portable `Api.lua` is now a small loader that fetches `lua/run_in_executor.lua` from raw GitHub `main`.
 - [FIX] Lua helper no longer opens the Roblox debug console window.

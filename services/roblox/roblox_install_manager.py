@@ -93,6 +93,58 @@ def _roblox_roots() -> list[Path]:
     return unique
 
 
+_PINNED_BETA_RE = re.compile(r"versions\\version-[^\\]+\\robloxplayerbeta\.exe", re.IGNORECASE)
+_OFFICIAL_LAUNCHER_NAMES = ("RobloxPlayerLauncher.exe", "RobloxPlayerInstaller.exe")
+
+
+def _command_exe(command: str) -> Path | None:
+    text = str(command or "")
+    match = re.match(r'\s*"([^"]+)"', text) or re.match(r"\s*(\S+)", text)
+    return Path(match.group(1)) if match else None
+
+
+def _is_pinned_beta(command: str) -> bool:
+    return bool(_PINNED_BETA_RE.search(str(command or "")))
+
+
+def _protocol_command(hive: Any, scheme: str) -> str:
+    try:
+        import winreg
+
+        with winreg.OpenKey(hive, rf"Software\Classes\{scheme}\shell\open\command") as key:
+            return str(winreg.QueryValueEx(key, "")[0])
+    except Exception:
+        return ""
+
+
+def official_launcher_path() -> Path | None:
+    """Locate the official Roblox bootstrapper that performs client updates.
+
+    Pointing roblox:// at a versioned RobloxPlayerBeta.exe bypasses the
+    bootstrapper's client-version check, so Roblox stops updating when the
+    launcher is closed. Prefer a non-pinned protocol command (HKLM then HKCU),
+    then known launcher filenames under the Roblox roots.
+    """
+    if os.name != "nt":
+        return None
+    import winreg
+
+    for scheme in ("roblox", "roblox-player"):
+        for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+            cmd = _protocol_command(hive, scheme)
+            if not cmd or _is_pinned_beta(cmd):
+                continue
+            exe = _command_exe(cmd)
+            if exe and exe.is_file() and exe.name.lower() != ROBLOX_EXE.lower():
+                return exe
+    for root in _roblox_roots():
+        for name in _OFFICIAL_LAUNCHER_NAMES:
+            for candidate in (root / name, root / "Versions" / name):
+                if candidate.is_file():
+                    return candidate
+    return None
+
+
 def _install_status_payload(
     installed: dict[str, Any],
     latest: dict[str, Any],
@@ -662,9 +714,8 @@ class RobloxInstallManager:
             import winreg
         except Exception as exc:
             return {"removed": removed, "failed": [{"path": "HKCU", "error": str(exc)}]}
+        removed, failed = self._remove_hkcu_protocol_keys()
         for key in (
-            r"Software\Classes\roblox",
-            r"Software\Classes\roblox-player",
             r"Software\ROBLOX Corporation",
             r"Software\Microsoft\Windows\CurrentVersion\Uninstall\RobloxPlayer",
         ):
@@ -811,23 +862,50 @@ class RobloxInstallManager:
         return {"ok": True, "path": str(exe), "root": str(version_root)}
 
     def protocol_points_to(self, exe_path: Path, scheme: str) -> bool:
+        """True when HKCU does not hijack the official Roblox update handler."""
         if os.name != "nt":
             return True
-        try:
-            import winreg
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Software\Classes\{scheme}\shell\open\command") as key:
-                command = str(winreg.QueryValueEx(key, "")[0])
-        except Exception:
-            return False
-        expected = str(Path(exe_path)).lower()
-        return expected in command.lower()
-
-    def register_protocols(self, exe_path: Path) -> None:
-        if os.name != "nt":
-            return
         import winreg
 
-        command = f'"{exe_path}" "%1"'
+        command = _protocol_command(winreg.HKEY_CURRENT_USER, scheme)
+        if not command:
+            return True
+        if _is_pinned_beta(command):
+            return False
+        exe = _command_exe(command)
+        return bool(exe) and exe.name.lower() != ROBLOX_EXE.lower()
+
+    def _remove_hkcu_protocol_keys(self) -> tuple[list[str], list[dict[str, str]]]:
+        removed: list[str] = []
+        failed: list[dict[str, str]] = []
+        if os.name != "nt":
+            return removed, failed
+        import winreg
+
+        for scheme in ("roblox", "roblox-player"):
+            key = rf"Software\Classes\{scheme}"
+            try:
+                self._delete_registry_tree(winreg.HKEY_CURRENT_USER, key)
+                removed.append(f"HKCU\\{key}")
+            except FileNotFoundError:
+                continue
+            except Exception as exc:
+                failed.append({"path": f"HKCU\\{key}", "error": str(exc)})
+        return removed, failed
+
+    def register_protocols(self, exe_path: Path) -> None:
+        """Ensure roblox:// uses the official launcher, never a pinned beta exe."""
+        if os.name != "nt":
+            return
+        launcher = official_launcher_path()
+        if not launcher:
+            # No official bootstrapper found: never write a pinned beta exe;
+            # drop any HKCU override we own so Windows falls back to official.
+            self._remove_hkcu_protocol_keys()
+            return
+        command = f'"{launcher}" "%1"'
+        import winreg
+
         for scheme in ("roblox", "roblox-player"):
             base = rf"Software\Classes\{scheme}"
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, base) as key:

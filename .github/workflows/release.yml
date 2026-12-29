@@ -105,8 +105,10 @@ jobs:
           if (Test-Path $portableDir) { Remove-Item $portableDir -Recurse -Force }
           New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
           Copy-Item "dist/CronusLauncher.exe" (Join-Path $portableDir "CronusLauncher.exe")
-          # Flat, next to the exe: no lua/ subfolder to unpack first.
-          Copy-Item "lua/run_in_executor.lua" (Join-Path $portableDir "Api.lua")
+          # Flat, next to the exe: Api.lua is a thin loader for the raw
+          # main-branch entry script, so Lua fixes reach portable users
+          # without repacking the zip.
+          Copy-Item "lua/Api.lua" (Join-Path $portableDir "Api.lua")
           Compress-Archive -Path (Join-Path $portableDir "*") -DestinationPath $zipName -CompressionLevel Optimal -Force
           if (-not $env:CRONUS_RELEASE_SIGNING_PRIVATE_KEY_B64) {
             Write-Error "The project release-signing key is not configured in GitHub Actions secrets."

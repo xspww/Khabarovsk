@@ -52,7 +52,7 @@
 | ไฟล์ | คำอธิบาย |
 | ---- | ----------- |
 | `CronusLauncher-<version>.exe` | ไฟล์ดาวน์โหลดตามเวอร์ชัน (ตัวอัปเดตโหลดชื่อนี้ตรงตัว) |
-| `CronusLauncher-<version>-portable.zip` | `CronusLauncher.exe` (ชื่อคงเดิม ชอร์ตคัตไม่หลุดตอนอัปเดตแบบแทนที่ไฟล์) + `Api.lua` (สคริปต์ loader สำหรับ executor) |
+| `CronusLauncher-<version>-portable.zip` | `CronusLauncher.exe` (ชื่อคงเดิม ชอร์ตคัตไม่หลุดตอนอัปเดตแบบแทนที่ไฟล์) + `Api.lua` (ตัวโหลดที่ดึง `lua/run_in_executor.lua` จาก raw GitHub `main`) |
 
 #### อัปเดตและลายเซ็น
 

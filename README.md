@@ -54,7 +54,7 @@ Release artifacts have two forms. The versioned file is the download artifact th
 | File | Description |
 | ---- | ----------- |
 | `CronusLauncher-<version>.exe` | Versioned download artifact (the updater downloads this exact name) |
-| `CronusLauncher-<version>-portable.zip` | `CronusLauncher.exe` (stable name, keeps shortcuts working across in-place updates) + `Api.lua` (executor loader script) |
+| `CronusLauncher-<version>-portable.zip` | `CronusLauncher.exe` (stable name, keeps shortcuts working across in-place updates) + `Api.lua` (executor loader that fetches `lua/run_in_executor.lua` from raw GitHub `main`) |
 
 #### Updates and signatures
 

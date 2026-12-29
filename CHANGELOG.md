@@ -4,6 +4,9 @@ Entries are grouped by released version. Each release uses one `## [<version>]` 
 with `- [NEW]` / `- [CHANGED]` bullets. `release.yml` publishes the matching section as
 the GitHub Release body, and the in-app "What's New" dialog reads the same section.
 
+## [3.3.4] - 2026-12-29
+- [FIX] Roblox updates correctly when launched outside Cronus.
+
 ## [3.3.3] - 2026-12-29
 - [NEW] improve something
 

@@ -22,13 +22,8 @@
 </p>
 
 <p align="center">
-  <a href="https://xspww.github.io/Khabarovsk/">เว็บไซต์</a> |
   <a href="https://github.com/xspww/Khabarovsk/releases/latest">ดาวน์โหลด</a> |
   <a href="https://discord.gg/zUpFZxy4Jc">Discord</a>
-</p>
-
-<p align="center">
-  <img width="1124" height="843" alt="แดชบอร์ด Cronus Launcher พร้อมบัญชีออนไลน์" src="docs/assets/dashboard.png" />
 </p>
 
 ---
@@ -48,6 +43,8 @@
 > เทียบค่าที่ได้กับค่า SHA256 บนหน้า release โหลดจากหน้า Releases ด้านบนเท่านั้น
 
 #### รุ่นพกพา
+
+ไฟล์ release มีสองแบบ ไฟล์ตามเวอร์ชันคือไฟล์ที่ตัวอัปเดตดาวน์โหลดโดยใช้ชื่อนี้ตรงตัว ส่วน zip แบบพกพาเก็บไฟล์ชื่อคงที่กับสคริปต์ไว้
 
 | ไฟล์ | คำอธิบาย |
 | ---- | ----------- |
@@ -121,4 +118,4 @@ Cronus Launcher (Copyright (C) 2026 xspww)
 
 ---
 
-ชวนคุย [เว็บไซต์](https://xspww.github.io/Khabarovsk/) | [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.gg/zUpFZxy4Jc)
+ชวนคุย [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.gg/zUpFZxy4Jc)

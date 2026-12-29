@@ -22,13 +22,8 @@
 </p>
 
 <p align="center">
-  <a href="https://xspww.github.io/Khabarovsk/en/">Website</a> |
   <a href="https://github.com/xspww/Khabarovsk/releases/latest">Download</a> |
   <a href="https://discord.gg/zUpFZxy4Jc">Discord</a>
-</p>
-
-<p align="center">
-  <img width="1124" height="843" alt="Cronus Launcher dashboard with online accounts" src="docs/assets/dashboard.png" />
 </p>
 
 ---
@@ -125,4 +120,4 @@ Corresponding Source for release binaries is the tagged source on the [Releases 
 
 ---
 
-Join our community [Website](https://xspww.github.io/Khabarovsk/en/) | [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.gg/zUpFZxy4Jc)
+Join our community [Releases](https://github.com/xspww/Khabarovsk/releases) | [Issues](https://github.com/xspww/Khabarovsk/issues) | [Actions](https://github.com/xspww/Khabarovsk/actions) | [Discord](https://discord.gg/zUpFZxy4Jc)

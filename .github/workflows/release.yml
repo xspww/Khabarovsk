@@ -54,6 +54,19 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           [System.IO.File]::WriteAllText("$pwd/build_info.py", "BUILD_TAG = `"$tag`"`n")
+          $ver = "${{ env.APP_VERSION }}"
+          $lines = Get-Content -LiteralPath (Join-Path $pwd "CHANGELOG.md") -Encoding UTF8
+          $start = -1
+          for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match '^##\s*\[' + [regex]::Escape($ver) + '\]\s*') { $start = $i; break }
+          }
+          if ($start -lt 0) { Write-Error "CHANGELOG.md is missing section ## [$ver]"; exit 1 }
+          $end = $lines.Count
+          for ($j = $start + 1; $j -lt $lines.Count; $j++) {
+            if ($lines[$j] -match '^##\s*\[') { $end = $j; break }
+          }
+          $body = $lines[$start..($end - 1)] | Where-Object { $_.Trim() -ne "" }
+          $body | Set-Content -LiteralPath (Join-Path $pwd "release_notes.md") -Encoding UTF8
 
       - name: Build exe
         run: pyinstaller cronus_launcher.spec
@@ -138,4 +151,5 @@ jobs:
             checksums.txt
           fail_on_unmatched_files: true
           prerelease: ${{ contains(github.ref_name, 'beta') }}
-          generate_release_notes: true
+          generate_release_notes: false
+          body_path: release_notes.md

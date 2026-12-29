@@ -14,6 +14,7 @@ _STATIC_SCRIPTS = (
     '<script src="/ui/runtime/cronusManager.js?v=11"></script>'
     '<script src="/ui/runtime/hoverScrollbar.js?v=5"></script>'
     '<script src="/ui/runtime/updateNotice.js?v=11"></script>'
+    '<script src="/ui/runtime/changelogModal.js?v=4"></script>'
     '<script src="/ui/runtime/sidebarFlyout.js?v=sidebar-3"></script>'
 )
 

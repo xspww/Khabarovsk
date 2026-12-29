@@ -24,6 +24,10 @@ ruff check .                                     # configured; not in CI or requ
   `release.yml` rejects mismatches, then builds, smokes the guard, signs, and publishes.
   `build_info.py`, `assets/cronus_icon.ico`, `dist/`, `build/`, `guard_out.txt` are
   generated/ignored.
+- **Before pushing a release tag:** add a `## [<APP_VERSION>]` section to `CHANGELOG.md`
+  with `- [NEW]` / `- [CHANGED]` bullets. `release.yml` fails if the section is missing,
+  publishes that section as the GitHub Release body, and the in-app "What's New" dialog
+  (`GET /api/changelog`) shows the same section once on the first boot of the new version.
 
 ## Wiring and boundaries
 

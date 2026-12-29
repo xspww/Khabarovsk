@@ -77,7 +77,14 @@
         "vip.valid": "VIP link valid",
         "vip.validResolved": "VIP link valid and access code resolved",
         "vip.resolveFailed": "Access code resolve failed",
-        "vip.invalid": "VIP link invalid"
+        "vip.invalid": "VIP link invalid",
+        "changelog.whatsNew": "WHAT'S NEW",
+        "changelog.gotIt": "Got it",
+        "changelog.new": "NEW",
+        "changelog.changed": "CHANGED",
+        "changelog.fix": "FIX",
+        "changelog.removed": "REMOVED",
+        "changelog.releaseNotes": "Full release notes"
       })
     }),
     th: Object.freeze({
@@ -153,7 +160,14 @@
         "vip.valid": "ลิงก์ VIP ใช้ได้",
         "vip.validResolved": "ลิงก์ VIP ใช้ได้และถอดรหัส access code แล้ว",
         "vip.resolveFailed": "ถอดรหัส access code ไม่สำเร็จ",
-        "vip.invalid": "ลิงก์ VIP ใช้ไม่ได้"
+        "vip.invalid": "ลิงก์ VIP ใช้ไม่ได้",
+        "changelog.whatsNew": "มีอะไรใหม่",
+        "changelog.gotIt": "เข้าใจแล้ว",
+        "changelog.new": "ใหม่",
+        "changelog.changed": "เปลี่ยนแปลง",
+        "changelog.fix": "แก้ไข",
+        "changelog.removed": "ลบออก",
+        "changelog.releaseNotes": "ดูรายละเอียด release"
       })
     })
   });

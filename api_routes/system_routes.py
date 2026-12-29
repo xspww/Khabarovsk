@@ -91,6 +91,28 @@ def _api_app_ready() -> dict[str, Any]:
     return {"ok": True, "pid": os.getpid(), "version": app_display_version()}
 
 
+def _api_changelog() -> dict[str, Any]:
+    from services.app.changelog import changelog_payload
+    from version import app_display_version, release_tag_url
+
+    ver = app_display_version()
+    return changelog_payload(ver, url=release_tag_url(f"v{ver}"))
+
+
+async def _api_changelog_seen(request: Request) -> dict[str, Any]:
+    from services.app.changelog import set_seen_version
+    from version import app_display_version
+
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    ver = app_display_version()
+    if isinstance(body, dict) and str(body.get("version") or "") == ver:
+        set_seen_version(ver)
+    return {"ok": True, "version": ver}
+
+
 def _api_update_status(ctx: ApiContext) -> dict[str, Any]:
     return ctx.app_updater.status()
 
@@ -497,6 +519,14 @@ def _register_install(app, ctx: ApiContext) -> None:
 
 
 def _register_misc(app, ctx: ApiContext) -> None:
+    @app.get("/api/changelog")
+    def api_changelog():
+        return _api_changelog()
+
+    @app.post("/api/changelog/seen")
+    async def api_changelog_seen(request: Request):
+        return await _api_changelog_seen(request)
+
     @app.get("/api/system/resources")
     def api_system_resources():
         return _api_system_resources()

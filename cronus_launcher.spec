@@ -107,6 +107,7 @@ a = Analysis(
         ("assets", "assets"),
         ("ui", "ui"),
         ("lua", "lua"),
+        ("CHANGELOG.md", "."),
         ("LICENSE", "."),
         ("THIRD_PARTY_NOTICES.txt", "."),
         *_QTWEBVIEW2_LIB_DATAS,

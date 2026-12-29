@@ -26,6 +26,10 @@
   <a href="https://discord.gg/zUpFZxy4Jc">Discord</a>
 </p>
 
+<p align="center">
+  <img width="1124" height="843" alt="แดชบอร์ด Cronus Launcher พร้อมบัญชีออนไลน์" src="assets/dashboard.png" />
+</p>
+
 ---
 
 ### การติดตั้ง

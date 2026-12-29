@@ -974,7 +974,9 @@ def _format_recovery(name: str, fields: dict[str, Any]) -> str | None:
     if name == "captcha_hold" or reason in {"captcha_required", "identity_locked", "account_recovery"}:
         return _captcha_line(account, _pid(fields))
     if name == "network_lost":
-        return _disconnect_line(account, _disconnect_reason(fields, "network_lost"))
+        # Always show the canonical reason, not the trigger that detected it
+        # (periodic_reconcile, relaunch_loop, etc. would mask a network drop).
+        return _disconnect_line(account, _reason(fields, "network_drop"))
     if name == "cooldown":
         display_reason = _disconnect_reason(fields, reason)
         if _is_launch_failure_reason(display_reason):

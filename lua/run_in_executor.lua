@@ -18,7 +18,6 @@ local load_source = loadstring or load
 
 local function log_line(message, warning)
     local line = "[Cronus] " .. tostring(message or "")
-    if rconsoleprint then pcall(rconsoleprint, line .. "\n") end
     if warning and warn then
         pcall(warn, line)
     elseif print then

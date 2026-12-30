@@ -98,7 +98,8 @@ button,input,select,textarea {
   color:inherit
 }
 button {
-  cursor:pointer
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent
 }
 button:disabled {
   cursor:not-allowed;

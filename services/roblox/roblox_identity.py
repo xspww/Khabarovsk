@@ -14,11 +14,12 @@ from services.roblox.roblox_moderation import fetch_ban_status_by_username
 
 def _cookie_candidates(token: str) -> list[str]:
     payload = token.rsplit("|_", 1)[-1].strip() if "|_" in token else token
-    candidates = [payload]
-    if payload.startswith("_"):
-        # Tolerate a separator variant that leaves a stray leading "_".
-        candidates.append(payload[1:])
-    return candidates
+    # Tolerate a separator variant that leaves a stray leading "_".
+    base = payload[1:] if payload.startswith("_") else payload
+    # Real tokens append extra segments after a dot; the protobuf identity
+    # lives in the first segment only.
+    head = base.split(".", 1)[0]
+    return list(dict.fromkeys((payload, base, head)))
 
 
 def _decode_cookie_payload(candidate: str) -> bytes | None:
@@ -178,6 +179,27 @@ def resolve_moderated_dead_cookie(
     if banned is False:
         return "locked", LOCKED_BLOCK_REASON, name, _uid_text(uid)
     return None, "", name, _uid_text(uid)
+
+
+def moderated_verdict(
+    cookie: str, username_hint: str, detail: str
+) -> tuple[str, str, str, str]:
+    """Classify a bare 403 "User is moderated" answer.
+
+    Returns (verdict, detail, username, user_id). verdict is "locked" when
+    the public profile proves the account is alive, "banned" when it proves
+    a ban, "unknown" when that cannot be checked right now, or "" when the
+    detail names an explicit ban and needs no probe.
+    """
+    if not moderated_only_detail(detail):
+        return "", "", "", ""
+    try:
+        verdict, md, name, uid = resolve_moderated_dead_cookie(cookie, username_hint)
+    except Exception:
+        return "unknown", "", "", ""
+    if verdict in ("locked", "banned"):
+        return verdict, md, name, uid
+    return "unknown", "", name, uid
 
 
 def _sleep_delay(delay: Any) -> None:

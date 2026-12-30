@@ -56,28 +56,29 @@ def _is_banned_detail(detail: str) -> bool:
         return False
 
 
-def _resolve_moderation_locked(worker: Any, acc: Any, detail: str) -> bool:
-    """Disambiguate a bare "User is moderated" answer: lock or ban.
+def _moderation_verdict(acc: Any, detail: str) -> str:
+    """Classify a bare 403 "User is moderated": locked, banned, unknown or ""."""
+    try:
+        from services.roblox.roblox_identity import moderated_verdict as _verdict
+    except Exception:
+        return "unknown"
+    hint = str(getattr(acc, "username", "") or getattr(acc, "_config_username", "") or "")
+    cookie = str(getattr(acc, "cookie", "") or "")
+    return _verdict(cookie, hint, detail)[0]
 
-    Applies the locked hold and notifies the runtime owner when the probe
-    confirms a lock, then returns True so the caller stops the worker.
+
+def _apply_locked_hold(worker: Any, acc: Any, detail: str) -> None:
+    """Apply the Locked hold and stop the worker.
+
+    Always store LOCKED_BLOCK_REASON: the raw "User is moderated" detail
+    matches ban phrases and would make is_account_banned() true.
     """
-    try:
-        from services.roblox.roblox_identity import moderated_only_detail as _mod_only
-        from services.roblox.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod
-
-        mod_hit = bool(_mod_only(detail))
-    except Exception:
-        return False
-    if not mod_hit:
-        return False
-    try:
-        mv, md, _mn, _mu = _resolve_mod(acc.cookie, acc.username)
-    except Exception:
-        mv, md = None, ""
-    if mv != "locked":
-        return False
-    set_account_locked_hold(acc, md or detail, source="cookie_validation", runtime_writer=worker.state_mgr)
+    set_account_locked_hold(
+        acc,
+        LOCKED_BLOCK_REASON,
+        source="cookie_validation",
+        runtime_writer=worker.state_mgr,
+    )
     flog_kv("LOCKED", "detected", "warning", account=acc.display_name, detail=detail)
     worker.runtime_owner.handle_runtime_signal(
         acc,
@@ -85,7 +86,6 @@ def _resolve_moderation_locked(worker: Any, acc: Any, detail: str) -> bool:
         LOCKED_REASON,
         payload={"reason_msg": LOCKED_BLOCK_REASON, "detail": detail},
     )
-    return True
 
 
 def _apply_banned_hold(worker: Any, acc: Any, detail: str) -> None:
@@ -947,28 +947,25 @@ class AccountWorker(threading.Thread):
         self._wake.wait(timeout=delay)
         self._wake.clear()
 
-    def _handle_cookie_failure(self, acc: Account, detail: str) -> None:
+    def _handle_cookie_failure(self, acc: Account, detail: str) -> bool:
+        """Apply the hold for a failed cookie check. True means retry later."""
         if _is_banned_detail(detail):
-            if _resolve_moderation_locked(self, acc, detail):
-                return
-            _apply_banned_hold(self, acc, detail)
-            return
+            verdict = _moderation_verdict(acc, detail)
+            if verdict == "unknown":
+                flog(
+                    f"[WORKER] {acc.display_name} moderation check unavailable -> retry",
+                    "warning",
+                )
+                return True
+            if verdict == "locked":
+                _apply_locked_hold(self, acc, detail)
+            else:
+                _apply_banned_hold(self, acc, detail)
+            return False
 
         if is_locked_text(detail):
-            set_account_locked_hold(
-                acc,
-                detail,
-                source="cookie_validation",
-                runtime_writer=self.state_mgr,
-            )
-            flog_kv("LOCKED", "detected", "warning", account=acc.display_name, detail=detail)
-            self.runtime_owner.handle_runtime_signal(
-                acc,
-                "fatal",
-                LOCKED_REASON,
-                payload={"reason_msg": LOCKED_BLOCK_REASON, "detail": detail},
-            )
-            return
+            _apply_locked_hold(self, acc, detail)
+            return False
 
         if is_recovery_text(detail):
             set_account_recovery_hold(
@@ -984,7 +981,7 @@ class AccountWorker(threading.Thread):
                 RECOVERY_REASON,
                 payload={"reason_msg": RECOVERY_BLOCK_REASON, "detail": detail},
             )
-            return
+            return False
 
         if is_captcha_text(detail):
             set_account_captcha_hold(
@@ -1000,7 +997,7 @@ class AccountWorker(threading.Thread):
                 CAPTCHA_REASON,
                 payload={"reason_msg": CAPTCHA_BLOCK_REASON, "detail": detail},
             )
-            return
+            return False
 
         flog(
             f"[WORKER] {acc.display_name} cookie invalid -> FAILED: {detail}",
@@ -1015,7 +1012,7 @@ class AccountWorker(threading.Thread):
                 "detail": detail,
             },
         )
-
+        return False
     def _validate_cookie_loop(self, acc: Account) -> bool:
         validate_attempt = 0
         while not self._stop_event.is_set():
@@ -1028,12 +1025,17 @@ class AccountWorker(threading.Thread):
 
             self._record_cookie_failure(acc, transient)
 
+            if not transient and self._handle_cookie_failure(acc, detail):
+                # A moderated 403 whose lock/ban verdict cannot be checked now
+                # retries like a transient error, and is never marked Banned.
+                self._record_cookie_failure(acc, True)
+                transient = True
+
             if transient:
                 validate_attempt += 1
                 self._retry_cookie_validation(acc, validate_attempt, detail)
                 continue
 
-            self._handle_cookie_failure(acc, detail)
             return False
         return True
 

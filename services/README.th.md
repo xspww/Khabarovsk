@@ -14,8 +14,8 @@
 | `account/auth_gate.py` | ประตู token/auth ของ Local API (block reason ของ `Account`) | middleware ใน `api_routes/auth.py` |
 | `account/manual_login_service.py` | เซสชัน Manual Login แบบ Single/Multi (Playwright, ในเทสไม่มีเน็ตเวิร์ก) | `api_routes/manual_login_routes.py`, เทสโดย `tests/test_manual_login.py` |
 | `guards/ban_guard.py` | การ์ดจับแบน (แยก confirmed-ban กับ preview) | `runtime/maintenance/maintenance_moderation.py`, `api_routes/account_records.py` |
-| `guards/captcha_guard.py` | marker เฉพาะ captcha จริง (ไม่นับ Security Verification ที่ผ่านเอง) | `runtime/maintenance/captcha_detector.py`, `runtime/maintenance/maintenance_captcha.py` |
-| `guards/verify_guard.py` | hold ล็อกหน้า/บัตร + กู้ passkey/2FA | `runtime/maintenance/verify_detector.py`, `runtime/maintenance/maintenance_verify.py` |
+| `guards/captcha_guard.py` | marker เฉพาะ captcha จริง (ไม่นับ Security Verification ที่ผ่านเอง) | `runtime/maintenance/challenge_detector.py`, `runtime/maintenance/maintenance_captcha.py` |
+| `guards/verify_guard.py` | hold ล็อกหน้า/บัตร + กู้ passkey/2FA | `runtime/maintenance/challenge_detector.py`, `runtime/maintenance/maintenance_verify.py` |
 | `guards/same_server_guard.py` | การ์ดจับกลุ่มเซิร์ฟเวอร์เดียวกัน | `runtime/account/machine_supervisor.py`, `services/roblox/vip_tracker.py` |
 
 ## ไคลเอนต์ Roblox
@@ -25,7 +25,7 @@
 | `roblox/roblox_http.py` | `RobloxHTTP` (cookie+CSRF ผ่าน `infra/net_tls`), header browser-like, endpoint base, `open_roblox_uri` + version pin | `roblox_moderation.py`, `roblox_identity.py`, `roblox_validation.py`, `roblox_launcher.py`, `services/roblox/private_server_preflight.py` |
 | `roblox/roblox_moderation.py` | live moderation/ban (`fetch_moderation_status`, `fetch_user_ban_status`, `fetch_ban_status_by_username`) | `roblox_identity.py`, `roblox_validation.py`, `services/account/credential_check.py` |
 | `roblox/roblox_identity.py` | identity ออฟไลน์ (`cookie_embedded_identity`, `username_for_cookie_in_store`) + แยก dead-cookie (`resolve_ban/moderated_dead_cookie`, `reprobe`) | `roblox_validation.py`, `services/account/account_hybrid.py`, `api_routes/accounts_routes.py`, `api_routes/account_records.py` |
-| `roblox/roblox_validation.py` | `validate_cookie_details`, `validate_record_cookie_identity`, `validate_cookie` | `runtime/account/account_worker.py`, `runtime/maintenance/captcha_detector.py`, `runtime/maintenance/verify_detector.py`, `runtime/maintenance/maintenance_moderation.py`, `services/account/manual_login_service.py`, `services/roblox/roblox_launcher.py` |
+| `roblox/roblox_validation.py` | `validate_cookie_details`, `validate_record_cookie_identity`, `validate_cookie` | `runtime/account/account_worker.py`, `runtime/maintenance/maintenance_moderation.py`, `services/account/manual_login_service.py`, `services/roblox/roblox_launcher.py` |
 | `roblox/roblox_multibox.py` | guard subprocess (`ensure/release/status`, spawn `services/roblox/multi_roblox_guard.py`, `atexit`) | `runtime/farm/farm_lifecycle.py`, `runtime/recovery/recovery_engine.py`, `runtime/account/machine_supervisor.py`, `services/roblox/roblox_launcher.py` |
 | `roblox/roblox_launch_service.py` | บริการเปิดเกม: ประกอบ deeplink / join private-server | `runtime/launch/launch_attempt.py`, `runtime/account/account_worker.py` |
 | `roblox/game_switch.py` | สลับเกมขณะรัน: เทียบ launch target ก่อน/หลัง, force-rejoin บัญชีที่เป้าหมายเปลี่ยน และหยุดบัญชีที่ไม่มีเกมแล้ว ("No game") | `api_routes/games_routes.py`, `api_routes/config_routes.py`, `runtime/farm/farm.py` |

@@ -52,6 +52,8 @@
     return node;
   }
 
+  var ICON_KINDS = { NEW: "new", CHANGED: "changed", FIX: "fix", REMOVED: "removed" };
+
   function open(data) {
     let backdrop = el("div", "cl-backdrop");
     backdrop.id = "cronus-changelog-backdrop";
@@ -70,11 +72,10 @@
     (data.notes || []).forEach(function (note) {
       let row = el("div", "cl-row");
       let kind = String(note.kind || "").toUpperCase();
-      if (kind !== "NEW" && kind !== "CHANGED" && kind !== "FIX" && kind !== "REMOVED") {
-        kind = "CHANGED";
-      }
-      let lower = kind.toLowerCase();
-      let badge = el("span", "cl-badge cl-badge-" + lower, t("changelog." + lower, kind));
+      let lower = ICON_KINDS[kind] || "changed";
+      let badge = el("span", "cl-badge cl-badge-" + lower);
+      badge.appendChild(el("span", "cl-badge-icon"));
+      badge.appendChild(el("span", "", t("changelog." + lower, lower.toUpperCase())));
       row.appendChild(badge);
       row.appendChild(el("span", "cl-text", String(note.text || "")));
       body.appendChild(row);

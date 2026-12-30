@@ -69,6 +69,14 @@ def _moderation_detail_phase(detail: str) -> str:
     return "clean"
 
 
+def _moderation_username_hint(acc: Any) -> str:
+    return str(
+        getattr(acc, "username", "")
+        or getattr(acc, "_config_username", "")
+        or ""
+    )
+
+
 def _moderation_sort_key(acc: Any, last: dict[str, float]) -> float:
     return float(last.get(_account_key(acc), 0.0) or 0.0)
 
@@ -157,10 +165,22 @@ class MaintenanceModerationMixin:
         cookie = self._moderation_cookie(acc)
         if not cookie:
             return False
+        # Locked / Recovery / Captcha are manual or challenge holds. The
+        # moderation probe cannot clear them, and a 403 "moderated" cookie
+        # on a Locked account must not be re-marked as Banned. Only the
+        # suspended hold is re-checked here so it can clear when it expires.
         try:
             from services.guards.ban_guard import is_account_permanently_banned
+            from services.guards.captcha_guard import is_account_captcha_required
+            from services.guards.verify_guard import is_account_locked, is_account_recovery
 
             if is_account_permanently_banned(acc):
+                return False
+            if (
+                is_account_locked(acc)
+                or is_account_recovery(acc)
+                or is_account_captcha_required(acc)
+            ):
                 return False
         except Exception:
             "intentional: ignore exception"
@@ -297,6 +317,13 @@ class MaintenanceModerationMixin:
             self._clear_moderation_hold(acc, source)
             return False
         if is_suspended or is_banned:
+            if not is_suspended:
+                verdict = self._moderation_moderated_verdict(acc, validation.detail)
+                if verdict == "locked":
+                    self._moderation_state()[key] = now
+                    return self._apply_moderation_locked_hold(acc, validation.detail, source=source)
+                if verdict == "unknown":
+                    return self._moderation_retry_later(key, now)
             self._moderation_state()[key] = now
             return self._apply_moderation_hold(
                 acc,
@@ -306,10 +333,7 @@ class MaintenanceModerationMixin:
             )
         phase = _moderation_detail_phase(validation.detail)
         if phase == "transient":
-            self._moderation_state()[key] = (
-                now - self._moderation_interval() + 300.0
-            )
-            return False
+            return self._moderation_retry_later(key, now)
         if phase == "captcha":
             self._moderation_state()[key] = now
             return False
@@ -322,6 +346,10 @@ class MaintenanceModerationMixin:
                 source="dead_cookie_fallback",
             )
         self._moderation_state()[key] = now
+        return False
+
+    def _moderation_retry_later(self, key: str, now: float) -> bool:
+        self._moderation_state()[key] = now - self._moderation_interval() + 300.0
         return False
 
     def _moderation_writer(self) -> Any:
@@ -453,15 +481,75 @@ class MaintenanceModerationMixin:
                 resolve_ban_for_dead_cookie as _resolve_dead,
             )
 
-            username_hint = str(
-                getattr(acc, "username", "")
-                or getattr(acc, "_config_username", "")
-                or ""
-            )
-            _b, _name, _uid = _resolve_dead(cookie, username_hint)
+            _b, _name, _uid = _resolve_dead(cookie, _moderation_username_hint(acc))
         except Exception:
             _b = None
         return _b is True
+
+    def _moderation_moderated_verdict(self, acc: Any, detail: str) -> str:
+        """Classify a bare 403 "User is moderated": locked, banned, unknown or ""."""
+        from services.roblox.roblox_identity import moderated_verdict
+
+        verdict, _md, _name, _uid = moderated_verdict(
+            self._moderation_cookie(acc) or "",
+            _moderation_username_hint(acc),
+            detail,
+        )
+        return verdict
+
+    def _apply_moderation_locked_hold(
+        self,
+        acc: Any,
+        detail: str,
+        source: str,
+    ) -> bool:
+        """Apply a Locked hold for a confirmed verification lock.
+
+        The raw "User is moderated" detail must not become last_error: it
+        matches the ban phrases, so is_account_banned() would report the
+        locked account as Banned.
+        """
+        try:
+            from services.guards.verify_guard import (
+                LOCKED_BLOCK_REASON,
+                LOCKED_REASON,
+                is_account_locked,
+                set_account_locked_hold,
+            )
+        except Exception:
+            return False
+        if is_account_locked(acc):
+            return True
+        reason = detail or LOCKED_BLOCK_REASON
+        writer = self._moderation_writer()
+        try:
+            set_account_locked_hold(
+                acc,
+                LOCKED_BLOCK_REASON,
+                source=f"moderation_{source}",
+                runtime_writer=writer,
+            )
+        except Exception as exc:
+            flog_kv(
+                "MODERATION",
+                "lock_hold_failed",
+                "warning",
+                account=getattr(acc, "display_name", "?"),
+                error=str(exc),
+            )
+            return False
+        self._moderation_audit_hold(acc, "locked", reason, source)
+        self._moderation_kill_bound_process(acc, "locked")
+        self._moderation_fail_recovery(acc, LOCKED_REASON, LOCKED_BLOCK_REASON)
+        flog_kv(
+            "MODERATION",
+            "detected_locked",
+            "error",
+            account=getattr(acc, "display_name", "?"),
+            detail=reason[:220],
+            source=source,
+        )
+        return True
 
     def _apply_moderation_hold(
         self,

@@ -270,10 +270,10 @@ def persist_account_locked_status(account: Any, active: bool = True) -> None:
         "intentional: ignore exception"
 
 
-def _apply_runtime_hold(account: Any, runtime_writer: Any, reason: str) -> None:
+def _apply_runtime_hold(account: Any, runtime_writer: Any, status: str, reason: str) -> None:
     if runtime_writer:
         if hasattr(runtime_writer, "set_recovery"):
-            runtime_writer.set_recovery(account, status=reason, reason=reason, inflight=False)
+            runtime_writer.set_recovery(account, status=status, reason=reason, inflight=False)
         if hasattr(runtime_writer, "set_cooldown"):
             runtime_writer.set_cooldown(account, 0.0, reason=reason)
         return
@@ -298,7 +298,7 @@ def set_account_locked_hold(account: Any, detail: str = "", source: str = "", ru
         account.last_recovery_reason = LOCKED_REASON
         account.recovery_scheduled_at = 0.0
         account.last_state_reason = source or LOCKED_REASON
-        _apply_runtime_hold(account, runtime_writer, source or LOCKED_REASON)
+        _apply_runtime_hold(account, runtime_writer, LOCKED_REASON, source or LOCKED_REASON)
 
     if lock:
         with lock:
@@ -306,6 +306,13 @@ def set_account_locked_hold(account: Any, detail: str = "", source: str = "", ru
     else:
         _set()
     persist_account_locked_status(account, active=True)
+
+
+def _clear_challenge_suspicion(account: Any) -> None:
+    try:
+        account._challenge_suspicion = None
+    except Exception:
+        "intentional: ignore exception"
 
 
 def clear_account_locked_hold(account: Any, runtime_writer: Any = None) -> bool:
@@ -317,6 +324,7 @@ def clear_account_locked_hold(account: Any, runtime_writer: Any = None) -> bool:
         is_locked_status_text,
         LOCKED_REASON,
         "manual_resume",
+        extra_clear=_clear_challenge_suspicion,
     )
 
 
@@ -425,7 +433,7 @@ def set_account_recovery_hold(account: Any, detail: str = "", source: str = "", 
         account.last_recovery_reason = RECOVERY_REASON
         account.recovery_scheduled_at = 0.0
         account.last_state_reason = source or RECOVERY_REASON
-        _apply_runtime_hold(account, runtime_writer, source or RECOVERY_REASON)
+        _apply_runtime_hold(account, runtime_writer, RECOVERY_REASON, source or RECOVERY_REASON)
 
     if lock:
         with lock:
@@ -444,4 +452,5 @@ def clear_account_recovery_hold(account: Any, runtime_writer: Any = None) -> boo
         is_recovery_status_text,
         RECOVERY_REASON,
         "manual_resume",
+        extra_clear=_clear_challenge_suspicion,
     )

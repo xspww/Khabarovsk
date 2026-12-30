@@ -207,10 +207,9 @@ def set_account_captcha_hold(account: Any, detail: str = "", source: str = "", r
     persist_account_captcha_status(account, active=True)
 
 
-def _clear_captcha_suspicion(account: Any) -> None:
+def _clear_challenge_suspicion(account: Any) -> None:
     try:
-        account._captcha_suspected_at = 0.0
-        account._captcha_suspected_pid = 0
+        account._challenge_suspicion = None
     except Exception:
         "intentional: ignore exception"
 
@@ -224,5 +223,5 @@ def clear_account_captcha_hold(account: Any, runtime_writer: Any = None) -> bool
         is_captcha_status_text,
         CAPTCHA_REASON,
         "manual_resume",
-        extra_clear=_clear_captcha_suspicion,
+        extra_clear=_clear_challenge_suspicion,
     )

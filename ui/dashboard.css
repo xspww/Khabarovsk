@@ -3,13 +3,13 @@
 @import url("./styles/controls-tables.css?v=tokens-67");
 @import url("./styles/cards-modals-responsive.css?v=tokens-69");
 @import url("./styles/theme-overrides.css?v=tokens-76");
-@import url("./styles/accounts-dashboard.css?v=tokens-77");
+@import url("./styles/accounts-dashboard.css?v=tokens-78");
 @import url("./styles/reference-sidebar.css?v=tokens-70");
 @import url("./styles/sidebar-collapse.css?v=tokens-68");
 @import url("./styles/custom-select.css?v=tokens-69");
 @import url("./styles/queue-card.css?v=tokens-77");
 @import url("./styles/update-notice.css?v=tokens-70");
-@import url("./styles/changelog-modal.css?v=tokens-73");
+@import url("./styles/changelog-modal.css?v=tokens-82");
 @import url("./styles/nav-flat.css?v=tokens-69");
 
 /* Overlay scrollbars: sidebar nav + main. Native scrollbars take zero

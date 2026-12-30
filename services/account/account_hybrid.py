@@ -331,38 +331,43 @@ def _locked_import_mark(
     detail: str,
     validated: str,
     cookie_username: str,
-) -> tuple[str, str, str, str]:
-    """Return (user, user_id, block_message, import_status) for a moderated lock.
+) -> tuple[str, str, str, str, str]:
+    """Return (verdict, user, user_id, block_message, import_status).
 
-    An empty user means the detail is not a confirmed lock.
+    verdict comes from moderated_verdict; user is filled only for "locked".
     """
-    try:
-        from services.roblox.roblox_identity import moderated_only_detail as _mod_only
-        from services.roblox.roblox_identity import resolve_moderated_dead_cookie as _resolve_mod
-    except Exception:
-        return "", "", "", ""
     try:
         from services.guards.verify_guard import LOCKED_BLOCK_REASON as _locked_msg
         from services.guards.verify_guard import LOCKED_REASON as _locked_status
+        from services.roblox.roblox_identity import moderated_verdict as _verdict
     except Exception:
-        _locked_msg = "Account locked - face/ID verification required. Verify manually, then click Resume."
-        _locked_status = "identity_locked"
-    try:
-        if not bool(_mod_only(detail)):
-            return "", "", "", ""
-    except Exception:
-        return "", "", "", ""
-    try:
-        mv, _md, mn, mu = _resolve_mod(cookie, username)
-    except Exception:
-        mv, mn, mu = None, "", ""
-    if mv != "locked":
-        return "", "", "", ""
+        return "unknown", "", "", "", ""
+    verdict, _md, mn, mu = _verdict(cookie, username, detail)
+    if verdict != "locked":
+        return verdict, "", mu, "", ""
     user = next(
         (str(value).strip() for value in (username, mn, validated, cookie_username) if value),
         "",
     )
-    return user, (str(mu) if mu else ""), _locked_msg, _locked_status
+    return verdict, user, mu, _locked_msg, _locked_status
+
+
+def _locked_import_record(
+    line: _ImportLine,
+    lock_user: str,
+    lock_uid: str,
+    lock_msg: str,
+    lock_status: str,
+) -> dict[str, Any]:
+    return {
+        "username": lock_user,
+        "cookie": line.cookie,
+        "cookie_username": line.cookie_username or lock_user,
+        "cookie_user_id": str(lock_uid or line.cookie_user_id or ""),
+        "cookie_mismatch": False,
+        "manual_status": lock_msg,
+        "import_status": lock_status,
+    }
 
 
 def _apply_fresh_cookie(
@@ -746,25 +751,22 @@ def _verify_detail_mark(detail: Any) -> tuple[str, str, str] | None:
 
 
 def _handle_moderated_lock(state: _ImportState, line: _ImportLine) -> bool:
-    lock_user, lock_uid, lock_msg, lock_status = _locked_import_mark(
-        line.cookie,
-        line.username,
-        line.detail,
-        line.validated,
-        line.cookie_username,
+    verdict, lock_user, lock_uid, lock_msg, lock_status = _locked_import_mark(
+        line.cookie, line.username, line.detail, line.validated, line.cookie_username
     )
-    if not lock_user:
+    if verdict == "unknown":
+        label = str(line.username or line.cookie_username or line.validated or "").strip()
+        state.errors.append(
+            f"{label + ' ' if label else ''}moderation check unavailable - not imported, try again"
+        )
+        return True
+    if verdict != "locked":
         return False
+    if not lock_user:
+        state.errors.append("locked cookie missing username - not imported")
+        return True
     state.records.append(
-        {
-            "username": lock_user,
-            "cookie": line.cookie,
-            "cookie_username": line.cookie_username or lock_user,
-            "cookie_user_id": str(lock_uid or line.cookie_user_id or ""),
-            "cookie_mismatch": False,
-            "manual_status": lock_msg,
-            "import_status": lock_status,
-        }
+        _locked_import_record(line, lock_user, lock_uid, lock_msg, lock_status)
     )
     state.locked += 1
     state.errors.append(f"{lock_user} locked (moderation) - imported with Locked mark")
@@ -988,26 +990,8 @@ def _handle_valid_import(line: _ImportLine, state: _ImportState) -> None:
         state.errors.append(f"cookie belongs to {line.cookie_username}, not {line.username}")
 
 
-def _dead_lock_record(
-    line: _ImportLine,
-    lock_user: str,
-    lock_uid: str,
-    lock_msg: str,
-    lock_status: str,
-) -> dict[str, Any]:
-    return {
-        "username": lock_user,
-        "cookie": line.cookie,
-        "cookie_username": lock_user,
-        "cookie_user_id": str(lock_uid or line.cookie_user_id or ""),
-        "cookie_mismatch": False,
-        "manual_status": lock_msg,
-        "import_status": lock_status,
-    }
-
-
 def _handle_dead_cookie(state: _ImportState, line: _ImportLine) -> None:
-    lock_user, lock_uid, lock_msg, lock_status = _locked_import_mark(
+    _verdict, lock_user, lock_uid, lock_msg, lock_status = _locked_import_mark(
         line.cookie,
         line.username,
         line.detail,
@@ -1015,7 +999,9 @@ def _handle_dead_cookie(state: _ImportState, line: _ImportLine) -> None:
         "",
     )
     if lock_user:
-        state.records.append(_dead_lock_record(line, lock_user, lock_uid, lock_msg, lock_status))
+        state.records.append(
+            _locked_import_record(line, lock_user, lock_uid, lock_msg, lock_status)
+        )
         state.errors.append(f"{lock_user} locked (moderation) - imported with Locked mark")
         return
     banned_by_name, resolved_name, ban_uid = _resolve_ban_by_name(line.cookie, line.username)

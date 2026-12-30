@@ -415,6 +415,14 @@ class EmbeddedIdentityTests(unittest.TestCase):
             ("x1MiuytAi0", "4373927375"),
         )
 
+    def test_real_format_with_dot_segments_is_parsed(self):
+        # Real .ROBLOSECURITY tokens carry dot-separated segments after the
+        # protobuf payload; identity must come from the first segment.
+        from services.roblox.roblox_identity import cookie_embedded_identity
+
+        dotted = _synthetic_cookie() + ".Y7ExGEg2kN8.H2ggG5Ol1unBeC0HltUmTcR2zfg"
+        self.assertEqual(cookie_embedded_identity(dotted), ("x1MiuytAi0", "4373927375"))
+
     def test_ignores_device_id(self):
         # `duid` also contains "uid", the device id must never win.
         from services.roblox.roblox_identity import cookie_embedded_identity
@@ -497,13 +505,19 @@ class EmbeddedIdentityTests(unittest.TestCase):
             False, "", 'HTTP 403 {"errors":[{"code":0,"message":"User is moderated"}]}', {},
         )
         try:
-            result = store.import_cookie_lines([_synthetic_cookie()], validator=validator)
+            for label, cookie in (
+                ("plain", _synthetic_cookie()),
+                ("dotted", _synthetic_cookie() + ".Y7ExGEg2kN8.H2ggG5Ol1unBeC0HltUmTcR2zfg"),
+            ):
+                with self.subTest(label=label):
+                    captured.clear()
+                    result = store.import_cookie_lines([cookie], validator=validator)
+                    self.assertEqual(result.get("locked"), 1)
+                    record = captured["records"][0]
+                    self.assertEqual(record["username"], "x1MiuytAi0")
+                    self.assertEqual(record["import_status"], LOCKED_REASON)
         finally:
             roblox_identity.resolve_moderated_dead_cookie = original_resolve
-        self.assertEqual(result.get("locked"), 1)
-        record = captured["records"][0]
-        self.assertEqual(record["username"], "x1MiuytAi0")
-        self.assertEqual(record["import_status"], LOCKED_REASON)
 
 
 if __name__ == "__main__":

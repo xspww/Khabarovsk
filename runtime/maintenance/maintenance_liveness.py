@@ -5,21 +5,17 @@ from typing import Any, NamedTuple
 
 from core import Account, AccountState, flog, flog_kv
 from runtime.lua.lua_liveness_policy import LUA_WAITING_STATUS, lua_liveness_required, lua_wait_timeout_seconds
-from runtime.maintenance.maintenance_captcha import (
-    clear_captcha_suspicion,
-    handle_watchdog_captcha,
-)
+from runtime.maintenance import challenge_detector
+from runtime.maintenance.maintenance_captcha import handle_watchdog_captcha
 from runtime.maintenance.maintenance_lua_timeout import emit_lua_wait_timeout_recovery, handle_in_game_lua_wait_timeout
 from runtime.maintenance.maintenance_performance import _apply_cpu_limiter_for_bound_process
-from runtime.maintenance.maintenance_verify import clear_verify_suspicion, handle_watchdog_verify
+from runtime.maintenance.maintenance_verify import handle_watchdog_verify
 from runtime.maintenance.maintenance_watchdog_actions import (
     handle_frozen_recovery_signal,
     handle_memory_pressure_rejoin,
     log_memory_pressure_hold,
 )
-from services.guards.captcha_guard import CAPTCHA_REASON
 from services.process.process_service import ProcessManager, ProcessService
-from services.guards.verify_guard import LOCKED_REASON, RECOVERY_REASON
 
 _LOADING_STATES = frozenset({"loading"})
 _ALIVE_STATES = frozenset({"alive", "idle"})
@@ -551,6 +547,8 @@ class MaintenanceLivenessMixin:
 
     def _scan_liveness_watchdog(self):
         if not self._cfg.get("watchdog_enabled", True):
+            for acc in self._accounts:
+                challenge_detector.clear_challenge_suspicion(acc)
             return
         ctx = self._watchdog_context()
         for acc in self._accounts:
@@ -567,12 +565,15 @@ class MaintenanceLivenessMixin:
     def _watchdog_one_account(self, acc: Account, ctx: _WatchdogContext) -> None:
         snap = _account_watch_snapshot(acc, ctx.now, ctx.lua_required_now)
         if snap is None:
+            challenge_detector.clear_challenge_suspicion(acc)
             return
         worker = self._workers.get(acc._config_username)
         if not snap.pid:
+            challenge_detector.clear_challenge_suspicion(acc)
             _watchdog_missing(worker)
             return
         if snap.in_game_for < ctx.config.startup_grace and not snap.recovery_inflight:
+            challenge_detector.clear_challenge_suspicion(acc)
             return
         liveness = ProcessManager.assess_liveness(
             snap.pid,
@@ -595,26 +596,17 @@ class MaintenanceLivenessMixin:
         self._watchdog_apply_liveness(acc, ctx, snap, event, worker)
 
     def _watchdog_guard_challenges(self, acc: Account, pid: int) -> bool:
-        try:
-            from runtime.maintenance.captcha_detector import inspect_captcha_window
-
-            cap = inspect_captcha_window(pid)
-        except Exception:
-            cap = {"matched": False}
-        if cap.get("matched") and _as_text(cap.get("reason_key")) == CAPTCHA_REASON:
-            handle_watchdog_captcha(self, acc, pid, dict(cap))
+        # One window read per tick, reused by both classifiers.
+        texts = challenge_detector.read_window_texts(pid)
+        cap = challenge_detector.inspect_captcha_window(texts)
+        if cap.get("matched"):
+            handle_watchdog_captcha(self, acc, pid, cap)
             return True
-        try:
-            from runtime.maintenance.verify_detector import inspect_verify_window
-
-            ver = inspect_verify_window(pid)
-        except Exception:
-            ver = {"matched": False}
-        if ver.get("matched") and _as_text(ver.get("reason_key")) in (LOCKED_REASON, RECOVERY_REASON):
-            handle_watchdog_verify(self, acc, pid, dict(ver))
+        ver = challenge_detector.inspect_verify_window(texts)
+        if ver.get("matched"):
+            handle_watchdog_verify(self, acc, pid, ver)
             return True
-        clear_captcha_suspicion(acc)
-        clear_verify_suspicion(acc)
+        challenge_detector.clear_challenge_suspicion(acc)
         return False
 
     def _watchdog_apply_liveness(

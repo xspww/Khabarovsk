@@ -14,8 +14,8 @@ Each module owns one external boundary. The boundaries are the Roblox API, OS pr
 | `account/auth_gate.py` | Token/auth gate for local API (`Account` block reasons). | `api_routes/auth.py` middleware. |
 | `account/manual_login_service.py` | Manual Login Single/Multi popup sessions (Playwright, no network in tests). | `api_routes/manual_login_routes.py`, tested by `tests/test_manual_login.py`. |
 | `guards/ban_guard.py` | Ban detection guard (confirmed-ban vs preview). | `runtime/maintenance/maintenance_moderation.py`, `api_routes/account_records.py`. |
-| `guards/captcha_guard.py` | Strong captcha-only markers (excludes auto-pass Security Verification). | `runtime/maintenance/captcha_detector.py`, `runtime/maintenance/maintenance_captcha.py`. |
-| `guards/verify_guard.py` | Face/ID lock + passkey/2FA recovery holds. | `runtime/maintenance/verify_detector.py`, `runtime/maintenance/maintenance_verify.py`. |
+| `guards/captcha_guard.py` | Strong captcha-only markers (excludes auto-pass Security Verification). | `runtime/maintenance/challenge_detector.py`, `runtime/maintenance/maintenance_captcha.py`. |
+| `guards/verify_guard.py` | Face/ID lock + passkey/2FA recovery holds. | `runtime/maintenance/challenge_detector.py`, `runtime/maintenance/maintenance_verify.py`. |
 | `guards/same_server_guard.py` | Same-server clustering guard. | `runtime/account/machine_supervisor.py`, `services/roblox/vip_tracker.py`. |
 
 ## Roblox client
@@ -25,7 +25,7 @@ Each module owns one external boundary. The boundaries are the Roblox API, OS pr
 | `roblox/roblox_http.py` | Holds `RobloxHTTP` with cookie and CSRF through `infra/net_tls`. Sets browser-like headers, the endpoint base, `open_roblox_uri`, and the version pin. | `roblox_moderation.py`, `roblox_identity.py`, `roblox_validation.py`, `roblox_launcher.py`, `services/roblox/private_server_preflight.py` |
 | `roblox/roblox_moderation.py` | Checks live moderation and bans through `fetch_moderation_status`, `fetch_user_ban_status`, and `fetch_ban_status_by_username`. | `roblox_identity.py`, `roblox_validation.py`, `services/account/credential_check.py` |
 | `roblox/roblox_identity.py` | Resolves offline identity in `cookie_embedded_identity` and `username_for_cookie_in_store`. Handles dead cookies in `resolve_ban`, `moderated_dead_cookie`, and `reprobe`. | `roblox_validation.py`, `services/account/account_hybrid.py`, `api_routes/accounts_routes.py`, `api_routes/account_records.py` |
-| `roblox/roblox_validation.py` | `validate_cookie_details`, `validate_record_cookie_identity`, `validate_cookie` | `runtime/account/account_worker.py`, `runtime/maintenance/captcha_detector.py`, `runtime/maintenance/verify_detector.py`, `runtime/maintenance/maintenance_moderation.py`, `services/account/manual_login_service.py`, `services/roblox/roblox_launcher.py` |
+| `roblox/roblox_validation.py` | `validate_cookie_details`, `validate_record_cookie_identity`, `validate_cookie` | `runtime/account/account_worker.py`, `runtime/maintenance/maintenance_moderation.py`, `services/account/manual_login_service.py`, `services/roblox/roblox_launcher.py` |
 | `roblox/roblox_multibox.py` | Runs the guard subprocess with `ensure/release/status`, spawns `services/roblox/multi_roblox_guard.py`, and registers `atexit` cleanup. | `runtime/farm/farm_lifecycle.py`, `runtime/recovery/recovery_engine.py`, `runtime/account/machine_supervisor.py`, `services/roblox/roblox_launcher.py` |
 | `roblox/roblox_launch_service.py` | Launch service: builds deeplink/private-server join args. | `runtime/launch/launch_attempt.py`, `runtime/account/account_worker.py`. |
 | `roblox/game_switch.py` | Live game switching: diff effective launch targets, force-rejoin running accounts whose target moved, stop accounts that lost their target ("No game"). | `api_routes/games_routes.py`, `api_routes/config_routes.py`, `runtime/farm/farm.py`. |

@@ -6,6 +6,8 @@
 | ---- | ------ | ----------- |
 | `test_status_priority.py` | ลำดับสถานะ + identity ฝัง + แยก hold + preview ของ record | `domain/account_model.py`, `api_routes/account_records.py` (`from core import account_launch_block_reason`) |
 | `test_start_readiness.py` | ตารางตัดสินความพร้อม START | `runtime/farm/start_readiness.py` |
+| `test_moderation_monitor.py` | ตัวเฝ้า moderation เบื้องหลัง: 403 "User is moderated" แยกเป็น Locked ก่อน Banned, resolve ไม่ได้จะไม่ mark, ข้ามบัญชีที่ติด Locked/Captcha/Recovery แต่ Suspended ยังตรวจต่อ | `runtime/maintenance/maintenance_moderation.py`, `services/guards/verify_guard.py`, `services/guards/ban_guard.py`, `services/guards/captcha_guard.py` |
+| `test_moderation_fallback.py` | 403 "User is moderated" ที่ resolve ไม่ได้ (error หรือ unknown): import ไม่เขียน Banned, worker retry เหมือน transient; Locked/Banned ที่ยืนยันแล้วยัง mark ถูกต้อง | `services/account/account_hybrid.py`, `runtime/account/account_worker.py`, `services/roblox/roblox_identity.py` |
 | `test_settings_state.py` | อะแดปเตอร์ settings แบบ dict | `api_routes/settings_state.py` |
 | `test_recovery_policy.py` | helper recovery แบบ single-owner | `runtime/recovery/recovery_policy.py` |
 | `test_process_binding.py` | predicate ผูก PID เป็นบัญชี (dict ล้วน) | `services/roblox/roblox_processes.py` |

@@ -51,8 +51,8 @@
 | ---- | ------- | ----------- |
 | `maintenance/maintenance_queue.py` | คิวค้าง/คิวว่าง | `smart_queue.py` |
 | `maintenance/maintenance_liveness.py` | ไคลเอนต์ตาย (`services/roblox/roblox_liveness`) |  |
-| `maintenance/maintenance_captcha.py` | hold captcha (มีหลักฐาน persist) | `captcha_detector.py`, `services/guards/captcha_guard.py` |
-| `maintenance/maintenance_verify.py` | hold หน้า/บัตร + passkey | `verify_detector.py`, `services/guards/verify_guard.py` |
+| `maintenance/maintenance_captcha.py` | hold captcha (มีหลักฐาน persist) | `challenge_detector.py`, `services/guards/captcha_guard.py` |
+| `maintenance/maintenance_verify.py` | hold หน้า/บัตร + passkey | `challenge_detector.py`, `services/guards/verify_guard.py` |
 | `maintenance/maintenance_moderation.py` | ทรานซิชัน ban/suspend/lock | `services/guards/ban_guard.py` |
 | `maintenance/maintenance_performance.py` | FPS/CPU/RAM/trim (lazy `services/performance/performance_settings`) | `services/performance/cpu_limiter.py`, `services/performance/process_trim.py` |
 | `maintenance/maintenance_lua_timeout.py` | heartbeat Lua ขาด | `lua_liveness_policy.py`, `lua_event_guard.py` |
@@ -75,8 +75,7 @@
 
 | ไฟล์ | ทำอะไร | เชื่อมกับ |
 | ---- | --------- | ----------- |
-| `maintenance/captcha_detector.py` | ตัวจับ captcha แบบ standalone | `maintenance_captcha.py` |
-| `maintenance/verify_detector.py` | ตัวจับ verify แบบ standalone (หน้า/บัตร + passkey) | `maintenance_verify.py` |
+| `maintenance/challenge_detector.py` | ตัวจับ captcha / หน้า-บัตร / กู้บัญชี จาก window text + สถานะยืนยันการเห็น 15 วิ ร่วมกัน (อ่านครั้งเดียวต่อ tick, ไม่มีเน็ตเวิร์ก) | `maintenance_captcha.py`, `maintenance_verify.py`, `maintenance_liveness.py` |
 
 
 ## ภาพสำหรับดู (read-only ให้ UI/API)

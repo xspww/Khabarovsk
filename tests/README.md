@@ -6,6 +6,9 @@ Run `python -m unittest discover -s tests`. CI runs `compileall` and then this c
 | ---- | ------ | ----------- |
 | `test_status_priority.py` | Status priority + embedded identity + hold isolation + record previews. | `domain/account_model.py`, `api_routes/account_records.py` (`from core import account_launch_block_reason`). |
 | `test_start_readiness.py` | START readiness decision table. | `runtime/farm/start_readiness.py`. |
+| `test_challenge_detectors.py` | Captcha/verify window detectors: one window read per tick, shared 15s confirmation state, verify guard status/clear parity, no cookie network probe. | `runtime/maintenance/challenge_detector.py`, `maintenance_captcha.py`, `maintenance_verify.py`, `maintenance_liveness.py`, `services/guards/verify_guard.py`. |
+| `test_moderation_monitor.py` | Background moderation monitor: 403 "User is moderated" resolves to Locked before Banned, unresolved stays unmarked, and Locked/Captcha/Recovery accounts are skipped while Suspended is still re-checked. | `runtime/maintenance/maintenance_moderation.py`, `services/guards/verify_guard.py`, `services/guards/ban_guard.py`, `services/guards/captcha_guard.py`. |
+| `test_moderation_fallback.py` | Unresolved 403 "User is moderated" (resolver fails or returns unknown): import does not write Banned, worker retries like a transient error; confirmed lock/ban still mark correctly. | `services/account/account_hybrid.py`, `runtime/account/account_worker.py`, `services/roblox/roblox_identity.py`. |
 | `test_settings_state.py` | Configuration data adapter. | `api_routes/settings_state.py`. |
 | `test_recovery_policy.py` | Single-owner recovery helpers. | `runtime/recovery/recovery_policy.py`. |
 | `test_process_binding.py` | PID↔account binding predicates (pure dicts). | `services/roblox/roblox_processes.py`. |

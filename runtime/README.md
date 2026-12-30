@@ -52,8 +52,8 @@ This is the biggest package with about 67 modules. This package owns START, STOP
 | ---- | ------- | ----------- |
 | `maintenance/maintenance_queue.py` | Stuck/empty queue. | `smart_queue.py`. |
 | `maintenance/maintenance_liveness.py` | Dead clients (`services/roblox/roblox_liveness`). |  |
-| `maintenance/maintenance_captcha.py` | Captcha holds (persisted-evidence). | `captcha_detector.py`, `services/guards/captcha_guard.py`. |
-| `maintenance/maintenance_verify.py` | Face/ID + passkey holds. | `verify_detector.py`, `services/guards/verify_guard.py`. |
+| `maintenance/maintenance_captcha.py` | Captcha holds (persisted-evidence). | `challenge_detector.py`, `services/guards/captcha_guard.py`. |
+| `maintenance/maintenance_verify.py` | Face/ID + passkey holds. | `challenge_detector.py`, `services/guards/verify_guard.py`. |
 | `maintenance/maintenance_moderation.py` | Ban/suspend/lock transitions. | `services/guards/ban_guard.py`. |
 | `maintenance/maintenance_performance.py` | FPS/CPU/RAM/trim (lazy `services/performance/performance_settings`). | `services/performance/cpu_limiter.py`, `services/performance/process_trim.py`. |
 | `maintenance/maintenance_lua_timeout.py` | Lua heartbeat timeouts. | `lua_liveness_policy.py`, `lua_event_guard.py`. |
@@ -76,8 +76,7 @@ This is the biggest package with about 67 modules. This package owns START, STOP
 
 | File | Does what | Connects to |
 | ---- | --------- | ----------- |
-| `maintenance/captcha_detector.py` | Standalone captcha detector. | `maintenance_captcha.py`. |
-| `maintenance/verify_detector.py` | Standalone verify detector (face/ID + passkey). | `maintenance_verify.py`. |
+| `maintenance/challenge_detector.py` | Window-text captcha / face-ID / recovery detectors + shared 15s sighting state (one read per tick, no network). | `maintenance_captcha.py`, `maintenance_verify.py`, `maintenance_liveness.py`. |
 
 ## Observability (read-only projections for UI/API)
 

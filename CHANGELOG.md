@@ -4,6 +4,13 @@ Entries are grouped by released version. Each release uses one `## [<version>]` 
 with `- [NEW]` / `- [CHANGED]` bullets. `release.yml` publishes the matching section as
 the GitHub Release body, and the in-app "What's New" dialog reads the same section.
 
+## [3.3.5] - 2026-12-30
+- [NEW] CAPTCHA and identity-check popups are now detected more reliably, with no false alerts while a page is still loading.
+- [CHANGED] Cleaner status tags and toolbar buttons.
+- [CHANGED] Updated the Discord link and documentation.
+- [FIX] Fixed the dark highlight that stayed on buttons after clicking Blur or a status filter.
+- [REMOVED] Old, unused detection code removed to keep things simple.
+
 ## [3.3.4] - 2026-12-29
 - [FIX] Roblox updates correctly when launched outside Cronus.
 
